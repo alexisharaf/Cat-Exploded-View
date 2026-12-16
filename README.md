@@ -5,4 +5,6 @@
 Сделай html файл со взрыв-схемой кота (cat exploded view)
 
 
-[Алиса](alice_cat_exploded_view.html)
+[Алиса](alise_cat_exploded_view.html)
+[GigaChat](gigachat_cat_exploded_view.html)
+

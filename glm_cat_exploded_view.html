@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Взрыв-схема кота · CAT-9000 «Барсик»</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#081729; --sheet:#0d2746; --ink:#cfe1f7; --dim:#7fa3cf;
+    --accent:#ffbe4d; --partfill:rgba(207,225,247,.05);
+  }
+  *{box-sizing:border-box; margin:0}
+  body{
+    background:radial-gradient(1200px 700px at 50% -100px, #0d2746 0%, var(--bg) 60%);
+    color:var(--ink); font-family:'IBM Plex Mono',Consolas,monospace;
+    padding:28px 16px 60px; max-width:1120px; margin:0 auto;
+  }
+  header{display:flex; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:18px; flex-wrap:wrap}
+  h1{font-family:'Russo One',sans-serif; font-size:clamp(22px,4vw,38px); letter-spacing:2px; color:var(--ink)}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--dim); font-size:12px; margin-top:6px; letter-spacing:.5px}
+  .meta{color:var(--dim); font-size:11px; text-align:right; line-height:1.7; border-right:3px solid var(--accent); padding-right:12px}
+  .toolbar{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    border:1px solid rgba(207,225,247,.25); background:rgba(13,39,70,.7);
+    padding:12px 14px; margin-bottom:10px;
+  }
+  .btn{
+    background:transparent; border:1px solid var(--accent); color:var(--accent);
+    font-family:inherit; font-size:12px; letter-spacing:1px; padding:9px 14px; cursor:pointer;
+  }
+  .btn:hover{background:var(--accent); color:var(--sheet)}
+  .sld{display:flex; align-items:center; gap:10px; margin-left:auto; font-size:11px; color:var(--dim); letter-spacing:1px}
+  .sld input{width:200px; accent-color:var(--accent)}
+  #pct{color:var(--accent); min-width:44px; text-align:right; font-weight:600}
+  #state{width:100%; font-size:10px; color:var(--dim); letter-spacing:2px}
+  .hint{font-size:10px; color:var(--dim); letter-spacing:.5px; margin:0 0 14px}
+  .sheetwrap{border:1px solid rgba(207,225,247,.3); box-shadow:0 0 0 1px rgba(0,0,0,.4), 0 18px 50px rgba(0,0,0,.45); background:var(--sheet)}
+  svg{display:block; width:100%; height:auto; user-select:none}
+  svg text{font-family:'IBM Plex Mono',monospace}
+  h2{font-size:13px; letter-spacing:3px; color:var(--dim); margin:26px 0 10px}
+  table{width:100%; border-collapse:collapse; font-size:12px}
+  th,td{border:1px solid rgba(207,225,247,.22); padding:6px 9px; text-align:left}
+  th{background:rgba(207,225,247,.08); color:var(--dim); font-weight:600; letter-spacing:1px; font-size:11px}
+  td:nth-child(1),td:nth-child(4){text-align:center; white-space:nowrap}
+  tr[data-part]{cursor:crosshair}
+  tr.hl{background:rgba(255,190,77,.12)}
+  tr.hl td{color:var(--accent)}
+  .note{font-size:11px; color:var(--dim); margin-top:8px}
+  .tb td{font-size:11px}
+  .tb .tb1{color:var(--dim); font-size:10px; letter-spacing:1px; white-space:nowrap; background:rgba(207,225,247,.05)}
+  footer{margin-top:22px; font-size:10px; color:var(--dim); letter-spacing:.5px; line-height:1.8}
+
+  /* ——— чертёж ——— */
+  .frm{fill:none; stroke:rgba(207,225,247,.55); stroke-width:1.5}
+  .frm2{fill:none; stroke:rgba(207,225,247,.3); stroke-width:.7}
+  .ztick{stroke:rgba(207,225,247,.3); stroke-width:.7}
+  .ztxt{fill:rgba(207,225,247,.4); font-size:9px}
+  .cl{stroke:rgba(127,163,207,.28); stroke-width:1; stroke-dasharray:26 7 4 7; fill:none}
+  .wm{fill:rgba(207,225,247,.05)}
+  .furn{fill:rgba(159,192,232,.8); font-size:10px}
+  .furnh{font-weight:600; letter-spacing:1px}
+  .stampbox{fill:rgba(255,190,77,.05); stroke:var(--accent); stroke-width:1.6; stroke-dasharray:7 5}
+  .stamptxt{fill:var(--accent); font-size:13px; letter-spacing:2px; font-weight:600}
+  .bubblebox{fill:rgba(255,190,77,.10); stroke:var(--accent); stroke-width:1.5}
+  .bubbletxt{fill:var(--accent); font-size:15px; font-weight:600; letter-spacing:2px}
+  #bubble{transition:opacity .25s}
+
+  .part{cursor:crosshair}
+  .s{stroke:var(--ink); stroke-width:2; fill:var(--partfill)}
+  .no{fill:none}
+  .th{stroke-width:1.3}
+  .sp{stroke-dasharray:12 9}
+  .sbg{stroke:var(--sheet); stroke-width:22; fill:none}
+  .dot{fill:var(--ink); stroke:none}
+  .lbl{pointer-events:none}
+  .lbl text{fill:var(--dim); font-size:11px}
+  .lbl .t1{font-weight:600; letter-spacing:.5px}
+  .lbl .t2{opacity:.85}
+  .lbl path{stroke:var(--dim); stroke-width:1; fill:none; opacity:.7}
+  .ldot{fill:var(--dim); stroke:none}
+  svg [data-part]:hover .s, svg [data-part].hl .s{stroke:var(--accent)}
+  svg [data-part]:hover .lbl text, svg [data-part].hl .lbl text{fill:var(--accent)}
+  svg [data-part]:hover .ldot, svg [data-part].hl .ldot{fill:var(--accent)}
+  svg [data-part]:hover{filter:drop-shadow(0 0 6px rgba(255,190,77,.4))}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>ВЗРЫВ-СХЕМА <span>КОТА</span></h1>
+    <div class="sub">Кот домашний, в сборе · CAT-9000 «БАРСИК» · чертёж ДМ-КОТ.00.00.00 ВЗ</div>
+  </div>
+  <div class="meta">МАСШТАБ 1:1 (МЯУ)<br>ФОРМАТ А2 · ЛИСТ 1<br>ДЕПОЗИТАРИЙ ЛАПОК</div>
+</header>
+
+<div class="toolbar">
+  <button class="btn" id="btnDis">⟵ РАЗОБРАТЬ</button>
+  <button class="btn" id="btnAsm">СОБРАТЬ ⟶</button>
+  <button class="btn" id="btnMeow">♪ ПРОВЕРИТЬ МЯУ</button>
+  <div class="sld">СТЕПЕНЬ СБОРКИ <input type="range" id="sld" min="0" max="100" value="100"> <span id="pct">100%</span></div>
+  <div id="state">ИЗДЕЛИЕ СОБРАНО · ГОТОВО К ПОГЛАЖИВАНИЮ</div>
+</div>
+<p class="hint">Наведи курсор на деталь или строку спецификации — подсветится. Ползунок / пробел — сборка и разборка. Клик по собранному коту — проверка громкоговорителя.</p>
+
+<div class="sheetwrap">
+<svg id="sheet" viewBox="0 0 980 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="g1" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="rgba(127,163,207,.10)" stroke-width="1"/>
+    </pattern>
+    <pattern id="g2" width="120" height="120" patternUnits="userSpaceOnUse">
+      <path d="M120 0H0V120" fill="none" stroke="rgba(127,163,207,.16)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="980" height="720" fill="var(--sheet)"/>
+  <rect width="980" height="720" fill="url(#g1)"/>
+  <rect width="980" height="720" fill="url(#g2)"/>
+  <text class="wm" x="490" y="480" text-anchor="middle" font-size="230" font-family="'Russo One',sans-serif">МЯУ</text>
+
+  <!-- рамка и зоны -->
+  <rect class="frm" x="12" y="12" width="956" height="696"/>
+  <rect class="frm2" x="36" y="36" width="908" height="648"/>
+  <g class="ztick">
+    <path d="M149.5 12V36 M263 12V36 M376.5 12V36 M490 12V36 M603.5 12V36 M717 12V36 M830.5 12V36"/>
+    <path d="M149.5 684V708 M263 684V708 M376.5 684V708 M490 684V708 M603.5 684V708 M717 684V708 M830.5 684V708"/>
+    <path d="M12 198H36 M12 360H36 M12 522H36"/>
+    <path d="M944 198H968 M944 360H968 M944 522H968"/>
+  </g>
+  <g class="ztxt" text-anchor="middle">
+    <text x="92" y="28">1</text><text x="206" y="28">2</text><text x="319" y="28">3</text><text x="433" y="28">4</text>
+    <text x="547" y="28">5</text><text x="660" y="28">6</text><text x="774" y="28">7</text><text x="887" y="28">8</text>
+    <text x="92" y="701">1</text><text x="206" y="701">2</text><text x="319" y="701">3</text><text x="433" y="701">4</text>
+    <text x="547" y="701">5</text><text x="660" y="701">6</text><text x="774" y="701">7</text><text x="887" y="701">8</text>
+    <text x="24" y="121">А</text><text x="24" y="283">Б</text><text x="24" y="445">В</text><text x="24" y="607">Г</text>
+    <text x="956" y="121">А</text><text x="956" y="283">Б</text><text x="956" y="445">В</text><text x="956" y="607">Г</text>
+  </g>
+
+  <!-- осевые линии -->
+  <path class="cl" d="M470 36 V684"/>
+  <path class="cl" d="M36 445 H944"/>
+
+  <!-- служебные надписи -->
+  <text class="furn furnh" x="48" y="64">ДМ-КОТ.00.00.00 ВЗ</text>
+  <text class="furn furnh" x="48" y="612">ТЕХН. ТРЕБОВАНИЯ:</text>
+  <text class="furn" x="48" y="628">1. ГЛАДИТЬ ЕЖЕДНЕВНО, 2+ РАЗ В СУТКИ.</text>
+  <text class="furn" x="48" y="644">2. КОРМИТЬ ПО ТРЕБОВАНИЮ ИЗДЕЛИЯ.</text>
+  <text class="furn" x="48" y="660">3. РЕЖИМ «РЫЧАНИЕ» НЕ АКТИВИРОВАТЬ.</text>
+  <text class="furn" x="48" y="676">4. ХРАНИТЬ НА КОЛЕНЯХ, Т≈36,6 °С.</text>
+  <g class="furn" font-size="9">
+    <path d="M780 660 H860 M780 654 V666 M820 656 V664 M860 654 V666" fill="none" stroke="rgba(159,192,232,.8)"/>
+    <text x="774" y="648">0</text><text x="814" y="648">5</text><text x="856" y="648">10 СМ</text>
+  </g>
+  <g transform="translate(858 240) rotate(-8)">
+    <rect class="stampbox" x="-75" y="-24" width="150" height="48" rx="8"/>
+    <text class="stamptxt" x="0" y="-2" text-anchor="middle">ОДОБРЕНО</text>
+    <text class="stamptxt" x="0" y="18" text-anchor="middle">ЛАПКОМ ✓</text>
+  </g>
+
+  <!-- ==================== ДЕТАЛИ ==================== -->
+
+  <!-- 13 хвост -->
+  <g class="part" data-part="p13" data-off="60,80">
+    <title>Поз. 13 — Хвост (стабилизатор драмы)</title>
+    <path class="s no" style="stroke-width:28" d="M556 492 C650 502 708 452 700 360 C694 310 650 290 626 312 C604 332 614 366 642 370 C658 372 668 360 668 346"/>
+    <path class="sbg" d="M556 492 C650 502 708 452 700 360 C694 310 650 290 626 312 C604 332 614 366 642 370 C658 372 668 360 668 346"/>
+    <g class="lbl"><path d="M700 380 L752 404"/><circle class="ldot" cx="700" cy="380" r="1.8"/>
+      <text class="t1" x="758" y="408">ПОЗ.13 — ХВОСТ</text><text class="t2" x="758" y="424">стабилизатор драмы</text></g>
+  </g>
+
+  <!-- 10 позвоночник -->
+  <g class="part inner" data-part="p10" data-off="0,-60">
+    <title>Поз. 10 — Позвоночник гибкий</title>
+    <path class="s no sp" style="stroke-width:9" d="M470 320 L470 470"/>
+    <path class="s no th" d="M461 345 H479 M461 385 H479 M461 425 H479"/>
+    <g class="lbl"><path d="M470 335 L520 340"/><circle class="ldot" cx="470" cy="335" r="1.8"/>
+      <text class="t1" x="528" y="343">ПОЗ.10 — ПОЗВОНОЧНИК</text><text class="t2" x="528" y="359">53 сегм. · гибкий</text></g>
+  </g>
+
+  <!-- 8 сердце -->
+  <g class="part inner" data-part="p8" data-off="-130,-12">
+    <title>Поз. 8 — Сердце (насос привязанности)</title>
+    <path class="s" style="stroke-width:2.2" d="M470 384 C461 371 446 368 445 380 C444 391 458 399 470 409 C482 399 496 391 495 380 C494 368 479 371 470 384 Z"/>
+    <g class="lbl"><path d="M447 376 L394 352"/><circle class="ldot" cx="447" cy="376" r="1.8"/>
+      <text class="t1" x="387" y="350" text-anchor="end">ПОЗ.8 — СЕРДЦЕ</text><text class="t2" x="387" y="366" text-anchor="end">насос привязанности</text></g>
+  </g>
+
+  <!-- 9 двигатель мурчания -->
+  <g class="part inner" data-part="p9" data-off="140,-92">
+    <title>Поз. 9 — Двигатель мурчания, 25±5 Гц</title>
+    <circle class="s" cx="470" cy="452" r="24"/>
+    <circle class="s th" cx="470" cy="452" r="9"/>
+    <path class="s th no" d="M494 452 L500 452 M487 469 L491.2 473.2 M470 476 L470 482 M453 469 L448.8 473.2 M446 452 L440 452 M453 435 L448.8 430.8 M470 428 L470 422 M487 435 L491.2 430.8"/>
+    <circle class="dot" cx="470" cy="452" r="2.5"/>
+    <g class="lbl"><path d="M500 436 L552 424"/><circle class="ldot" cx="500" cy="436" r="1.8"/>
+      <text class="t1" x="558" y="424">ПОЗ.9 — ДВ. МУРЧАНИЯ</text><text class="t2" x="558" y="440">25±5 Гц · 2 обмотки</text></g>
+  </g>
+
+  <!-- 14 крепёж (4 шт) -->
+  <g class="part inner" data-part="p14" data-off="-40,-40">
+    <title>Поз. 14 — Крепёж (винт затылочный М4)</title>
+    <g transform="translate(470 350) rotate(-28)">
+      <rect class="s" x="-7" y="-34" width="14" height="7" rx="2"/>
+      <path class="s th no" d="M0 -27 L0 2 M-4 -20 L4 -20 M-4 -12 L4 -12 M-4 -4 L4 -4"/>
+    </g>
+    <g class="lbl"><path d="M470 350 L402 322"/><circle class="ldot" cx="470" cy="350" r="1.8"/>
+      <text class="t1" x="395" y="322" text-anchor="end">ПОЗ.14 — КРЕПЁЖ</text><text class="t2" x="395" y="338" text-anchor="end">винт М4 · 4 шт.</text></g>
+  </g>
+  <g class="part inner" data-part="p14" data-off="40,-40">
+    <g transform="translate(470 350) rotate(18)">
+      <rect class="s" x="-7" y="-34" width="14" height="7" rx="2"/>
+      <path class="s th no" d="M0 -27 L0 2 M-4 -20 L4 -20 M-4 -12 L4 -12 M-4 -4 L4 -4"/>
+    </g>
+  </g>
+  <g class="part inner" data-part="p14" data-off="-40,25">
+    <g transform="translate(470 350) rotate(40)">
+      <rect class="s" x="-7" y="-34" width="14" height="7" rx="2"/>
+      <path class="s th no" d="M0 -27 L0 2 M-4 -20 L4 -20 M-4 -12 L4 -12 M-4 -4 L4 -4"/>
+    </g>
+  </g>
+  <g class="part inner" data-part="p14" data-off="40,25">
+    <g transform="translate(470 350) rotate(-12)">
+      <rect class="s" x="-7" y="-34" width="14" height="7" rx="2"/>
+      <path class="s th no" d="M0 -27 L0 2 M-4 -20 L4 -20 M-4 -12 L4 -12 M-4 -4 L4 -4"/>
+    </g>
+  </g>
+
+  <!-- 4 модуль мяу (ЦНС) -->
+  <g class="part inner" data-part="p4" data-off="-265,-60">
+    <title>Поз. 4 — Модуль мяу™ (ЦНС)</title>
+    <circle class="s" cx="470" cy="240" r="24"/>
+    <path class="s th no" d="M455 234 C462 226 470 226 478 233 M455 247 C462 239 470 239 479 246"/>
+    <g class="lbl"><path d="M466 263 L392 272"/><circle class="ldot" cx="466" cy="263" r="1.8"/>
+      <text class="t1" x="385" y="277">ПОЗ.4 — МОДУЛЬ МЯУ™</text><text class="t2" x="385" y="293">прошивка «Сон 18 ч»</text></g>
+  </g>
+
+  <!-- 1, 2 уши -->
+  <g class="part" data-part="p1" data-off="-160,-55">
+    <title>Поз. 1 — Ухо левое (в сборе)</title>
+    <path class="s" d="M398 196 L372 96 L462 158 Z"/>
+    <path class="s th" d="M409 186 L391 122 L441 158 Z"/>
+    <g class="lbl"><path d="M392 130 L342 127"/><circle class="ldot" cx="392" cy="130" r="1.8"/>
+      <text class="t1" x="334" y="126" text-anchor="end">ПОЗ.1 — УХО ЛЕВОЕ</text><text class="t2" x="334" y="142" text-anchor="end">в сборе · внутр. ухо</text></g>
+  </g>
+  <g class="part" data-part="p2" data-off="160,-55">
+    <title>Поз. 2 — Ухо правое</title>
+    <path class="s" d="M542 196 L568 96 L478 158 Z"/>
+    <path class="s th" d="M531 186 L549 122 L499 158 Z"/>
+    <g class="lbl"><path d="M548 130 L598 127"/><circle class="ldot" cx="548" cy="130" r="1.8"/>
+      <text class="t1" x="606" y="126">ПОЗ.2 — УХО ПРАВОЕ</text><text class="t2" x="606" y="142">зеркально поз. 1</text></g>
+  </g>
+
+  <!-- 11 туловище -->
+  <g class="part" data-part="p11" data-off="0,60">
+    <title>Поз. 11 — Туловище (оболочка, ворс)</title>
+    <path class="s" d="M438 322 L502 322 L524 366 L416 366 Z"/>
+    <ellipse class="s" cx="382" cy="472" rx="52" ry="60"/>
+    <ellipse class="s" cx="558" cy="472" rx="52" ry="60"/>
+    <ellipse class="s" cx="470" cy="445" rx="115" ry="92"/>
+    <g class="lbl"><path d="M332 472 L311 466"/><circle class="ldot" cx="332" cy="472" r="1.8"/>
+      <text class="t1" x="303" y="464" text-anchor="end">ПОЗ.11 — ТУЛОВИЩЕ</text><text class="t2" x="303" y="480" text-anchor="end">оболочка · ворс · 1 шт.</text></g>
+  </g>
+
+  <!-- 3 голова -->
+  <g class="part" data-part="p3" data-off="0,-80">
+    <title>Поз. 3 — Голова (череп-корпус)</title>
+    <circle class="s" cx="470" cy="250" r="84"/>
+    <g class="lbl"><path d="M550 224 L602 230"/><circle class="ldot" cx="550" cy="224" r="1.8"/>
+      <text class="t1" x="608" y="232">ПОЗ.3 — ГОЛОВА</text><text class="t2" x="608" y="248">череп-корпус · 1 шт.</text></g>
+  </g>
+
+  <!-- 5 глаза -->
+  <g class="part" data-part="p5" data-off="-96,-150">
+    <ellipse class="s" cx="436" cy="238" rx="13" ry="17"/>
+    <g class="pupil" id="pupL"><circle class="dot" cx="436" cy="242" r="5.5"/><circle class="dot" cx="432" cy="232" r="2"/></g>
+  </g>
+  <g class="part" data-part="p5" data-off="96,-150">
+    <title>Поз. 5 — Глаза (излучатели милоты)</title>
+    <ellipse class="s" cx="504" cy="238" rx="13" ry="17"/>
+    <g class="pupil" id="pupR"><circle class="dot" cx="504" cy="242" r="5.5"/><circle class="dot" cx="500" cy="232" r="2"/></g>
+    <g class="lbl"><path d="M517 240 L552 316"/><circle class="ldot" cx="517" cy="240" r="1.8"/>
+      <text class="t1" x="554" y="322">ПОЗ.5 — ГЛАЗА (2 ШТ.)</text><text class="t2" x="554" y="338">излучатели милоты</text></g>
+  </g>
+
+  <!-- 6 морда -->
+  <g class="part" data-part="p6" data-off="0,-245">
+    <title>Поз. 6 — Морда (нос + рот)</title>
+    <path class="s" style="stroke-linejoin:round" d="M470 280 L459 295 L481 295 Z"/>
+    <path class="s th no" d="M470 295 L470 306 M470 306 C460 318 447 316 442 307 M470 306 C480 318 493 316 498 307"/>
+    <g class="lbl"><path d="M458 290 L440 286"/><circle class="ldot" cx="458" cy="290" r="1.8"/>
+      <text class="t1" x="432" y="287" text-anchor="end">ПОЗ.6 — МОРДА</text><text class="t2" x="432" y="303" text-anchor="end">нос + рот · датчик рыбы</text></g>
+  </g>
+
+  <!-- 7 усы -->
+  <g class="part" data-part="p7" data-off="-260,20">
+    <title>Поз. 7 — Усы (антенны вибрисс)</title>
+    <path class="s th no" d="M438 282 L354 268 M436 288 L348 286 M438 294 L356 304"/>
+    <circle class="dot" cx="438" cy="282" r="1.3"/><circle class="dot" cx="436" cy="288" r="1.3"/><circle class="dot" cx="438" cy="294" r="1.3"/>
+    <g class="lbl"><path d="M356 304 L364 342"/><circle class="ldot" cx="356" cy="304" r="1.8"/>
+      <text class="t1" x="366" y="350">ПОЗ.7 — УСЫ (12 ШТ.)</text><text class="t2" x="366" y="366">антенны вибрисс</text></g>
+  </g>
+  <g class="part" data-part="p7" data-off="260,20">
+    <path class="s th no" d="M502 282 L586 268 M504 288 L592 286 M502 294 L584 304"/>
+    <circle class="dot" cx="502" cy="282" r="1.3"/><circle class="dot" cx="504" cy="288" r="1.3"/><circle class="dot" cx="502" cy="294" r="1.3"/>
+  </g>
+
+  <!-- 12 лапы -->
+  <g class="part" data-part="p12" data-off="-80,40">
+    <title>Поз. 12 — Лапы (комплект, 4 шт.)</title>
+    <ellipse class="s" cx="394" cy="598" rx="30" ry="13"/>
+    <path class="s th no" d="M386 591 L386 605 M400 591 L400 605"/>
+  </g>
+  <g class="part" data-part="p12" data-off="80,40">
+    <ellipse class="s" cx="546" cy="598" rx="30" ry="13"/>
+    <path class="s th no" d="M538 591 L538 605 M552 591 L552 605"/>
+  </g>
+  <g class="part" data-part="p12" data-off="-48,44">
+    <rect class="s" x="428" y="470" width="26" height="116" rx="13"/>
+    <ellipse class="s" cx="441" cy="590" rx="27" ry="12"/>
+    <path class="s th no" d="M436 583 L436 597 M446 583 L446 597"/>
+  </g>
+  <g class="part" data-part="p12" data-off="48,44">
+    <rect class="s" x="486" y="470" width="26" height="116" rx="13"/>
+    <ellipse class="s" cx="499" cy="590" rx="27" ry="12"/>
+    <path class="s th no" d="M494 583 L494 597 M504 583 L504 597"/>
+    <g class="lbl"><path d="M499 602 L428 616"/><circle class="ldot" cx="499" cy="602" r="1.8"/>
+      <text class="t1" x="422" y="622">ПОЗ.12 — ЛАПЫ (4 ШТ.)</text><text class="t2" x="422" y="638">режим «бисквит»</text></g>
+  </g>
+
+  <!-- реплика при клике -->
+  <g id="bubble" opacity="0">
+    <rect class="bubblebox" x="252" y="106" width="90" height="38" rx="8"/>
+    <path class="bubblebox" d="M330 144 L392 172 L336 152 Z"/>
+    <text class="bubbletxt" x="297" y="131" text-anchor="middle">МЯУ!</text>
+  </g>
+</svg>
+</div>
+
+<h2>СПЕЦИФИКАЦИЯ</h2>
+<table id="bom">
+  <tr><th>ПОЗ.</th><th>КОД</th><th>НАИМЕНОВАНИЕ</th><th>КОЛ.</th><th>ПРИМЕЧАНИЕ</th></tr>
+  <tr data-part="p1"><td>1</td><td>БК-001</td><td>Ухо левое (в сборе)</td><td>1</td><td>ворс; поворот на 180°</td></tr>
+  <tr data-part="p2"><td>2</td><td>БК-002</td><td>Ухо правое</td><td>1</td><td>исполнение зеркальное</td></tr>
+  <tr data-part="p3"><td>3</td><td>БК-003</td><td>Голова (череп-корпус)</td><td>1</td><td>не заполнять без запроса</td></tr>
+  <tr data-part="p4"><td>4</td><td>БК-004</td><td>Модуль мяу™ (ЦНС)</td><td>1</td><td>прошивка «Сон 18 ч/сут»</td></tr>
+  <tr data-part="p5"><td>5</td><td>БК-005</td><td>Глаза (излучатели милоты)</td><td>2</td><td>режим «сафари» включён</td></tr>
+  <tr data-part="p6"><td>6</td><td>БК-006</td><td>Морда (нос + рот)</td><td>1</td><td>датчик рыбы, IP68</td></tr>
+  <tr data-part="p7"><td>7</td><td>БК-007</td><td>Усы (антенны вибрисс)</td><td>12</td><td>калибровка проёмов дверей</td></tr>
+  <tr data-part="p8"><td>8</td><td>БК-008</td><td>Сердце (насос привязанности)</td><td>1</td><td>расход — ∞</td></tr>
+  <tr data-part="p9"><td>9</td><td>БК-009</td><td>Двигатель мурчания</td><td>1</td><td>25±5 Гц, самоход</td></tr>
+  <tr data-part="p10"><td>10</td><td>БК-010</td><td>Позвоночник гибкий</td><td>1</td><td>53 сегм., состояние «жидкий»</td></tr>
+  <tr data-part="p11"><td>11</td><td>БК-011</td><td>Туловище (оболочка)</td><td>1</td><td>ворс, зарядка от солнца</td></tr>
+  <tr data-part="p12"><td>12</td><td>БК-012</td><td>Лапы (комплект)</td><td>4</td><td>режимы «тесто» / «бисквит»</td></tr>
+  <tr data-part="p13"><td>13</td><td>БК-013</td><td>Хвост (стабилизатор драмы)</td><td>1</td><td>индикатор настроения</td></tr>
+  <tr data-part="p14"><td>14</td><td>БК-014</td><td>Крепёж (винт затылочный)</td><td>4</td><td>М4; момент затяжки — «мяу»</td></tr>
+</table>
+<p class="note">* Опция «МЫШЬ-01» поставляется отдельно. Мыши в комплект не входят.</p>
+
+<h2>ОСНОВНАЯ НАДПИСЬ</h2>
+<table class="tb">
+  <tr><td class="tb1">РАЗРАБОТАЛ</td><td>Барсик И. В.</td><td class="tb1">ПРОВЕРИЛ</td><td>Мурзик К. К.</td><td class="tb1">УТВЕРДИЛ</td><td>Хозяин (подпись — отпечаток лапы)</td></tr>
+  <tr><td class="tb1">МАТЕРИАЛ</td><td>ворс премиум</td><td class="tb1">МАССА</td><td>4,2 кг (после ужина — 4,6)</td><td class="tb1">МАСШТАБ</td><td>1:1 (мяу)</td></tr>
+  <tr><td class="tb1">ИЗДЕЛИЕ</td><td colspan="3">Кот домашний, в сборе — CAT-9000 «Барсик»</td><td class="tb1">ЛИСТ</td><td>1 / 1</td></tr>
+</table>
+
+<footer>
+  © КБ «Тёплые Лапки». Изделие при разборке может обидеться — собирать плавно, без перекосов, строго на коленях.<br>
+  Гарантия: 9 жизней. Техническое мурчание — 25 Гц, не является неисправностью.
+</footer>
+
+<script>
+  const svg = document.getElementById('sheet');
+  const slider = document.getElementById('sld');
+  const pct = document.getElementById('pct');
+  const state = document.getElementById('state');
+  let t = 1, raf = null;
+
+  function applyT(v){
+    document.querySelectorAll('#sheet [data-off]').forEach(g=>{
+      const [dx,dy] = g.getAttribute('data-off').split(',').map(Number);
+      g.style.transform = `translate(${(dx*(1-v)).toFixed(2)}px, ${(dy*(1-v)).toFixed(2)}px)`;
+    });
+    document.querySelectorAll('#sheet .inner').forEach(g=>{ g.style.opacity = (1-0.85*v).toFixed(3); });
+    document.querySelectorAll('#sheet .lbl').forEach(g=>{ g.style.opacity = (1-v).toFixed(3); });
+    slider.value = Math.round(v*100);
+    pct.textContent = Math.round(v*100)+'%';
+    state.textContent = v>0.985 ? 'ИЗДЕЛИЕ СОБРАНО · ГОТОВО К ПОГЛАЖИВАНИЮ'
+                     : v<0.015 ? 'ПОЛНАЯ РАЗБОРКА · 14 ПОЗИЦИЙ'
+                     : 'ИДЁТ СБОРКА…';
+  }
+
+  function animTo(target, dur=1400){
+    cancelAnimationFrame(raf);
+    const from = t, s = performance.now();
+    const ease = x => x<0.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
+    (function step(now){
+      const p = Math.min(1,(now-s)/dur);
+      t = from + (target-from)*ease(p);
+      applyT(t);
+      if(p<1) raf = requestAnimationFrame(step);
+    })(performance.now());
+  }
+
+  slider.addEventListener('input', ()=>{ cancelAnimationFrame(raf); t = slider.value/100; applyT(t); });
+  document.getElementById('btnDis').onclick = ()=>animTo(0,1200);
+  document.getElementById('btnAsm').onclick = ()=>animTo(1,1200);
+  document.addEventListener('keydown', e=>{
+    if(e.code==='Space' && e.target===document.body){ e.preventDefault(); t>0.5 ? animTo(0,1100) : animTo(1,1100); }
+  });
+
+  // подсветка: чертёж <-> спецификация
+  function hl(id,on){
+    document.querySelectorAll(`#sheet [data-part="${id}"]`).forEach(g=>g.classList.toggle('hl',on));
+    const row = document.querySelector(`#bom tr[data-part="${id}"]`);
+    if(row) row.classList.toggle('hl',on);
+  }
+  document.querySelectorAll('#sheet [data-part], #bom tr[data-part]').forEach(el=>{
+    const id = el.dataset.part;
+    el.addEventListener('mouseenter', ()=>hl(id,true));
+    el.addEventListener('mouseleave', ()=>hl(id,false));
+  });
+
+  // зрачки следят за курсором
+  const pupL = document.getElementById('pupL'), pupR = document.getElementById('pupR');
+  svg.addEventListener('mousemove', e=>{
+    const r = svg.getBoundingClientRect();
+    const mx = (e.clientX-r.left)/r.width*980, my = (e.clientY-r.top)/r.height*720;
+    [[pupL,436],[pupR,504]].forEach(([p,bx])=>{
+      const dx = Math.max(-3.5, Math.min(3.5,(mx-bx)/30));
+      const dy = Math.max(-3.5, Math.min(3.5,(my-242)/30));
+      p.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    });
+  });
+
+  // синтезированное мяу
+  let actx = null;
+  function meow(){
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    const c = actx, t0 = c.currentTime+0.02;
+    const o = c.createOscillator(); o.type='sawtooth';
+    const f = c.createBiquadFilter(); f.type='bandpass'; f.Q.value=1.8;
+    const g = c.createGain();
+    [[0,430],[.10,640],[.18,760],[.34,700],[.55,480],[.75,330]].forEach(([dt,v],i)=>
+      i ? o.frequency.linearRampToValueAtTime(v,t0+dt) : o.frequency.setValueAtTime(v,t0));
+    f.frequency.setValueAtTime(700,t0);
+    f.frequency.linearRampToValueAtTime(1600,t0+.18);
+    f.frequency.linearRampToValueAtTime(600,t0+.75);
+    g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(.28,t0+.06);
+    g.gain.setValueAtTime(.24,t0+.4);
+    g.gain.linearRampToValueAtTime(.0001,t0+.78);
+    const l = c.createOscillator(); l.frequency.value=7.3;
+    const lg = c.createGain(); lg.gain.value=16;
+    l.connect(lg); lg.connect(o.frequency);
+    o.connect(f); f.connect(g); g.connect(c.destination);
+    o.start(t0); l.start(t0); o.stop(t0+.8); l.stop(t0+.8);
+  }
+
+  let bt;
+  const bubble = document.getElementById('bubble');
+  function flash(){ bubble.style.opacity=1; clearTimeout(bt); bt=setTimeout(()=>bubble.style.opacity=0,900); }
+  svg.addEventListener('click', ()=>{ if(t>0.85){ meow(); flash(); } });
+  document.getElementById('btnMeow').onclick = meow;
+
+  // старт: показать сборку, затем эффектно разобрать
+  applyT(1);
+  setTimeout(()=>animTo(0,2200), 700);
+</script>
+</body>
+</html>

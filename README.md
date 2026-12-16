@@ -17,5 +17,5 @@
 
 [Qwen4-Max](qwen_cat_exploded_view.html)
 
-[GhatGPT](chatgpt_cat_exploded_view.html)
+[ChatGPT](chatgpt_cat_exploded_view.html)
 

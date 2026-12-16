@@ -9,3 +9,7 @@
 
 [GigaChat](gigachat_cat_exploded_view.html)
 
+[Deep Seek](deepseek_cat_exploded_viewi.html)
+
+[Google](google_cat_exploded_viewi.html)
+

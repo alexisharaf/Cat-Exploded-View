@@ -13,5 +13,7 @@
 
 [Google](google_cat_exploded_view.html)
 
+[Qwen](qwen_cat_exploded_view.html)
+
 [GhatGPT](chatgpt_cat_exploded_view.html)
 

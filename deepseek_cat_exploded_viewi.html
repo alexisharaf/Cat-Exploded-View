@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кот домашний — взрыв-схема</title>
+<style>
+:root{
+  --paper:#efe3c9;
+  --paper-2:#e6d6b6;
+  --paper-light:#f8f0dd;
+  --ink:#2b241a;
+  --ink-2:#6f614c;
+  --accent:#b3402f;
+  --accent-dark:#8e2f22;
+  --gold:#c79a3a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;
+  color:var(--ink);
+  font-family:var(--serif);
+  background:
+    radial-gradient(1100px 700px at 18% -10%,#f8efdb 0%,rgba(248,239,219,0) 60%),
+    radial-gradient(900px 700px at 105% 110%,#e3d2b0 0%,rgba(227,210,176,0) 55%),
+    var(--paper);
+  -webkit-font-smoothing:antialiased;
+}
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:50;
+  pointer-events:none;
+  opacity:.16;
+  mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+::selection{background:var(--accent);color:var(--paper-light)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto !important}
+}
+.page{
+  max-width:1500px;
+  margin:0 auto;
+  padding:0 clamp(16px,3.4vw,48px);
+  position:relative;
+  z-index:1;
+}
+.masthead{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:24px;
+  padding:clamp(24px,4vw,44px) 0 18px;
+  border-bottom:1.5px solid var(--ink);
+  position:relative;
+}
+.masthead::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:-5px;
+  height:1px;
+  background:rgba(43,36,26,.4);
+}
+.overline{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--ink-2);
+}
+.overline::before{
+  content:"";
+  width:26px;
+  height:1px;
+  background:var(--accent);
+}
+h1{
+  margin:0;
+  font-size:clamp(34px,4.8vw,62px);
+  line-height:.92;
+  letter-spacing:.015em;
+  text-transform:uppercase;
+  font-weight:600;
+}
+.subtitle{
+  margin:10px 0 0;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--ink-2);
+}
+.subtitle em{color:var(--accent);font-style:normal}
+.stamp{
+  flex:none;
+  padding:10px 16px 9px;
+  border:2px solid var(--accent);
+  outline:1px solid var(--accent);
+  outline-offset:3px;
+  color:var(--accent);
+  background:rgba(255,250,238,.35);
+  transform:rotate(-3.5deg);
+  text-align:center;
+  text-transform:uppercase;
+  font-family:var(--mono);
+}
+.stamp__fig{font-size:20px;font-weight:700;letter-spacing:.12em}
+.stamp__line{font-size:9px;letter-spacing:.22em;margin-top:4px;opacity:.85}
+
+.workspace{
+  display:grid;
+  grid-template-columns:300px minmax(0,1fr);
+  gap:clamp(20px,3vw,44px);
+  padding:22px 0 8px;
+  align-items:start;
+}
+
+.spec{
+  border:1px solid rgba(43,36,26,.55);
+  background:rgba(255,250,238,.34);
+  box-shadow:2px 2px 0 rgba(43,36,26,.08);
+}
+.spec__head{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 12px;
+  border-bottom:1px solid rgba(43,36,26,.55);
+  font-family:var(--mono);
+  font-size:9.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--ink-2);
+}
+.spec__list{
+  list-style:none;
+  margin:0;
+  padding:6px;
+}
+.spec__list li + li{margin-top:1px}
+.part-row{
+  width:100%;
+  display:grid;
+  grid-template-columns:28px 1fr;
+  gap:10px;
+  align-items:center;
+  padding:6px 6px 7px;
+  border:0;
+  border-bottom:1px dotted rgba(43,36,26,.24);
+  background:none;
+  text-align:left;
+  cursor:pointer;
+  transition:background .18s ease,opacity .25s ease;
+}
+.spec__list li:last-child .part-row{border-bottom:0}
+.num{
+  width:26px;height:26px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(43,36,26,.55);
+  border-radius:50%;
+  font-family:var(--mono);
+  font-size:10.5px;
+  font-weight:600;
+  letter-spacing:.03em;
+  transition:background .18s ease,color .18s ease,border-color .18s ease;
+}
+.name{
+  display:block;
+  font-family:var(--mono);
+  font-size:11.5px;
+  font-weight:600;
+  line-height:1.2;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.desc{
+  display:block;
+  margin-top:2px;
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:11.5px;
+  line-height:1.3;
+  color:var(--ink-2);
+}
+.part-row:hover,.part-row.is-active,.part-row.is-focus{background:rgba(179,64,47,.08)}
+.part-row:hover .num,.part-row.is-active .num,.part-row.is-focus .num{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--paper-light);
+}
+.part-row.is-dim{opacity:.32}
+.spec__note{
+  margin:0 12px 13px;
+  padding-top:10px;
+  border-top:1px dashed rgba(43,36,26,.35);
+  font-family:var(--mono);
+  font-size:9px;
+  line-height:1.5;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+
+.diagram{min-width:0;display:flex;flex-direction:column}
+.controls{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-top:4px;
+  padding-top:12px;
+  border-top:1px solid rgba(43,36,26,.45);
+}
+.control-label{
+  font-family:var(--mono);
+  font-size:9.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--ink-2);
+  white-space:nowrap;
+}
+.control-value{
+  min-width:42px;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.04em;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+.control-buttons{display:flex;gap:8px;margin-left:auto}
+.btn{
+  padding:7px 12px;
+  border:1px solid var(--ink);
+  background:transparent;
+  font-family:var(--mono);
+  font-size:9.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:background .18s ease,color .18s ease;
+}
+.btn:hover{background:var(--ink);color:var(--paper-light)}
+.btn:active{transform:translateY(1px)}
+
+.range{
+  -webkit-appearance:none;
+  appearance:none;
+  flex:1 1 160px;
+  min-width:120px;
+  height:18px;
+  margin:0;
+  background:transparent;
+  cursor:pointer;
+}
+.range::-webkit-slider-runnable-track{
+  height:2px;
+  background:var(--ink-2);
+}
+.range::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  appearance:none;
+  width:15px;height:15px;
+  margin-top:-6.5px;
+  border-radius:50%;
+  border:3px solid var(--paper);
+  background:var(--accent);
+  box-shadow:0 0 0 1px var(--accent);
+}
+.range::-moz-range-track{height:2px;background:var(--ink-2)}
+.range::-moz-range-thumb{
+  width:15px;height:15px;
+  border-radius:50%;
+  border:3px solid var(--paper);
+  background:var(--accent);
+  box-shadow:0 0 0 1px var(--accent);
+}
+
+.colophon{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:13px 0 22px;
+  border-top:1px solid rgba(43,36,26,.45);
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--ink-2);
+}
+
+@media (max-width:1020px){
+  .workspace{grid-template-columns:1fr}
+  .diagram{order:1}
+  .spec{order:2}
+  .spec__list{display:grid;grid-template-columns:1fr 1fr;gap:1px 16px}
+  .spec__list li + li{margin-top:0}
+}
+@media (max-width:680px){
+  .masthead{align-items:flex-start;gap:14px}
+  .stamp{transform:rotate(-2deg) scale(.85);transform-origin:top right}
+  .spec__list{display:block;padding:4px}
+  .spec__list li + li{margin-top:1px}
+  .control-buttons{margin-left:0;width:100%}
+  .control-buttons .btn{flex:1}
+  .subtitle{font-size:9px;letter-spacing:.14em}
+}
+.diagram-svg{
+  --t:.62;
+  width:100%;
+  height:auto;
+  display:block;
+  overflow:visible;
+}
+.diagram-svg text{user-select:none;-webkit-user-select:none}
+.part{
+  transform:translate(calc(var(--dx) * var(--t) * 1px),calc(var(--dy) * var(--t) * 1px));
+  cursor:pointer;
+  transition:opacity .35s ease,filter .25s ease;
+}
+.shape{
+  fill:var(--paper-light);
+  stroke:var(--ink);
+  stroke-width:2.2;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+}
+.shape--soft{fill:var(--paper-2)}
+.detail{
+  fill:none;
+  stroke:var(--ink);
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.detail--soft{stroke:var(--ink-2);opacity:.72}
+.detail--accent{stroke:var(--accent);fill:none}
+.fill-accent{fill:var(--accent);stroke:var(--ink);stroke-width:1.4}
+.inner-ear{fill:rgba(179,64,47,.16);stroke:var(--accent);stroke-width:1.4}
+.eye{fill:var(--gold);stroke:var(--ink);stroke-width:1.8}
+.pupil{fill:var(--ink)}
+.glint{fill:var(--paper-light)}
+.badge circle{fill:var(--paper-light);stroke:var(--ink);stroke-width:1.4}
+.badge text{
+  fill:var(--ink);
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.02em;
+  text-anchor:middle;
+  dominant-baseline:central;
+}
+.badge line{stroke:var(--ink);stroke-width:1;opacity:.55}
+.guide{
+  fill:none;
+  stroke:var(--ink-2);
+  stroke-width:1.1;
+  stroke-dasharray:3 6;
+  opacity:.42;
+}
+.guide--accent{stroke:var(--accent);opacity:.38}
+.socket{
+  fill:none;
+  stroke:var(--ink-2);
+  stroke-width:1.2;
+  stroke-dasharray:4 5;
+  opacity:.38;
+}
+.marginalia{
+  fill:var(--ink-2);
+  font-family:var(--mono);
+  font-size:9.5px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+.marginalia--accent{fill:var(--accent)}
+
+.part:hover{filter:drop-shadow(0 4px 7px rgba(70,45,20,.22))}
+.part:hover .shape,
+.part.is-active .shape,
+.part.is-focus .shape{stroke:var(--accent)}
+.part:hover .badge circle,
+.part.is-active .badge circle,
+.part.is-focus .badge circle{fill:var(--accent);stroke:var(--accent)}
+.part:hover .badge text,
+.part.is-active .badge text,
+.part.is-focus .badge text{fill:var(--paper-light)}
+.diagram-svg.has-focus .part{opacity:.2}
+.diagram-svg.has-focus .part.is-focus{opacity:1}
+.diagram-svg.has-focus .part.is-focus{filter:drop-shadow(0 5px 9px rgba(70,45,20,.24))}
+
+.heart-pulse{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:pulse 1.7s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{transform:scale(1)}
+  18%{transform:scale(1.09)}
+  40%{transform:scale(1)}
+}
+.tail-sway{
+  transform-box:view-box;
+  transform-origin:786px 466px;
+  animation:sway 4.6s ease-in-out infinite alternate;
+}
+@keyframes sway{
+  from{transform:rotate(-1.6deg)}
+  to{transform:rotate(2.2deg)}
+}
+.eyes-blink{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:blink 6.4s infinite;
+}
+@keyframes blink{
+  0%,92%,100%{transform:scaleY(1)}
+  95%{transform:scaleY(.06)}
+}
+@media (prefers-reduced-motion:reduce){
+  .heart-pulse,.tail-sway,.eyes-blink{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="masthead__left">
+      <div class="overline">Анатомический чертёж · лист 01</div>
+      <h1>Кот домашний</h1>
+      <p class="subtitle"><em>Felis catus</em> · взрыв-схема модульной сборки</p>
+    </div>
+    <div class="stamp" aria-hidden="true">
+      <div class="stamp__fig">FIG. 01</div>
+      <div class="stamp__line">Масштаб 1:1</div>
+      <div class="stamp__line">9 жизней</div>
+    </div>
+  </header>
+
+  <main class="workspace">
+
+    <aside class="spec" aria-label="Спецификация узлов">
+      <div class="spec__head">
+        <span>Спецификация</span>
+        <span>12 узлов</span>
+      </div>
+      <ol class="spec__list">
+        <li><button class="part-row" type="button" data-part="head">
+          <span class="num">01</span>
+          <span class="txt"><span class="name">Голова</span><span class="desc">оптика · усы · мяв-излучатель</span></span>
+        </button></li>
+        <li><button class="part-row" type="button" data-part="ear-l">
+          <span class="num">02</span>
+          <span class="txt"><span class="name">Ухо (л)</span><span class="desc">направленный аудиовход</span></span>
+        </button></li>
+        <li><button class="part-row" type="button" data-part="ear-r">
+          <span class="num">03</span>
+          <span class="txt"><span class="name">Ухо (п)</span><span class="desc">стереопара · поворот 180°</span></span>
+        </button></li>
+        <li><button class="part-row" type="button" data-part="neck">
+          <span class="num">04</span>
+          <span class="txt"><span class="name">Шея</span><span class="desc">шарнир 270° · воротник с бубенцом</span></span>
+        </button></li>
+        <li><button class="part-row" type="button" data-part="torso">
+          <span class="num">05</span>
+          <span class="txt"><span class="name">Корпус</span><span class="desc">основной модуль · 9 жизней</span></span>
+        </button></li>
+        <li><button class="part-row" type="button" data-part="heart">
+          <span class="num">06</span>
+          <span class="txt"><span class="name">Мурчатель</span><span class="desc">самообогрев · 25–150 Гц</span></span>
+        </button></li>
+        <li><button class="part-row" type="button" data-part="stomach">
+          <span class="num">07</span>
+          <span class="txt"><span class="name">Желудок</span><span class="desc">последний обед: 1 сардина</span></span>
+        </button></li>
+        <li><button class="part-row" type="button" data-part="fore-l">
+          <span class="num">08</span>
+          <span class="txt"><span class="name">Передняя лапа (л)</span><span class="desc">18 втяжных когтей</span></span>
+        </button></li>
+        <li><button class="part-row" type="button" data-part="fore-r">
+          <span class="num">09</span>
+          <span class="txt"><span class="name">Передняя лапа (п)</span><span class="desc">рейтинг «для сна»</span></span>
+        </button></li>
+        <li><button class="part-row" type="button" data-part="hind-l">
+          <span class="num">10</span>
+          <span class="txt"><span class="name">Задняя лапа (л)</span><span class="desc">привод бесиков</span></span>
+        </button></li>
+        <li><button class="part-row" type="button" data-part="hind-r">
+          <span class="num">11</span>
+          <span class="txt"><span class="name">Задняя лапа (п)</span><span class="desc">шасси · амортизация</span></span>
+        </button></li>
+        <li><button class="part-row" type="button" data-part="tail">
+          <span class="num">12</span>
+          <span class="txt"><span class="name">Хвост</span><span class="desc">балансир · индикатор настроения</span></span>
+        </button></li>
+      </ol>
+      <p class="spec__note">⚠ Не пытайтесь разобрать кота без кота.</p>
+    </aside>
+
+    <section class="diagram">
+      <svg id="catSvg" class="diagram-svg" viewBox="0 0 1180 820" role="img" aria-label="Взрыв-схема кота: модули разнесены вокруг корпуса">
+        <!-- направляющие сборки -->
+        <g aria-hidden="true">
+          <line id="guideHeart" class="guide guide--accent" x1="655" y1="430" x2="655" y2="430"/>
+          <line id="guideStomach" class="guide" x1="560" y1="478" x2="560" y2="478"/>
+        </g>
+
+        <!-- 12 · хвост -->
+        <g class="part" data-part="tail" style="--dx:130;--dy:-80">
+          <g class="tail-sway">
+            <path d="M786 466 C846 474 880 446 888 402" fill="none" stroke="var(--ink)" stroke-width="26" stroke-linecap="round"/>
+            <path d="M888 402 C896 356 920 318 956 298" fill="none" stroke="var(--ink)" stroke-width="19" stroke-linecap="round"/>
+            <path d="M956 298 C978 286 996 272 1008 252" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round"/>
+          </g>
+          <g class="badge">
+            <line x1="886" y1="323" x2="904" y2="335"/>
+            <circle cx="876" cy="316" r="12.5"/>
+            <text x="876" y="316">12</text>
+          </g>
+        </g>
+
+        <!-- 11 · задняя лапа (п) -->
+        <g class="part" data-part="hind-r" style="--dx:175;--dy:30">
+          <ellipse class="shape shape--soft" cx="756" cy="495" rx="64" ry="72"/>
+          <rect class="shape shape--soft" x="744" y="535" width="42" height="165" rx="21"/>
+          <ellipse class="shape" cx="765" cy="710" rx="33" ry="14"/>
+          <path class="detail" d="M757 702 v10 M773 702 v10"/>
+          <g class="badge">
+            <line x1="828" y1="538" x2="814" y2="534"/>
+            <circle cx="840" cy="540" r="12.5"/>
+            <text x="840" y="540">11</text>
+          </g>
+        </g>
+
+        <!-- 10 · задняя лапа (л) -->
+        <g class="part" data-part="hind-l" style="--dx:85;--dy:70">
+          <ellipse class="shape" cx="698" cy="505" rx="64" ry="72"/>
+          <rect class="shape" x="686" y="545" width="42" height="145" rx="21"/>
+          <ellipse class="shape" cx="707" cy="700" rx="33" ry="14"/>
+          <path class="detail" d="M699 692 v10 M715 692 v10"/>
+          <g class="badge">
+            <line x1="672" y1="600" x2="684" y2="600"/>
+            <circle cx="660" cy="600" r="12.5"/>
+            <text x="660" y="600">10</text>
+          </g>
+        </g>
+
+        <!-- 09 · передняя лапа (п) -->
+        <g class="part" data-part="fore-r" style="--dx:-60;--dy:50">
+          <rect class="shape shape--soft" x="562" y="495" width="46" height="205" rx="23"/>
+          <ellipse class="shape" cx="585" cy="710" rx="34" ry="14"/>
+          <path class="detail" d="M577 702 v10 M593 702 v10"/>
+          <g class="badge">
+            <line x1="622" y1="737" x2="603" y2="723"/>
+            <circle cx="632" cy="745" r="12.5"/>
+            <text x="632" y="745">09</text>
+          </g>
+        </g>
+
+        <!-- 08 · передняя лапа (л) -->
+        <g class="part" data-part="fore-l" style="--dx:-150;--dy:55">
+          <rect class="shape" x="500" y="495" width="46" height="195" rx="23"/>
+          <ellipse class="shape" cx="523" cy="700" rx="34" ry="14"/>
+          <path class="detail" d="M515 692 v10 M531 692 v10"/>
+          <g class="badge">
+            <line x1="474" y1="628" x2="498" y2="628"/>
+            <circle cx="462" cy="628" r="12.5"/>
+            <text x="462" y="628">08</text>
+          </g>
+        </g>
+
+        <!-- 04 · шея с воротником -->
+        <g class="part" data-part="neck" style="--dx:-60;--dy:5">
+          <rect class="shape" x="402" y="398" width="76" height="42" rx="19"/>
+          <rect class="fill-accent" x="436" y="394" width="20" height="50" rx="8"/>
+          <circle cx="446" cy="452" r="8" fill="var(--gold)" stroke="var(--ink)" stroke-width="1.5"/>
+          <g class="badge">
+            <line x1="404" y1="458" x2="408" y2="442"/>
+            <circle cx="400" cy="470" r="12.5"/>
+            <text x="400" y="470">04</text>
+          </g>
+        </g>
+
+        <!-- 05 · корпус -->
+        <g class="part" data-part="torso" style="--dx:0;--dy:0">
+          <rect class="shape" x="468" y="350" width="324" height="172" rx="86"/>
+          <path class="detail detail--soft" d="M545 378 q10 16 2 32 M600 372 q10 16 2 32 M655 372 q10 16 2 32"/>
+          <ellipse class="socket" cx="560" cy="478" rx="62" ry="30"/>
+          <circle class="socket" cx="655" cy="430" r="34"/>
+          <text class="marginalia" x="768" y="508" text-anchor="end" style="font-size:8px;opacity:.55">SN 9Ж-001</text>
+          <g class="badge">
+            <circle cx="508" cy="390" r="12.5"/>
+            <text x="508" y="390">05</text>
+          </g>
+        </g>
+
+        <!-- 07 · желудок -->
+        <g class="part" data-part="stomach" style="--dx:110;--dy:200">
+          <ellipse class="shape" cx="560" cy="478" rx="62" ry="30"/>
+          <path class="detail" d="M516 478 H602"/>
+          <path class="detail" d="M532 466 q2 12 0 24 M550 462 q2 16 0 32 M568 462 q2 16 0 32 M586 468 q2 10 0 20"/>
+          <circle cx="602" cy="476" r="3.2" fill="var(--ink)"/>
+          <path class="detail" d="M516 478 l-16 -14 M516 478 l-16 14"/>
+          <g class="badge">
+            <circle cx="560" cy="520" r="12.5"/>
+            <text x="560" y="520">07</text>
+          </g>
+        </g>
+
+        <!-- 06 · мурчатель -->
+        <g class="part" data-part="heart" style="--dx:30;--dy:-230">
+          <g class="heart-pulse">
+            <path class="shape" style="fill:rgba(179,64,47,.12)" d="M655 454 C649 447 629 436 629 418 C629 404 642 398 655 413 C668 398 681 404 681 418 C681 436 661 447 655 454 Z"/>
+            <path class="detail detail--accent" d="M641 404 l-5 -11 M669 404 l5 -11"/>
+          </g>
+          <g class="badge">
+            <line x1="658" y1="381" x2="658" y2="394"/>
+            <circle cx="658" cy="368" r="12.5"/>
+            <text x="658" y="368">06</text>
+          </g>
+        </g>
+
+        <!-- 02 · ухо (л) -->
+        <g class="part" data-part="ear-l" style="--dx:-140;--dy:-95">
+          <path class="shape" d="M252 300 L238 156 L318 254 Z"/>
+          <path class="inner-ear" d="M266 284 L254 186 L300 252 Z"/>
+          <g class="badge">
+            <line x1="226" y1="145" x2="236" y2="154"/>
+            <circle cx="214" cy="140" r="12.5"/>
+            <text x="214" y="140">02</text>
+          </g>
+        </g>
+
+        <!-- 03 · ухо (п) -->
+        <g class="part" data-part="ear-r" style="--dx:100;--dy:-110">
+          <path class="shape" d="M342 254 L422 156 L408 300 Z"/>
+          <path class="inner-ear" d="M360 252 L406 186 L394 284 Z"/>
+          <g class="badge">
+            <line x1="444" y1="152" x2="426" y2="158"/>
+            <circle cx="456" cy="148" r="12.5"/>
+            <text x="456" y="148">03</text>
+          </g>
+        </g>
+
+        <!-- 01 · голова -->
+        <g class="part" data-part="head" style="--dx:-165;--dy:-40">
+          <path class="shape" d="M330 248 C368 248 400 264 410 294 C419 321 414 356 398 380 C382 404 358 416 330 416 C302 416 278 404 262 380 C246 356 241 321 250 294 C260 264 292 248 330 248 Z"/>
+          <g class="eyes-blink">
+            <circle class="eye" cx="294" cy="324" r="11"/>
+            <circle class="eye" cx="366" cy="324" r="11"/>
+            <ellipse class="pupil" cx="294" cy="324" rx="2.8" ry="8"/>
+            <ellipse class="pupil" cx="366" cy="324" rx="2.8" ry="8"/>
+            <circle class="glint" cx="290.5" cy="320" r="1.7"/>
+            <circle class="glint" cx="362.5" cy="320" r="1.7"/>
+          </g>
+          <path class="fill-accent" d="M320 352 L340 352 L330 364 Z"/>
+          <path class="detail" d="M330 364 q-9 12 -21 6 M330 364 q9 12 21 6"/>
+          <path class="detail" d="M274 372 L194 358 M272 380 L188 382 M276 388 L198 402"/>
+          <path class="detail" d="M386 372 L466 358 M388 380 L472 382 M384 388 L462 402"/>
+          <g class="badge">
+            <line x1="330" y1="437" x2="330" y2="420"/>
+            <circle cx="330" cy="450" r="12.5"/>
+            <text x="330" y="450">01</text>
+          </g>
+        </g>
+
+        <!-- служебные пометки -->
+        <g aria-hidden="true">
+          <g stroke="rgba(43,36,26,.32)" stroke-width="1">
+            <path d="M28 36 h16 M36 28 v16"/>
+            <path d="M1136 36 h16 M1152 28 v16"/>
+            <path d="M28 784 h16 M36 776 v16"/>
+            <path d="M1136 784 h16 M1152 776 v16"/>
+          </g>
+          <g class="marginalia">
+            <text x="64" y="52">Сборочный чертёж · вид сбоку</text>
+            <text x="1116" y="52" text-anchor="end">Узел 9Ж · ред. 3</text>
+          </g>
+          <g class="marginalia">
+            <line x1="48" y1="784" x2="248" y2="784" stroke="var(--ink-2)" stroke-width="1.2"/>
+            <line x1="48" y1="778" x2="48" y2="790" stroke="var(--ink-2)" stroke-width="1.2"/>
+            <line x1="148" y1="778" x2="148" y2="790" stroke="var(--ink-2)" stroke-width="1.2"/>
+            <line x1="248" y1="778" x2="248" y2="790" stroke="var(--ink-2)" stroke-width="1.2"/>
+            <text x="48" y="805" text-anchor="middle">0</text>
+            <text x="148" y="805" text-anchor="middle">5</text>
+            <text x="248" y="805" text-anchor="middle">10 см</text>
+          </g>
+        </g>
+      </svg>
+
+      <div class="controls">
+        <label class="control-label" for="explode">Степень разборки</label>
+        <input id="explode" class="range" type="range" min="0" max="100" value="62">
+        <output id="explodeVal" class="control-value" for="explode">62%</output>
+        <div class="control-buttons">
+          <button class="btn" type="button" data-explode="0">Собрать</button>
+          <button class="btn" type="button" data-explode="100">Разобрать</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="colophon">
+    <span>Чертёж № 9Ж · изделие: кот домашний</span>
+    <span>ОТК: мурчит · приёмка пройдена</span>
+  </footer>
+
+</div>
+<script>
+(() => {
+  const svg = document.getElementById('catSvg');
+  const range = document.getElementById('explode');
+  const out = document.getElementById('explodeVal');
+  const rows = Array.from(document.querySelectorAll('.part-row'));
+  const parts = Array.from(svg.querySelectorAll('.part'));
+  const partById = new Map(parts.map(p => [p.dataset.part, p]));
+  const rowById = new Map(rows.map(r => [r.dataset.part, r]));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let current = Number(range.value);
+  let raf = 0;
+  let focused = null;
+
+  const heartGuide = document.getElementById('guideHeart');
+  const stomachGuide = document.getElementById('guideStomach');
+
+  function render(v) {
+    current = v;
+    const t = v / 100;
+    svg.style.setProperty('--t', String(t));
+    heartGuide.setAttribute('x2', String(655 + 30 * t));
+    heartGuide.setAttribute('y2', String(430 - 230 * t));
+    stomachGuide.setAttribute('x2', String(560 + 110 * t));
+    stomachGuide.setAttribute('y2', String(478 + 200 * t));
+    out.textContent = Math.round(v) + '%';
+    range.value = String(Math.round(v));
+  }
+
+  function stopAnim() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  range.addEventListener('input', () => {
+    stopAnim();
+    render(Number(range.value));
+  });
+
+  document.querySelectorAll('[data-explode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = Number(btn.dataset.explode);
+      stopAnim();
+      if (reduceMotion) {
+        render(target);
+        return;
+      }
+      const start = current;
+      const t0 = performance.now();
+      const dur = 850;
+      const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const step = now => {
+        const k = Math.min(1, (now - t0) / dur);
+        render(start + (target - start) * ease(k));
+        raf = k < 1 ? requestAnimationFrame(step) : 0;
+      };
+      raf = requestAnimationFrame(step);
+    });
+  });
+
+  function setActive(id, on) {
+    const part = partById.get(id);
+    const row = rowById.get(id);
+    if (part) part.classList.toggle('is-active', on);
+    if (row) row.classList.toggle('is-active', on);
+  }
+
+  rows.forEach(row => {
+    const id = row.dataset.part;
+    row.addEventListener('mouseenter', () => setActive(id, true));
+    row.addEventListener('mouseleave', () => setActive(id, false));
+    row.addEventListener('focus', () => setActive(id, true));
+    row.addEventListener('blur', () => setActive(id, false));
+    row.addEventListener('click', () => toggleFocus(id));
+  });
+
+  parts.forEach(part => {
+    const id = part.dataset.part;
+    part.addEventListener('mouseenter', () => setActive(id, true));
+    part.addEventListener('mouseleave', () => setActive(id, false));
+    part.addEventListener('click', e => {
+      e.stopPropagation();
+      toggleFocus(id);
+    });
+  });
+
+  function applyFocus() {
+    svg.classList.toggle('has-focus', Boolean(focused));
+    parts.forEach(p => p.classList.toggle('is-focus', p.dataset.part === focused));
+    rows.forEach(r => {
+      r.classList.toggle('is-focus', r.dataset.part === focused);
+      r.classList.toggle('is-dim', Boolean(focused) && r.dataset.part !== focused);
+    });
+  }
+
+  function toggleFocus(id) {
+    focused = focused === id ? null : id;
+    applyFocus();
+  }
+
+  function clearFocus() {
+    if (!focused) return;
+    focused = null;
+    applyFocus();
+  }
+
+  svg.addEventListener('click', e => {
+    if (!e.target.closest('.part')) clearFocus();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') clearFocus();
+  });
+
+  render(current);
+})();
+</script>
+</body>
+</html>

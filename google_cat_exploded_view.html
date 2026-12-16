@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Взрыв-схема кота — Cat Exploded View</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-warm: #f59e0b;
+    --cat-main: #f97316;
+    --cat-dark: #c2410c;
+    --cat-light: #fed7aa;
+    --cat-belly: #fff7ed;
+    --cat-pink: #fb7185;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 16px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .title-block h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+
+  .title-block p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .slider-group label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  input[type="range"] {
+    width: 160px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .percent-val {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  button {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  button.active {
+    background: rgba(56, 189, 248, 0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    min-height: 0;
+  }
+
+  @media (max-width: 900px) {
+    main {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .canvas-area {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-image:
+      linear-gradient(to right, rgba(51, 65, 85, 0.25) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(51, 65, 85, 0.25) 1px, transparent 1px);
+    background-size: 32px 32px;
+    padding: 16px;
+  }
+
+  svg#cat-blueprint {
+    width: 100%;
+    height: 100%;
+    max-width: 960px;
+    max-height: 680px;
+    user-select: none;
+  }
+
+  .cat-part {
+    cursor: pointer;
+    transition: filter 0.15s ease;
+  }
+
+  .cat-part:hover {
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.7));
+  }
+
+  .cat-part.selected {
+    filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.9));
+  }
+
+  .guide-line {
+    stroke: var(--accent);
+    stroke-width: 1.2;
+    stroke-dasharray: 5 4;
+    opacity: 0.65;
+    pointer-events: none;
+  }
+
+  .callout-group {
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .callout-circle {
+    fill: var(--panel);
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+
+  .callout-group.selected .callout-circle,
+  .callout-group:hover .callout-circle {
+    fill: var(--accent-warm);
+    stroke: #fff;
+  }
+
+  .callout-text {
+    fill: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .callout-group.selected .callout-text,
+  .callout-group:hover .callout-text {
+    fill: #0f172a;
+  }
+
+  .callout-leader {
+    stroke: var(--muted);
+    stroke-width: 1;
+    fill: none;
+  }
+
+  aside.spec-panel {
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .spec-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .detail-card {
+    padding: 16px 18px;
+    background: rgba(15, 23, 42, 0.55);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .detail-card .part-code {
+    font-family: monospace;
+    font-size: 0.78rem;
+    color: var(--accent-warm);
+  }
+
+  .detail-card h2 {
+    font-size: 1.05rem;
+    margin: 4px 0 6px;
+  }
+
+  .detail-card p {
+    font-size: 0.84rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .detail-meta {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+
+  .bom-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  .bom-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    border: 1px solid transparent;
+    transition: background 0.12s ease;
+  }
+
+  .bom-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .bom-item.selected {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+
+  .bom-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .bom-item.selected .bom-num {
+    background: var(--accent-warm);
+    color: #0f172a;
+    border-color: var(--accent-warm);
+  }
+
+  .bom-name {
+    flex: 1;
+    font-weight: 500;
+  }
+
+  .bom-qty {
+    font-family: monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .stamp {
+    position: absolute;
+    bottom: 14px;
+    left: 16px;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.85);
+    padding: 8px 12px;
+    font-family: monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.4;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>Взрыв-схема: Кот домашний <span class="badge">Чертёж CAT-01.СБ</span></h1>
+    <p>Интерактивный разнесённый вид узлов и подсборок (нажмите на деталь или двигайте ползунок)</p>
+  </div>
+  <div class="controls">
+    <div class="slider-group">
+      <label for="explode-range">Разнос деталей:</label>
+      <input type="range" id="explode-range" min="0" max="100" value="75">
+      <span class="percent-val" id="explode-val">75%</span>
+    </div>
+    <button id="btn-assemble">Собрать (0%)</button>
+    <button id="btn-explode" class="active">Взрыв-схема (100%)</button>
+    <button id="btn-callouts" class="active">Выноски: ВКЛ</button>
+  </div>
+</header>
+
+<main>
+  <div class="canvas-area">
+    <svg id="cat-blueprint" viewBox="0 0 960 640" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.25" />
+        </pattern>
+      </defs>
+
+      <!-- Слой направляющих осей сборки -->
+      <g id="guides-layer"></g>
+
+      <!-- Слой деталей кота (порядок отрисовки сзади наперёд) -->
+      <g id="parts-layer">
+
+        <!-- 8. Задняя левая лапа (дальняя) -->
+        <g class="cat-part" id="part-leg-bl" data-id="8">
+          <path d="M 355,345 C 340,385 335,435 348,465 L 322,472 C 314,474 314,486 325,486 L 368,486 C 376,486 378,475 374,462 L 385,365 Z" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/>
+          <path d="M 322,479 L 332,479 M 336,482 L 346,482" stroke="#fed7aa" stroke-width="2" stroke-linecap="round"/>
+        </g>
+
+        <!-- 6. Передняя левая лапа (дальняя) -->
+        <g class="cat-part" id="part-leg-fl" data-id="6">
+          <path d="M 555,340 L 562,465 L 585,472 C 592,474 592,486 582,486 L 542,486 C 535,486 534,476 537,464 L 530,345 Z" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/>
+        </g>
+
+        <!-- 9. Хвост -->
+        <g class="cat-part" id="part-tail" data-id="9">
+          <path d="M 340,285 C 265,275 235,205 255,145 C 265,115 292,118 286,148 C 272,202 295,248 352,258 Z" fill="#f97316" stroke="#9a3412" stroke-width="2"/>
+          <!-- Кончик хвоста -->
+          <path d="M 255,145 C 265,115 292,118 286,148 C 283,158 278,167 274,175 L 250,168 C 251,160 253,152 255,145 Z" fill="#fff7ed" stroke="#9a3412" stroke-width="1.5"/>
+          <!-- Полоски -->
+          <path d="M 262,215 L 281,208 M 283,245 L 298,232" stroke="#9a3412" stroke-width="4" stroke-linecap="round"/>
+        </g>
+
+        <!-- 1. Корпус (несущий модуль) -->
+        <g class="cat-part" id="part-torso" data-id="1">
+          <!-- Основной силуэт туловища -->
+          <path d="M 345,260 C 390,235 505,235 565,255 C 600,268 612,315 590,348 C 562,385 415,392 355,360 C 325,342 320,280 345,260 Z" fill="#f97316" stroke="#9a3412" stroke-width="2.2"/>
+          <!-- Грудка и живот -->
+          <path d="M 415,375 C 475,382 555,372 585,340 C 598,325 602,295 592,275 C 572,305 535,340 415,375 Z" fill="#fff7ed"/>
+          <!-- Спинные полоски -->
+          <path d="M 410,245 L 415,275 M 445,242 L 448,278 M 480,243 L 480,276" stroke="#9a3412" stroke-width="5" stroke-linecap="round"/>
+          <!-- Посадочный узел шеи (технический срез) -->
+          <ellipse cx="578" cy="268" rx="14" ry="22" transform="rotate(-22 578 268)" fill="url(#hatch)" stroke="#38bdf8" stroke-width="1.5"/>
+        </g>
+
+        <!-- 10. Внутренний модуль: Мурчатель (Purr-Engine) -->
+        <g class="cat-part" id="part-purr" data-id="10">
+          <rect x="445" y="285" width="64" height="40" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="465" cy="305" r="10" fill="none" stroke="#f59e0b" stroke-width="2"/>
+          <circle cx="491" cy="305" r="7" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M 452,292 L 502,292" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 2"/>
+        </g>
+
+        <!-- 11. Ошейник с адресником -->
+        <g class="cat-part" id="part-collar" data-id="11">
+          <path d="M 552,235 C 572,250 588,272 595,296" fill="none" stroke="#ef4444" stroke-width="9" stroke-linecap="round"/>
+          <path d="M 552,235 C 572,250 588,272 595,296" fill="none" stroke="#991b1b" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="595" cy="304" r="9" fill="#fbbf24" stroke="#b45309" stroke-width="1.8"/>
+          <circle cx="595" cy="304" r="3" fill="#b45309"/>
+        </g>
+
+        <!-- 7. Задняя правая лапа (ближняя) -->
+        <g class="cat-part" id="part-leg-br" data-id="7">
+          <path d="M 380,335 C 362,380 355,440 372,475 L 342,482 C 332,485 332,498 345,498 L 395,498 C 404,498 406,486 401,472 L 418,355 C 420,335 390,320 380,335 Z" fill="#f97316" stroke="#9a3412" stroke-width="2.2"/>
+          <!-- Белый носочек -->
+          <path d="M 366,462 L 398,462 L 401,472 C 406,486 404,498 395,498 L 345,498 C 332,498 332,485 342,482 L 372,475 Z" fill="#fff7ed" stroke="#9a3412" stroke-width="1.8"/>
+          <path d="M 346,490 L 357,490 M 363,493 L 374,493" stroke="#9a3412" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+
+        <!-- 5. Передняя правая лапа (ближняя) -->
+        <g class="cat-part" id="part-leg-fr" data-id="5">
+          <path d="M 535,335 L 542,475 L 570,482 C 580,485 580,498 568,498 L 522,498 C 514,498 512,487 516,474 L 508,340 C 507,325 534,322 535,335 Z" fill="#f97316" stroke="#9a3412" stroke-width="2.2"/>
+          <!-- Белый носочек -->
+          <path d="M 516,462 L 542,462 L 542,475 L 570,482 C 580,485 580,498 568,498 L 522,498 C 514,498 512,487 516,474 Z" fill="#fff7ed" stroke="#9a3412" stroke-width="1.8"/>
+          <path d="M 556,490 L 567,490 M 540,493 L 551,493" stroke="#9a3412" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+
+        <!-- 2. Голова (базовый блок) -->
+        <g class="cat-part" id="part-head" data-id="2">
+          <path d="M 565,220 C 565,175 605,152 648,158 C 685,163 708,192 702,228 C 696,262 662,280 622,276 C 585,272 565,250 565,220 Z" fill="#f97316" stroke="#9a3412" stroke-width="2.2"/>
+          <!-- Белая мордочка (щёки и подбородок) -->
+          <path d="M 635,232 C 665,225 698,230 698,248 C 696,268 665,278 632,275 C 612,272 612,240 635,232 Z" fill="#fff7ed"/>
+          <!-- Полоски на лбу -->
+          <path d="M 625,162 L 628,178 M 642,160 L 642,177 M 658,163 L 654,179" stroke="#9a3412" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Нос и рот -->
+          <polygon points="688,232 699,232 694,240" fill="#fb7185" stroke="#9a3412" stroke-width="1.2"/>
+          <path d="M 694,240 Q 690,250 680,248 M 694,240 Q 698,250 703,247" fill="none" stroke="#9a3412" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+
+        <!-- 3. Локаторы (уши, 2 шт.) -->
+        <g class="cat-part" id="part-ears" data-id="3">
+          <!-- Дальнее ухо -->
+          <path d="M 642,162 L 662,112 L 682,168 Z" fill="#c2410c" stroke="#7c2d12" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Ближнее ухо -->
+          <path d="M 588,175 L 598,112 L 635,162 Z" fill="#f97316" stroke="#9a3412" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M 596,166 L 602,126 L 625,159 Z" fill="#fda4af"/>
+        </g>
+
+        <!-- 12. Оптический сенсор (глаза) -->
+        <g class="cat-part" id="part-eyes" data-id="12">
+          <!-- Дальний глаз -->
+          <ellipse cx="684" cy="208" rx="6" ry="10" fill="#a3e635" stroke="#365314" stroke-width="1.5"/>
+          <ellipse cx="685" cy="208" rx="2" ry="7" fill="#0f172a"/>
+          <!-- Ближний глаз -->
+          <ellipse cx="654" cy="210" rx="8" ry="11" fill="#a3e635" stroke="#365314" stroke-width="1.8"/>
+          <ellipse cx="655" cy="210" rx="2.6" ry="8" fill="#0f172a"/>
+          <circle cx="652" cy="206" r="2.2" fill="#ffffff"/>
+        </g>
+
+        <!-- 4. Вибриссы (усы-датчики) -->
+        <g class="cat-part" id="part-whiskers" data-id="4">
+          <path d="M 672,242 Q 635,236 605,244" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+          <path d="M 674,249 Q 635,250 602,262" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+          <path d="M 676,255 Q 642,264 615,278" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="672" cy="242" r="2" fill="#9a3412"/>
+          <circle cx="674" cy="249" r="2" fill="#9a3412"/>
+          <circle cx="676" cy="255" r="2" fill="#9a3412"/>
+        </g>
+
+      </g>
+
+      <!-- Слой выносок (номера позиций) -->
+      <g id="callouts-layer"></g>
+    </svg>
+
+    <div class="stamp">
+      ИЗДЕЛИЕ: КОТ ДОМАШНИЙ (FELIS CATUS)<br>
+      МАСШТАБ: 1:1 | ДОПУСК: ±1 ТЫГЫДЫК<br>
+      РЕЖИМ: СБОРОЧНЫЙ ЧЕРТЁЖ (ВЗРЫВ-СХЕМА)
+    </div>
+  </div>
+
+  <aside class="spec-panel">
+    <div class="spec-header">
+      <span>Спецификация узлов</span>
+      <span>12 поз.</span>
+    </div>
+
+    <div class="detail-card" id="detail-card">
+      <div class="part-code" id="detail-code">ПОЗ. 01 // CAT-BODY-001</div>
+      <h2 id="detail-title">Корпус (несущий модуль)</h2>
+      <p id="detail-desc">Основной гибкий каркас с повышенной текучестью. Обеспечивает хранение запасов корма, генерацию тепла и приземление на четыре опоры.</p>
+      <div class="detail-meta">
+        <span id="detail-qty">Кол-во: 1 шт.</span>
+        <span id="detail-mat">Материал: Мягкий мех / Жидкий кот</span>
+      </div>
+    </div>
+
+    <div class="bom-list" id="bom-list"></div>
+  </aside>
+</main>
+
+<script>
+  const partsData = [
+    {
+      id: 1,
+      elId: "part-torso",
+      code: "CAT-BODY-001",
+      name: "Корпус (несущий модуль)",
+      qty: "1 шт.",
+      material: "Мягкий мех / Жидкий кот",
+      dx: 0,
+      dy: 0,
+      anchor: [470, 265],
+      calloutOffset: [-30, -95],
+      desc: "Основной гибкий каркас с повышенной текучестью. Обеспечивает хранение запасов корма, генерацию тепла и приземление на четыре опоры."
+    },
+    {
+      id: 2,
+      elId: "part-head",
+      code: "CAT-HEAD-002",
+      name: "Головной блок управления",
+      qty: "1 шт.",
+      material: "Пушистый композит",
+      dx: 105,
+      dy: -65,
+      anchor: [635, 195],
+      calloutOffset: [0, -85],
+      desc: "Центральный процессор для распознавания звука открывающегося холодильника и выбора наиболее удобного места для сна."
+    },
+    {
+      id: 3,
+      elId: "part-ears",
+      code: "CAT-EAR-003",
+      name: "Акустические локаторы (уши)",
+      qty: "2 шт.",
+      material: "Хрящ + бархат",
+      dx: 120,
+      dy: -135,
+      anchor: [612, 132],
+      calloutOffset: [-55, -35],
+      desc: "Независимые поворотные антенны с углом вращения 180°. Улавливают шорох пакета с кормом через три комнаты, но игнорируют зов хозяина."
+    },
+    {
+      id: 4,
+      elId: "part-whiskers",
+      code: "CAT-SENS-004",
+      name: "Вибриссы (тактильные датчики)",
+      qty: "24 шт.",
+      material: "Кератин высокой жёсткости",
+      dx: 175,
+      dy: -40,
+      anchor: [645, 252],
+      calloutOffset: [55, 45],
+      desc: "Высокоточные габаритные сенсоры. Позволяют определить, пролезет ли кот в коробку, ещё до начала попытки."
+    },
+    {
+      id: 5,
+      elId: "part-leg-fr",
+      code: "CAT-PAW-FR05",
+      name: "Передняя правая опора",
+      qty: "1 шт.",
+      material: "Мех + скрытые когти",
+      dx: 45,
+      dy: 85,
+      anchor: [535, 435],
+      calloutOffset: [65, 25],
+      desc: "Манипулятор для сбрасывания предметов со стола, замешивания пледа (режим «пекарь») и аккуратного тыканья в лицо в 5 утра."
+    },
+    {
+      id: 6,
+      elId: "part-leg-fl",
+      code: "CAT-PAW-FL06",
+      name: "Передняя левая опора",
+      qty: "1 шт.",
+      material: "Мех + скрытые когти",
+      dx: 95,
+      dy: 65,
+      anchor: [565, 420],
+      calloutOffset: [75, -10],
+      desc: "Парный передний амортизатор. Снабжён мягкими подушечками для бесшумного перемещения в ночное время."
+    },
+    {
+      id: 7,
+      elId: "part-leg-br",
+      code: "CAT-PAW-BR07",
+      name: "Задняя правая опора",
+      qty: "1 шт.",
+      material: "Усиленный привод",
+      dx: -35,
+      dy: 85,
+      anchor: [380, 440],
+      calloutOffset: [-65, 25],
+      desc: "Пружинный привод для вертикального старта с места на шкаф и внезапных ночных забегов по квартире."
+    },
+    {
+      id: 8,
+      elId: "part-leg-bl",
+      code: "CAT-PAW-BL08",
+      name: "Задняя левая опора",
+      qty: "1 шт.",
+      material: "Усиленный привод",
+      dx: -85,
+      dy: 65,
+      anchor: [350, 425],
+      calloutOffset: [-70, -15],
+      desc: "Второй толчковый привод. Обеспечивает курсовую устойчивость при дрифте на ламинате."
+    },
+    {
+      id: 9,
+      elId: "part-tail",
+      code: "CAT-TAIL-009",
+      name: "Хвостовой балансир",
+      qty: "1 шт.",
+      material: "Гибкий сегментный стержень",
+      dx: -125,
+      dy: -55,
+      anchor: [275, 190],
+      calloutOffset: [-55, -35],
+      desc: "Гироскопический стабилизатор равновесия и индикатор настроения. Резкие подёргивания кончиком сигнализируют о скором кусе."
+    },
+    {
+      id: 10,
+      elId: "part-purr",
+      code: "CAT-PURR-010",
+      name: "Генератор мурчания (внутр.)",
+      qty: "1 шт.",
+      material: "Акустический резонатор 25 Гц",
+      dx: 0,
+      dy: -125,
+      anchor: [477, 295],
+      calloutOffset: [0, -45],
+      desc: "Внутренний низкочастотный вибромотор. Запускается автоматически при поглаживании за ухом или выдаче вкусняшки."
+    },
+    {
+      id: 11,
+      elId: "part-collar",
+      code: "CAT-ACCS-011",
+      name: "Ошейник с жетоном",
+      qty: "1 компл.",
+      material: "Нейлон + латунь",
+      dx: 65,
+      dy: 20,
+      anchor: [590, 295],
+      calloutOffset: [75, 25],
+      desc: "Идентификационный модуль с гравировкой клички. Позволяет оперативно отслеживать перемещения объекта по звону жетона."
+    },
+    {
+      id: 12,
+      elId: "part-eyes",
+      code: "CAT-OPT-012",
+      name: "Оптический сенсор ночного видения",
+      qty: "2 шт.",
+      material: "Линзы с автодиафрагмой",
+      dx: 165,
+      dy: -95,
+      anchor: [665, 208],
+      calloutOffset: [65, -35],
+      desc: "Широкоугольные датчики с функцией мгновенного расширения зрачков при виде лазерной указки или солнечного зайчика."
+    }
+  ];
+
+  const slider = document.getElementById("explode-range");
+  const percentVal = document.getElementById("explode-val");
+  const btnAssemble = document.getElementById("btn-assemble");
+  const btnExplode = document.getElementById("btn-explode");
+  const btnCallouts = document.getElementById("btn-callouts");
+
+  const guidesLayer = document.getElementById("guides-layer");
+  const calloutsLayer = document.getElementById("callouts-layer");
+  const bomList = document.getElementById("bom-list");
+
+  const detailCode = document.getElementById("detail-code");
+  const detailTitle = document.getElementById("detail-title");
+  const detailDesc = document.getElementById("detail-desc");
+  const detailQty = document.getElementById("detail-qty");
+  const detailMat = document.getElementById("detail-mat");
+
+  let selectedId = 1;
+  let showCallouts = true;
+
+  // Создаём направляющие линии, выноски и строки спецификации
+  const guideElements = {};
+  const calloutElements = {};
+
+  partsData.forEach(part => {
+    // 1. Направляющая ось (если деталь смещается)
+    if (part.dx !== 0 || part.dy !== 0) {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("class", "guide-line");
+      line.setAttribute("x1", part.anchor[0]);
+      line.setAttribute("y1", part.anchor[1]);
+      line.setAttribute("x2", part.anchor[0]);
+      line.setAttribute("y2", part.anchor[1]);
+      guidesLayer.appendChild(line);
+      guideElements[part.id] = line;
+    }
+
+    // 2. Выноска
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", "callout-group");
+    g.dataset.id = part.id;
+
+    const leader = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    leader.setAttribute("class", "callout-leader");
+
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("class", "callout-circle");
+    circle.setAttribute("r", "13");
+
+    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    text.setAttribute("class", "callout-text");
+    text.textContent = part.id;
+
+    g.appendChild(leader);
+    g.appendChild(circle);
+    g.appendChild(text);
+    calloutsLayer.appendChild(g);
+    calloutElements[part.id] = { g, leader, circle, text };
+
+    g.addEventListener("click", () => selectPart(part.id));
+
+    // Клик по самой детали
+    const partEl = document.getElementById(part.elId);
+    partEl.addEventListener("click", () => selectPart(part.id));
+
+    // 3. Строка в таблице спецификации
+    const item = document.createElement("div");
+    item.className = "bom-item";
+    item.dataset.id = part.id;
+    item.innerHTML = `
+      <span class="bom-num">${part.id}</span>
+      <span class="bom-name">${part.name}</span>
+      <span class="bom-qty">${part.qty}</span>
+    `;
+    item.addEventListener("click", () => selectPart(part.id));
+    bomList.appendChild(item);
+  });
+
+  function selectPart(id) {
+    selectedId = id;
+    const part = partsData.find(p => p.id === id);
+    if (!part) return;
+
+    detailCode.textContent = `ПОЗ. ${String(part.id).padStart(2, "0")} // ${part.code}`;
+    detailTitle.textContent = part.name;
+    detailDesc.textContent = part.desc;
+    detailQty.textContent = `Кол-во: ${part.qty}`;
+    detailMat.textContent = `Материал: ${part.material}`;
+
+    document.querySelectorAll(".cat-part").forEach(el => {
+      el.classList.toggle("selected", Number(el.dataset.id) === id);
+    });
+    document.querySelectorAll(".callout-group").forEach(el => {
+      el.classList.toggle("selected", Number(el.dataset.id) === id);
+    });
+    document.querySelectorAll(".bom-item").forEach(el => {
+      el.classList.toggle("selected", Number(el.dataset.id) === id);
+    });
+  }
+
+  function updateExplode(percent) {
+    const t = percent / 100;
+    percentVal.textContent = `${percent}%`;
+
+    btnAssemble.classList.toggle("active", percent === 0);
+    btnExplode.classList.toggle("active", percent === 100);
+
+    partsData.forEach(part => {
+      const el = document.getElementById(part.elId);
+      const tx = part.dx * t;
+      const ty = part.dy * t;
+      el.setAttribute("transform", `translate(${tx.toFixed(1)}, ${ty.toFixed(1)})`);
+
+      // Специальное поведение для внутреннего модуля (мурчателя) при полной сборке
+      if (part.id === 10) {
+        el.style.opacity = t < 0.12 ? (t / 0.12).toFixed(2) : "1";
+      }
+
+      // Обновляем осевые линии
+      if (guideElements[part.id]) {
+        const line = guideElements[part.id];
+        line.setAttribute("x2", (part.anchor[0] + tx).toFixed(1));
+        line.setAttribute("y2", (part.anchor[1] + ty).toFixed(1));
+        line.style.opacity = t > 0.03 ? "0.65" : "0";
+      }
+
+      // Обновляем позиции выносок
+      const c = calloutElements[part.id];
+      const ax = part.anchor[0] + tx;
+      const ay = part.anchor[1] + ty;
+      const cx = ax + part.calloutOffset[0];
+      const cy = ay + part.calloutOffset[1];
+
+      c.circle.setAttribute("cx", cx.toFixed(1));
+      c.circle.setAttribute("cy", cy.toFixed(1));
+      c.text.setAttribute("x", cx.toFixed(1));
+      c.text.setAttribute("y", cy.toFixed(1));
+      c.leader.setAttribute("points", `${ax.toFixed(1)},${ay.toFixed(1)} ${cx.toFixed(1)},${cy.toFixed(1)}`);
+    });
+  }
+
+  function animateTo(target) {
+    const start = Number(slider.value);
+    const duration = 420;
+    const startTime = performance.now();
+
+    function step(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(start + (target - start) * eased);
+      slider.value = current;
+      updateExplode(current);
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  slider.addEventListener("input", e => {
+    updateExplode(Number(e.target.value));
+  });
+
+  btnAssemble.addEventListener("click", () => animateTo(0));
+  btnExplode.addEventListener("click", () => animateTo(100));
+
+  btnCallouts.addEventListener("click", () => {
+    showCallouts = !showCallouts;
+    calloutsLayer.style.display = showCallouts ? "inline" : "none";
+    btnCallouts.textContent = showCallouts ? "Выноски: ВКЛ" : "Выноски: ВЫКЛ";
+    btnCallouts.classList.toggle("active", showCallouts);
+  });
+
+  // Инициализация
+  selectPart(1);
+  updateExplode(75);
+</script>
+</body>
+</html>

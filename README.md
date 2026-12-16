@@ -11,11 +11,11 @@
 
 [Glm5.3-flash](glm_cat_exploded_view.html)
 
-[Deep Seek](deepseek_cat_exploded_viewi.html)
+[DeepSeek-V4.1-Flash-1214](deepseek_cat_exploded_viewi.html)
 
 [Google](google_cat_exploded_view.html)
 
-[Qwen](qwen_cat_exploded_view.html)
+[Qwen4-Max](qwen_cat_exploded_view.html)
 
 [GhatGPT](chatgpt_cat_exploded_view.html)
 

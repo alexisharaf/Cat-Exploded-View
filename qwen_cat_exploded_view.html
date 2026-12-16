@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="blueprint">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Интерактивная взрыв-схема кота: чертёж КТ-09-МЯУ-СБ, 16 деталей, мурчальный двигатель М-45.">
+<meta name="theme-color" content="#0C1B3A">
+<title>КОТ-1 «Барсик» — взрыв-схема</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Rubik:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============ ПАЛИТРЫ ============ */
+:root, :root[data-theme="blueprint"]{
+  --bg0:#071022; --bg1:#0C1B3A;
+  --sheet:#0E2148; --sheet2:#13295A;
+  --ink:#D8E7FF; --ink-dim:#7C97C9;
+  --grid:#1B3872; --grid2:#25488F;
+  --accent:#FFB020; --accent2:#38E1FF; --sel:#FFB020;
+  --danger:#FF5D73; --success:#4ADE80; --magenta:#FF4FD8;
+  --part-fill:#16305F; --hatch:#3D5F9E;
+  --panel:#0C1B3A; --panel2:#122550; --line:#26478C;
+  --text:#E4EEFF; --text-dim:#93A9D1;
+  --glow1:rgba(56,225,255,.14); --glow2:rgba(255,176,32,.11);
+  --cta-ink:#221503; --scrim:rgba(7,16,34,.72);
+}
+:root[data-theme="paper"]{
+  --bg0:#E5DABF; --bg1:#F2EAD7;
+  --sheet:#F7F0DF; --sheet2:#EFE4CC;
+  --ink:#22304A; --ink-dim:#8A8168;
+  --grid:#DDD0B2; --grid2:#C9B992;
+  --accent:#E0492E; --accent2:#1F5FA8; --sel:#E0492E;
+  --danger:#C22F2F; --success:#2E7D4F; --magenta:#B3377E;
+  --part-fill:#EFE6D0; --hatch:#B9A97F;
+  --panel:#F2EAD7; --panel2:#EAE0C6; --line:#C6B58D;
+  --text:#2A3450; --text-dim:#6E6852;
+  --glow1:rgba(31,95,168,.12); --glow2:rgba(224,73,46,.10);
+  --cta-ink:#FFF4E8; --scrim:rgba(247,240,223,.82);
+}
+:root[data-theme="neon"]{
+  --bg0:#080B10; --bg1:#101720;
+  --sheet:#0F151D; --sheet2:#141D28;
+  --ink:#8CF2C6; --ink-dim:#587E77;
+  --grid:#1B2831; --grid2:#24363F;
+  --accent:#FF3D9A; --accent2:#5AE1FF; --sel:#C6FF4A;
+  --danger:#FF5D73; --success:#57E389; --magenta:#FF3D9A;
+  --part-fill:#152029; --hatch:#2E4A50;
+  --panel:#101720; --panel2:#16202B; --line:#263842;
+  --text:#E8F6EE; --text-dim:#8FA6A0;
+  --glow1:rgba(198,255,74,.10); --glow2:rgba(255,61,154,.12);
+  --cta-ink:#160A10; --scrim:rgba(8,11,16,.74);
+}
+/* ============ БАЗА ============ */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scrollbar-color:var(--accent) var(--bg1);scrollbar-width:thin}
+body{
+  font-family:'Rubik',system-ui,sans-serif; color:var(--text);
+  background:linear-gradient(160deg,var(--bg0),var(--bg1) 55%,var(--bg0));
+  min-height:100vh; overflow-x:hidden;
+}
+::selection{background:var(--accent);color:var(--cta-ink)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg1);border-left:1px solid var(--line)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:6px;border:2px solid var(--bg1)}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-glow{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(70px)}
+.g1{background:radial-gradient(circle,var(--glow1),transparent 65%);top:-22vmax;right:-14vmax;animation:drift1 26s ease-in-out infinite alternate}
+.g2{background:radial-gradient(circle,var(--glow2),transparent 65%);bottom:-26vmax;left:-16vmax;animation:drift2 32s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(-9vmax,7vmax) scale(1.12)}}
+@keyframes drift2{to{transform:translate(8vmax,-6vmax) scale(.92)}}
+.bg-grid{position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse at 50% 40%,transparent 30%,#000 100%);
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,transparent 30%,#000 100%);}
+.noise{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");}
+/* ============ ШАПКА ============ */
+header{
+  position:fixed;top:0;left:0;right:0;height:64px;z-index:50;
+  display:flex;align-items:center;gap:14px;padding:0 16px;
+  background:color-mix(in srgb,var(--panel) 84%,transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  animation:drop .55s cubic-bezier(.2,.8,.2,1) both;user-select:none;
+}
+@keyframes drop{from{opacity:0;transform:translateY(-16px)}}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{width:34px;height:34px;flex:none;border-radius:9px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--magenta));box-shadow:0 3px 14px color-mix(in srgb,var(--accent) 40%,transparent)}
+.brand-mark svg{width:20px;height:20px;fill:var(--cta-ink)}
+.brand h1{font-family:'Unbounded',sans-serif;font-weight:800;font-size:15px;letter-spacing:.4px;white-space:nowrap}
+.brand .sub{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--text-dim);letter-spacing:.6px;margin-top:2px;white-space:nowrap}
+.head-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.chip{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.5px;background:var(--panel2);white-space:nowrap}
+.chip .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.chip.ok{color:var(--success);border-color:color-mix(in srgb,var(--success) 45%,var(--line))}
+.chip.ok .dot{background:var(--success);box-shadow:0 0 10px var(--success);animation:pulse 1.1s ease-in-out infinite}
+.chip.warn{color:var(--accent)} .chip.warn .dot{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.chip.info{color:var(--accent2)} .chip.info .dot{background:var(--accent2);box-shadow:0 0 8px var(--accent2)}
+@keyframes pulse{50%{transform:scale(1.45);opacity:.65}}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+  padding:9px 12px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s,background .15s;
+}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 4px 16px color-mix(in srgb,var(--accent) 25%,transparent)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.btn.off{color:var(--text-dim)}
+.btn-primary{
+  font-family:'Unbounded',sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;
+  color:var(--cta-ink);background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 62%,var(--magenta)));
+  border:none;border-radius:10px;padding:11px 16px;cursor:pointer;white-space:nowrap;
+  box-shadow:0 4px 20px color-mix(in srgb,var(--accent) 42%,transparent);
+  transition:transform .15s,box-shadow .15s,filter .15s;
+}
+.btn-primary:hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 7px 26px color-mix(in srgb,var(--accent) 55%,transparent)}
+.btn-primary:active{transform:scale(.96)}
+.btn-primary:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+/* ============ МАКЕТ ============ */
+main{
+  position:relative;z-index:1;margin-top:64px;
+  display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:14px;padding:14px 16px;
+  height:calc(100dvh - 64px - 34px);
+}
+.stage-col{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding-right:2px}
+.sheet-wrap{
+  position:relative;width:100%;aspect-ratio:1160/780;flex:none;
+  border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  box-shadow:0 22px 60px rgba(0,0,0,.35),0 2px 10px rgba(0,0,0,.25);
+  animation:sheetIn .7s cubic-bezier(.2,.8,.2,1) .1s both;
+}
+@keyframes sheetIn{from{opacity:0;transform:scale(.985) translateY(10px)}}
+.sheet-wrap::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");}
+#scene{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#scene.grabbing{cursor:grabbing}
+.hud{position:absolute;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.6px;color:var(--text-dim);
+  background:var(--scrim);border:1px solid var(--line);border-radius:7px;padding:6px 10px;pointer-events:none;backdrop-filter:blur(4px)}
+.hud b{color:var(--accent);font-weight:700}
+.hud-tl{top:10px;left:10px}
+.hud-bl{bottom:10px;left:10px;font-size:9.5px}
+.toast{position:absolute;bottom:16px;left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;
+  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);
+  background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:8px;padding:9px 14px;transition:opacity .25s,transform .25s;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap;max-width:92%}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.notes{
+  flex:none;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--panel) 80%,transparent);
+  padding:12px 16px 14px;animation:rise .6s cubic-bezier(.2,.8,.2,1) .28s both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.notes h2{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:1.4px;color:var(--accent);margin-bottom:9px}
+.notes ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:5px 22px;counter-reset:tt}
+.notes li{counter-increment:tt;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.45;color:var(--text-dim);display:flex;gap:8px}
+.notes li::before{content:counter(tt) '.';color:var(--accent2);font-weight:700;flex:none}
+/* ============ ПАНЕЛЬ ============ */
+.panel{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:2px;user-select:none}
+.psec{border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--panel) 86%,transparent);
+  padding:13px 14px;animation:rise .6s cubic-bezier(.2,.8,.2,1) var(--d,.2s) both}
+.sec-title{display:flex;align-items:center;gap:9px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;
+  letter-spacing:1.6px;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px}
+.sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.sec-title em{font-style:normal;color:var(--accent)}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.btn-grid .span2{grid-column:span 2}
+.ctl{margin-bottom:11px}
+.ctl-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.ctl-head label{font-size:12.5px;font-weight:500;color:var(--text)}
+.ctl-head output{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--accent)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent) var(--val,50%),var(--line) var(--val,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-5.5px;border-radius:4px;
+  background:var(--accent);border:2px solid var(--sheet);transform:rotate(45deg);
+  box-shadow:0 0 0 1px var(--line),0 0 10px color-mix(in srgb,var(--accent) 55%,transparent);transition:box-shadow .15s}
+input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 1px var(--accent),0 0 16px var(--accent)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:4px;background:var(--accent);border:2px solid var(--sheet);transform:rotate(45deg)}
+input[type=range]:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;border-radius:4px}
+.switches{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:13px 0 14px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
+.sw-label{font-size:12px;color:var(--text)}
+.switch{position:relative;flex:none;width:34px;height:19px}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.switch .tr{position:absolute;inset:0;border-radius:10px;border:1px solid var(--line);background:var(--bg1);transition:background .2s,border-color .2s;pointer-events:none}
+.switch .tr::after{content:'';position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:8px;background:var(--ink-dim);transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s}
+.switch input:checked+.tr{background:linear-gradient(90deg,var(--accent),var(--accent2));border-color:transparent}
+.switch input:checked+.tr::after{transform:translateX(15px);background:var(--sheet)}
+.switch input:focus-visible+.tr{outline:2px solid var(--accent2);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 4px;cursor:pointer;
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--text-dim);
+  background:var(--bg1);border:1px solid var(--line);border-radius:8px;transition:all .15s}
+.seg-btn i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c);flex:none}
+.seg-btn:hover{color:var(--text);border-color:var(--accent2)}
+.seg-btn.on{color:var(--text);border-color:var(--accent);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--accent)}
+.seg-btn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+/* ---- карточка детали ---- */
+.detail-empty{display:flex;align-items:center;gap:12px;color:var(--text-dim);font-size:12.5px;line-height:1.5;padding:6px 2px}
+.detail-empty svg{width:30px;height:30px;fill:var(--line);flex:none}
+.dcard{position:relative;border-left:3px solid var(--sel);padding:2px 4px 2px 12px;animation:rise .35s cubic-bezier(.2,.8,.2,1) both}
+.dcard .code{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--accent2)}
+.dcard h3{font-family:'Unbounded',sans-serif;font-weight:700;font-size:13.5px;line-height:1.35;margin:5px 0 7px;padding-right:26px}
+.dcard p{font-size:12.5px;line-height:1.55;color:var(--text-dim);margin-bottom:10px}
+.dmeta{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;font-size:11px}
+.dmeta div span{display:block;font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin-bottom:2px}
+.dmeta div b{font-weight:500;color:var(--text)}
+.tone{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.6px;
+  padding:3px 8px;border-radius:5px;margin-top:2px}
+.tone.success{color:var(--success);background:color-mix(in srgb,var(--success) 15%,transparent);border:1px solid color-mix(in srgb,var(--success) 45%,transparent)}
+.tone.warn{color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.tone.info{color:var(--accent2);background:color-mix(in srgb,var(--accent2) 15%,transparent);border:1px solid color-mix(in srgb,var(--accent2) 45%,transparent)}
+.tone.love{color:var(--magenta);background:color-mix(in srgb,var(--magenta) 15%,transparent);border:1px solid color-mix(in srgb,var(--magenta) 45%,transparent)}
+.dclose{position:absolute;top:0;right:0;width:24px;height:24px;border-radius:6px;border:1px solid var(--line);
+  background:var(--bg1);color:var(--text-dim);cursor:pointer;font-size:13px;line-height:1;transition:all .15s}
+.dclose:hover{color:var(--danger);border-color:var(--danger)}
+/* ---- спецификация ---- */
+.spec-body{max-height:252px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+thead th{position:sticky;top:0;z-index:2;background:var(--panel2);font-family:'JetBrains Mono',monospace;font-size:8.5px;
+  font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);text-align:left;
+  padding:7px 8px;border-bottom:1px solid var(--line)}
+tbody td{padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent);vertical-align:top;line-height:1.35}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover,tbody tr.hot{background:color-mix(in srgb,var(--accent2) 9%,transparent)}
+tbody tr.active{background:color-mix(in srgb,var(--sel) 13%,transparent);box-shadow:inset 3px 0 0 var(--sel)}
+td.num{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--accent);white-space:nowrap}
+td.qty,td.mass{font-family:'JetBrains Mono',monospace;color:var(--text-dim);white-space:nowrap}
+.far-tag{font-family:'JetBrains Mono',monospace;font-size:8.5px;color:var(--accent2);border:1px dashed color-mix(in srgb,var(--accent2) 55%,transparent);
+  border-radius:4px;padding:1px 4px;margin-left:5px;white-space:nowrap}
+.legend{display:flex;align-items:center;gap:8px;margin-top:9px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-dim);line-height:1.5}
+.legend svg{flex:none}
+.keys{display:flex;flex-wrap:wrap;gap:6px 12px;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--text-dim);padding:2px 4px 8px}
+kbd{font-family:inherit;font-size:9px;background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 5px;color:var(--accent2)}
+footer{position:relative;z-index:1;height:34px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:0 18px;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--text-dim);
+  background:color-mix(in srgb,var(--panel) 70%,transparent)}
+/* ============ SVG ============ */
+#scene text{user-select:none}
+.pl{fill:var(--part-fill);stroke:var(--ink);stroke-width:var(--sw,1.6px);stroke-linejoin:round;stroke-linecap:round;transition:stroke .15s}
+.ln{fill:none;stroke:var(--ink);stroke-width:calc(var(--sw,1.6px)*.62);stroke-linecap:round;transition:stroke .15s}
+.ln2{fill:none;stroke-width:calc(var(--sw,1.6px)*.62);stroke-linecap:round}
+.shell{fill-opacity:var(--shell-op,1);transition:fill-opacity .3s}
+.ptxt{font:500 8px 'JetBrains Mono',monospace;fill:var(--ink-dim)}
+.part{cursor:pointer}
+.part:hover .pl,.part.hot .pl,.part:hover .ln,.part.hot .ln{stroke:var(--accent2)}
+.part.selected .pl,.part.selected .ln{stroke:var(--sel)}
+.part.selected{filter:url(#glowF)}
+.axis{stroke:var(--ink-dim);stroke-width:calc(var(--sw,1.6px)*.55);stroke-dasharray:5 5;fill:none}
+.cross line{stroke:var(--ink-dim);stroke-width:calc(var(--sw,1.6px)*.6)}
+.balloon{cursor:pointer}
+.balloon circle{fill:var(--sheet2);stroke:var(--ink);stroke-width:calc(var(--sw,1.6px)*.8);transition:stroke .15s,fill .15s}
+.balloon .lead{stroke:var(--ink-dim);stroke-width:calc(var(--sw,1.6px)*.55)}
+.bnum{font:700 12px 'JetBrains Mono',monospace;fill:var(--ink);text-anchor:middle}
+.bname{font:italic 400 9.5px 'JetBrains Mono',monospace;fill:var(--ink-dim);text-anchor:middle}
+.balloon:hover circle,.balloon.hot circle{stroke:var(--accent2)}
+.balloon.sel circle{fill:var(--sel);stroke:var(--sel)}
+.balloon.sel .bnum{fill:var(--sheet)}
+.balloon.sel .bname{fill:var(--sel)}
+.dim line{stroke:var(--ink-dim);stroke-width:calc(var(--sw,1.6px)*.6)}
+.dim text{font:italic 400 11px 'JetBrains Mono',monospace;fill:var(--ink-dim)}
+.frame{fill:none;stroke:var(--ink);stroke-width:1}
+.frame.bold{stroke-width:2.2}
+.zone{font:400 8px 'JetBrains Mono',monospace;fill:var(--ink-dim);text-anchor:middle}
+.ztick{stroke:var(--ink);stroke-width:1}
+.tb-line{fill:none;stroke:var(--ink);stroke-width:1.4}
+.tb-big{font:700 13px 'Unbounded','Rubik',sans-serif;fill:var(--ink)}
+.tb-txt{font:500 9px 'JetBrains Mono',monospace;fill:var(--ink)}
+.tb-dim{font:400 8.5px 'JetBrains Mono',monospace;fill:var(--ink-dim)}
+.sheet-note{font:italic 400 9px 'JetBrains Mono',monospace;fill:var(--ink-dim)}
+/* ============ АДАПТИВ ============ */
+@media (max-width:1060px){
+  body{overflow-y:auto}
+  main{grid-template-columns:1fr;height:auto}
+  .stage-col,.panel{overflow:visible}
+  .spec-body{max-height:300px}
+}
+@media (max-width:760px){
+  .brand .sub{display:none}
+  .brand h1{font-size:13px}
+  .hud-bl{display:none}
+  .notes ol{grid-template-columns:1fr}
+  .btn-primary{padding:10px 12px;font-size:10px}
+  footer{height:auto;padding:8px 14px;flex-wrap:wrap;justify-content:center;text-align:center}
+}
+@media (max-width:560px){
+  header{gap:8px;padding:0 10px}
+  #statusChip{display:none}
+  #soundBtn .btn-label{display:none}
+  main{padding:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="bg-glow g1"></div><div class="bg-glow g2"></div>
+  <div class="bg-grid"></div><div class="noise"></div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 12.6c-2.9 0-5.4 2.2-5.4 4.6 0 1.5 1.1 2.4 2.6 2.4 1 0 1.8-.5 2.8-.5s1.8.5 2.8.5c1.5 0 2.6-.9 2.6-2.4 0-2.4-2.5-4.6-5.4-4.6zM7.2 11.2c.9-.3 1.3-1.5.9-2.7-.4-1.2-1.4-1.9-2.3-1.6-.9.3-1.3 1.5-.9 2.7.4 1.2 1.4 1.9 2.3 1.6zm9.6 0c.9.3 1.9-.4 2.3-1.6.4-1.2 0-2.4-.9-2.7-.9-.3-1.9.4-2.3 1.6-.4 1.2 0 2.4.9 2.7zM10 9.4c1-.2 1.6-1.4 1.3-2.8-.3-1.3-1.3-2.2-2.3-2-1 .2-1.6 1.4-1.3 2.8.3 1.3 1.3 2.2 2.3 2zm4 0c1 .2 2-.7 2.3-2 .3-1.4-.3-2.6-1.3-2.8-1-.2-2 .7-2.3 2-.3 1.4.3 2.6 1.3 2.8z"/></svg>
+    </div>
+    <div>
+      <h1>КОТ-1 «БАРСИК»</h1>
+      <div class="sub">ВЗРЫВ-СХЕМА · ЧЕРТЁЖ КТ-09-МЯУ-СБ · 16 ДЕТАЛЕЙ</div>
+    </div>
+  </div>
+  <div class="head-right">
+    <div class="chip warn" id="statusChip" role="status"><span class="dot"></span><span id="statusText">СБОРКА</span></div>
+    <button class="btn" id="soundBtn" aria-label="Включить или выключить звук">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+        <g id="icoOn"><path d="M16 9c1.4 1.6 1.4 4.4 0 6"/><path d="M18.5 6.5c2.8 3.1 2.8 7.9 0 11"/></g>
+        <g id="icoOff" style="display:none"><path d="M16.5 9.5l5 5"/><path d="M21.5 9.5l-5 5"/></g>
+      </svg>
+      <span class="btn-label" id="soundLabel">Звук вкл</span>
+    </button>
+    <button class="btn-primary" id="cta"><span id="ctaLabel">Собрать кота</span></button>
+  </div>
+</header>
+
+<main>
+  <!-- ================= ЧЕРТЁЖ ================= -->
+  <section class="stage-col">
+    <div class="sheet-wrap">
+      <svg id="scene" viewBox="0 0 1160 780" role="img" aria-label="Взрыв-схема кота: интерактивный сборочный чертёж" style="--sw:1.6px;--shell-op:1">
+        <defs>
+          <pattern id="gridMinor" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="0.7"/>
+          </pattern>
+          <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse">
+            <path d="M100 0H0V100" fill="none" stroke="var(--grid2)" stroke-width="1"/>
+          </pattern>
+          <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="var(--hatch)" stroke-width="1.4"/>
+          </pattern>
+          <radialGradient id="vig" cx="50%" cy="46%" r="72%">
+            <stop offset="62%" stop-color="var(--bg0)" stop-opacity="0"/>
+            <stop offset="100%" stop-color="var(--bg0)" stop-opacity="0.4"/>
+          </radialGradient>
+          <filter id="glowF" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <clipPath id="sheetClip"><rect x="25" y="25" width="1110" height="730"/></clipPath>
+          <marker id="arr" markerWidth="9" markerHeight="7" refX="7.5" refY="3.5" orient="auto-start-reverse">
+            <path d="M0 0L8.5 3.5L0 7Z" fill="var(--ink-dim)"/>
+          </marker>
+        </defs>
+
+        <!-- бумага -->
+        <rect x="0" y="0" width="1160" height="780" rx="6" fill="var(--sheet)"/>
+        <rect x="24" y="24" width="1112" height="732" fill="var(--sheet2)" opacity="0.45"/>
+        <g id="gridRects">
+          <rect x="24" y="24" width="1112" height="732" fill="url(#gridMinor)"/>
+          <rect x="24" y="24" width="1112" height="732" fill="url(#gridMajor)"/>
+        </g>
+        <rect x="24" y="24" width="1112" height="732" fill="url(#vig)" pointer-events="none"/>
+
+        <!-- мир (панорама / масштаб / наклон) -->
+        <g clip-path="url(#sheetClip)">
+          <g id="world">
+            <text x="580" y="470" text-anchor="middle" font-family="Unbounded, Rubik, sans-serif" font-weight="800" font-size="205" fill="var(--grid2)" opacity="0.4">МЯУ</text>
+            <line x1="60" y1="399" x2="1100" y2="399" stroke="var(--ink-dim)" stroke-width="1" stroke-dasharray="20 6 4 6" opacity="0.35"/>
+            <text x="68" y="391" class="sheet-note" opacity="0.8">ОСЬ A–A</text>
+
+            <g id="ground">
+              <line x1="180" y1="582" x2="820" y2="582" stroke="var(--ink)" stroke-width="1.6"/>
+              <g id="groundHatch"></g>
+              <text x="196" y="600" class="sheet-note">ОСНОВАНИЕ: ПОЛ КВАРТИРЫ</text>
+            </g>
+
+            <g id="dims" class="dim">
+              <line x1="236" y1="310" x2="236" y2="616"/>
+              <line x1="766" y1="230" x2="766" y2="616"/>
+              <line x1="238" y1="612" x2="764" y2="612" marker-start="url(#arr)" marker-end="url(#arr)"/>
+              <text x="501" y="604" text-anchor="middle">L = 760 мм</text>
+              <line x1="366" y1="158" x2="812" y2="158"/>
+              <line x1="656" y1="582" x2="812" y2="582"/>
+              <line x1="808" y1="160" x2="808" y2="580" marker-start="url(#arr)" marker-end="url(#arr)"/>
+              <text x="800" y="370" text-anchor="middle" transform="rotate(-90 800 370)">H = 590 мм</text>
+            </g>
+
+            <g id="axes"></g>
+
+            <g id="parts">
+              <!-- хвост -->
+              <g class="part" id="part-tail"><title>Поз. 8 — Хвост балансировочный</title>
+                <path class="pl" d="M658 384C716 376 754 342 764 294C771 258 758 226 735 211C726 205 713 208 710 219C707 230 714 239 723 245C740 259 747 283 741 307C731 345 700 364 656 366Z"/>
+                <path class="ln" d="M745 243L757 250M752 271L765 275M747 301L761 306"/>
+              </g>
+              <!-- ухо правое (дальнее) -->
+              <g class="part" id="part-earR"><title>Поз. 3 — Ухо локаторное, правое (дальнее)</title>
+                <path class="pl" stroke-dasharray="6 4" d="M330 222C336 200 346 178 362 158C368 180 370 204 366 226C354 222 341 221 330 222Z"/>
+                <path class="ln" stroke-dasharray="4 3" d="M344 214C348 199 353 186 359 174"/>
+              </g>
+              <!-- дальние лапы -->
+              <g class="part" id="part-legFR"><title>Поз. 10 — Лапа передняя правая (дальняя)</title>
+                <path class="pl" stroke-dasharray="6 4" d="M434 446L434 558Q434 577 453 577L457 577Q468 577 468 561L468 446Z"/>
+                <path class="ln" stroke-dasharray="4 3" d="M444 577L444 569M454 577L454 569"/>
+              </g>
+              <g class="part" id="part-legBR"><title>Поз. 12 — Лапа задняя правая (дальняя)</title>
+                <path class="pl" stroke-dasharray="6 4" d="M614 444C608 472 610 500 618 522L618 558Q618 577 637 577L641 577Q653 577 653 560L653 520C666 494 669 464 663 444Z"/>
+                <path class="ln" stroke-dasharray="4 3" d="M628 577L628 569M638 577L638 569"/>
+              </g>
+              <!-- ближние лапы -->
+              <g class="part" id="part-legFL"><title>Поз. 9 — Лапа передняя левая</title>
+                <path class="pl" d="M418 446L418 558Q418 577 437 577L441 577Q452 577 452 561L452 446Z"/>
+                <path class="ln" d="M428 577L428 569M438 577L438 569"/>
+              </g>
+              <g class="part" id="part-legBL"><title>Поз. 11 — Лапа задняя левая</title>
+                <path class="pl" d="M598 444C592 472 594 500 602 522L602 558Q602 577 621 577L625 577Q637 577 637 560L637 520C650 494 653 464 647 444Z"/>
+                <path class="ln" d="M612 577L612 569M622 577L622 569M616 470C622 480 624 492 622 502"/>
+              </g>
+              <!-- корпус -->
+              <g class="part" id="part-body"><title>Поз. 7 — Корпус несущий, меховой</title>
+                <path class="pl shell" d="M352 340C368 316 424 302 520 302C598 302 654 316 678 348C699 375 701 428 679 456C655 483 597 493 520 493C452 493 403 485 384 459C363 431 344 372 352 340Z"/>
+                <path class="ln" d="M470 306C468 320 468 332 472 344M510 303C508 318 508 332 512 346M550 304C549 318 550 332 554 345M590 309C590 322 592 334 596 344"/>
+                <path class="ln" d="M366 400L356 407M372 424L361 430"/>
+                <path class="ln" opacity="0.5" d="M420 486C460 492 560 492 610 487"/>
+                <g id="vibMarks" style="opacity:0">
+                  <path class="ln2" stroke="var(--accent2)" d="M480 288Q500 278 520 288"/>
+                  <path class="ln2" stroke="var(--accent2)" d="M486 276Q500 268 514 276"/>
+                  <path class="ln2" stroke="var(--accent2)" d="M492 265Q500 260 508 265"/>
+                </g>
+              </g>
+              <!-- двигатель мурчальный -->
+              <g class="part" id="part-purr"><title>Поз. 13 — Двигатель мурчальный М-45</title>
+                <rect class="pl" x="442" y="388" width="62" height="42" rx="7"/>
+                <rect x="470" y="389" width="33" height="40" rx="6" fill="url(#hatch)" opacity="0.5"/>
+                <circle class="pl" cx="459" cy="409" r="13"/>
+                <g id="fan">
+                  <path class="ln" d="M459 398A11 11 0 0 1 468.5 414.5"/>
+                  <path class="ln" transform="rotate(120 459 409)" d="M459 398A11 11 0 0 1 468.5 414.5"/>
+                  <path class="ln" transform="rotate(240 459 409)" d="M459 398A11 11 0 0 1 468.5 414.5"/>
+                </g>
+                <circle cx="459" cy="409" r="3.4" fill="var(--ink)"/>
+                <circle cx="447" cy="393" r="1.8" fill="var(--ink)"/><circle cx="499" cy="393" r="1.8" fill="var(--ink)"/>
+                <circle cx="447" cy="425" r="1.8" fill="var(--ink)"/><circle cx="499" cy="425" r="1.8" fill="var(--ink)"/>
+                <path class="ln" d="M486 388L486 378L494 378L494 388M483 378L497 378"/>
+                <text class="ptxt" x="487" y="421" text-anchor="middle">М-45</text>
+                <g id="purrWaves" style="opacity:0">
+                  <path class="ln2" stroke="var(--accent2)" d="M512 398Q520 409 512 420"/>
+                  <path class="ln2" stroke="var(--accent2)" d="M520 392Q531 409 520 426"/>
+                </g>
+              </g>
+              <!-- сердце -->
+              <g class="part" id="part-heart"><title>Поз. 14 — Сердце доброе</title>
+                <path class="pl" fill="var(--danger)" fill-opacity="0.28" d="M408 391C395 381 387 371 387 362C387 354 393 350 399 352C403 353 406 357 408 361C410 357 413 353 417 352C423 350 429 354 429 362C429 371 421 381 408 391Z"/>
+                <path class="ln" d="M402 352L400 344M414 352L416 344"/>
+                <path class="ln" opacity="0.75" d="M396 368L402 368L405 361L409 374L412 368L420 368"/>
+              </g>
+              <!-- бак сметанный -->
+              <g class="part" id="part-stomach"><title>Поз. 15 — Бак сметанный «20%»</title>
+                <rect class="pl" x="532" y="392" width="60" height="46" rx="13"/>
+                <path fill="var(--accent)" fill-opacity="0.28" d="M533 414Q545 409 557 414T591 414L591 425Q591 437 579 437L545 437Q533 437 533 425Z"/>
+                <path class="ln2" stroke="var(--accent)" d="M533 414Q545 409 557 414T591 414"/>
+                <rect class="pl" x="556" y="384" width="14" height="8" rx="2"/>
+                <path class="ln" d="M596 400L601 400M596 410L601 410M596 420L601 420"/>
+                <text class="ptxt" x="562" y="431" text-anchor="middle">20%</text>
+              </g>
+              <!-- гироскоп -->
+              <g class="part" id="part-gyro"><title>Поз. 16 — Гироскоп «Всегда на лапы»</title>
+                <circle class="pl" cx="622" cy="372" r="21"/>
+                <g id="gyroRings">
+                  <ellipse class="ln" cx="622" cy="372" rx="19" ry="7.5" transform="rotate(28 622 372)"/>
+                  <ellipse class="ln" cx="622" cy="372" rx="19" ry="7.5" transform="rotate(-28 622 372)"/>
+                </g>
+                <circle cx="622" cy="372" r="3.4" fill="var(--ink)"/>
+                <path class="ln" stroke-dasharray="3 3" d="M622 348L622 396"/>
+              </g>
+              <!-- голова -->
+              <g class="part" id="part-head"><title>Поз. 1 — Головной модуль «Умный»</title>
+                <path class="pl" d="M263 230C285 212 332 207 357 224C381 240 391 266 388 294C386 320 373 341 352 352C344 356 336 359 328 360L322 368L316 359L306 366L301 357C282 353 266 344 256 331C250 323 246 315 245 308L235 303L244 297C241 275 247 246 263 230Z"/>
+                <path class="ln" d="M305 214L303 232M320 212L319 230M335 214L336 231"/>
+                <path class="ln" d="M250 316Q256 323 263 317Q269 323 276 316"/>
+                <path class="ln" d="M285 250L296 246M370 320L380 326M362 334L371 341"/>
+              </g>
+              <!-- ухо левое -->
+              <g class="part" id="part-earL"><title>Поз. 2 — Ухо локаторное, левое</title>
+                <path class="pl" d="M240 236C236 210 236 186 242 163C254 176 268 194 276 214C266 224 252 232 240 236Z"/>
+                <path class="pl" fill="var(--magenta)" fill-opacity="0.2" d="M248 222C247 205 248 190 251 176C258 186 265 197 269 208C262 214 255 219 248 222Z"/>
+              </g>
+              <!-- око -->
+              <g class="part" id="part-eye"><title>Поз. 4 — Око оптическое, ночное</title>
+                <circle class="pl" cx="300" cy="272" r="14"/>
+                <g id="eyeCore">
+                  <circle cx="300" cy="272" r="9.5" fill="var(--accent2)" opacity="0.85"/>
+                  <ellipse cx="300" cy="272" rx="3" ry="8" fill="var(--ink)"/>
+                  <circle cx="303.5" cy="267.5" r="2" fill="var(--sheet)" opacity="0.95"/>
+                </g>
+                <path class="ln" d="M287 263Q300 255 313 263"/>
+              </g>
+              <!-- нос -->
+              <g class="part" id="part-nose"><title>Поз. 5 — Нос-датчик влажности</title>
+                <path class="pl" fill="var(--magenta)" fill-opacity="0.5" d="M232 293L249 293L241 305Z"/>
+                <path class="ln" d="M241 305L241 311"/>
+              </g>
+              <!-- усы -->
+              <g class="part" id="part-whiskers"><title>Поз. 6 — Усы сенсорные, комплект</title>
+                <path class="ln" d="M252 300C220 292 186 286 152 286"/>
+                <path class="ln" d="M253 306C220 305 184 306 148 310"/>
+                <path class="ln" d="M252 312C222 318 190 326 156 334"/>
+                <path class="ln" stroke-dasharray="4 3" opacity="0.6" d="M258 296C246 288 236 282 226 278M258 316C248 322 240 328 232 334"/>
+              </g>
+            </g>
+
+            <g id="balloons"></g>
+          </g>
+        </g>
+
+        <!-- штамп -->
+        <g id="titleblock">
+          <rect x="810" y="648" width="326" height="108" fill="var(--sheet)" class="tb-line"/>
+          <line x1="810" y1="678" x2="1136" y2="678" class="tb-line"/>
+          <line x1="810" y1="700" x2="1136" y2="700" class="tb-line"/>
+          <line x1="810" y1="728" x2="1136" y2="728" class="tb-line"/>
+          <line x1="918" y1="700" x2="918" y2="756" class="tb-line"/>
+          <line x1="1027" y1="700" x2="1027" y2="756" class="tb-line"/>
+          <text x="820" y="669" class="tb-big">КОТ-1 «БАРСИК»</text>
+          <text x="1126" y="668" text-anchor="end" class="tb-dim">КТ-09-МЯУ-СБ</text>
+          <text x="820" y="693" class="tb-txt">Взрыв-схема сборочная · КБ «Мурчание»</text>
+          <text x="1126" y="693" text-anchor="end" class="tb-dim" id="tbState">разнесение 62%</text>
+          <text x="820" y="719" class="tb-txt">Масштаб 1:1</text>
+          <text x="928" y="719" class="tb-txt">Масса 4,2 кг</text>
+          <text x="1037" y="719" class="tb-txt">Лист 1 · Листов 1</text>
+          <text x="820" y="747" class="tb-dim">Разраб. Котов К.К.</text>
+          <text x="928" y="747" class="tb-dim">Пров. Мяу А.А.</text>
+          <text x="1037" y="747" class="tb-dim">Утв. Барсик</text>
+          <g fill="var(--accent)">
+            <circle cx="1113" cy="744" r="3.2"/><circle cx="1108" cy="738.5" r="1.4"/><circle cx="1113" cy="736.8" r="1.4"/><circle cx="1118" cy="738.5" r="1.4"/>
+          </g>
+        </g>
+
+        <!-- рамка и зоны -->
+        <g id="zones"></g>
+        <rect x="12" y="12" width="1136" height="756" class="frame"/>
+        <rect x="24" y="24" width="1112" height="732" class="frame bold"/>
+        <path d="M6 16V6H16M1144 6H1154V16M1154 764V774H1144M16 774H6V764" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity="0.85"/>
+        <text x="1128" y="41" text-anchor="end" class="sheet-note">ГОСТ 2.108-68 · ФОРМАТ А2</text>
+        <text x="40" y="749" class="sheet-note">ИЗДЕЛИЕ: КОТ ДОМАШНИЙ (FELIS CATUS) · ИСПОЛНЕНИЕ: БАРСИК</text>
+      </svg>
+      <div class="hud hud-tl">РАЗНЕСЕНИЕ <b id="hudExp">062%</b> · МАСШТАБ <b id="hudZoom">100%</b> · ЛИНИИ <b id="hudLine">1.6</b> · ДЕТАЛЕЙ <b>16</b></div>
+      <div class="hud hud-bl">клик — деталь · колесо — масштаб · фон — панорама · 2×клик — сброс вида</div>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+
+    <div class="notes">
+      <h2>ТЕХНИЧЕСКИЕ ТРЕБОВАНИЯ · ГОСТ 2.108-68 (ШУТОЧНЫЙ)</h2>
+      <ol>
+        <li>Сборку производить со стороны миски, не спеша, ласковыми словами.</li>
+        <li>Усы (поз. 6) и хвост (поз. 8) не тянуть. Категорически.</li>
+        <li>Момент затяжки ошейника — до первого лёгкого «мяу».</li>
+        <li>Двигатель М-45 прогревается поглаживанием 3–5 минут.</li>
+        <li>Полная разборка допускается только при спящем коте.</li>
+        <li>Гарантия аннулируется при купании и включённом пылесосе.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= ПАНЕЛЬ ================= -->
+  <aside class="panel">
+    <div class="psec" style="--d:.18s">
+      <div class="sec-title"><em>01</em> Пульт управления</div>
+      <div class="btn-grid">
+        <button class="btn" id="bReset"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 6"/><path d="M4 4v6h6"/></svg>Сброс</button>
+        <button class="btn" id="bRandom"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg>Случайно</button>
+        <button class="btn" id="bSvg"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>SVG</button>
+        <button class="btn" id="bPng"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9.5" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg>PNG 2×</button>
+        <button class="btn span2" id="bCopy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Копировать SVG (текущее состояние)</button>
+      </div>
+
+      <div class="ctl"><div class="ctl-head"><label for="rExplode">Разнесение деталей</label><output id="oExplode">62%</output></div>
+        <input type="range" id="rExplode" min="0" max="100" step="1" value="62"></div>
+      <div class="ctl"><div class="ctl-head"><label for="rZoom">Масштаб чертежа</label><output id="oZoom">100%</output></div>
+        <input type="range" id="rZoom" min="60" max="160" step="1" value="100"></div>
+      <div class="ctl"><div class="ctl-head"><label for="rWeight">Толщина линий</label><output id="oWeight">1.6 px</output></div>
+        <input type="range" id="rWeight" min="0.6" max="2.6" step="0.1" value="1.6"></div>
+      <div class="ctl"><div class="ctl-head"><label for="rRot">Наклон листа</label><output id="oRot">0°</output></div>
+        <input type="range" id="rRot" min="-12" max="12" step="0.5" value="0"></div>
+      <div class="ctl"><div class="ctl-head"><label for="rTail">Хвост: скорость виляния</label><output id="oTail">0.8×</output></div>
+        <input type="range" id="rTail" min="0" max="2" step="0.05" value="0.8"></div>
+
+      <div class="switches">
+        <label class="switch-row"><span class="sw-label">Выноски и позиции</span><span class="switch"><input type="checkbox" id="tLabels" checked><span class="tr"></span></span></label>
+        <label class="switch-row"><span class="sw-label">Оси сборки</span><span class="switch"><input type="checkbox" id="tAxes" checked><span class="tr"></span></span></label>
+        <label class="switch-row"><span class="sw-label">Сетка чертежа</span><span class="switch"><input type="checkbox" id="tGrid" checked><span class="tr"></span></span></label>
+        <label class="switch-row"><span class="sw-label">Рентген корпуса</span><span class="switch"><input type="checkbox" id="tXray"><span class="tr"></span></span></label>
+      </div>
+      <div class="seg" role="group" aria-label="Тема чертежа">
+        <button class="seg-btn on" data-th="blueprint"><i style="--c:#38E1FF"></i>Синька</button>
+        <button class="seg-btn" data-th="paper"><i style="--c:#E0492E"></i>Тушь</button>
+        <button class="seg-btn" data-th="neon"><i style="--c:#C6FF4A"></i>Неон</button>
+      </div>
+    </div>
+
+    <div class="psec" style="--d:.26s">
+      <div class="sec-title"><em>02</em> Деталь</div>
+      <div id="detail"></div>
+    </div>
+
+    <div class="psec" style="--d:.34s">
+      <div class="sec-title"><em>03</em> Спецификация</div>
+      <div class="spec-body">
+        <table>
+          <thead><tr><th>Поз.</th><th>Наименование</th><th>Кол.</th><th>Гр.</th></tr></thead>
+          <tbody id="specBody"></tbody>
+        </table>
+      </div>
+      <div class="legend">
+        <svg width="34" height="10" viewBox="0 0 34 10"><line x1="1" y1="5" x2="33" y2="5" stroke="var(--ink-dim)" stroke-width="1.6" stroke-dasharray="5 4"/></svg>
+        штриховая — дальние детали · пунктир с крестом — ось сборки к посадочному месту
+      </div>
+    </div>
+
+    <div class="keys">
+      <span><kbd>Space</kbd> собрать/разобрать</span>
+      <span><kbd>←</kbd><kbd>→</kbd> разнесение</span>
+      <span><kbd>X</kbd> рентген</span>
+      <span><kbd>R</kbd> сброс</span>
+      <span><kbd>Esc</kbd> снять выбор</span>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <span>КБ «Мурчание» · чертёж КТ-09-МЯУ-СБ · 2026</span>
+  <span>Мурчание 27 Гц · Все лапы защищены · Собрано с любовью</span>
+</footer>
+<noscript><p style="padding:20px;font-family:monospace">Для интерактивной взрыв-схемы необходим JavaScript.</p></noscript>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const smooth = (f,a,b) => { const x = clamp((f-a)/(b-a),0,1); return x*x*(3-2*x); };
+const easeIO = k => k<.5 ? 4*k*k*k : 1-Math.pow(-2*k+2,3)/2;
+const store = {
+  get(k,d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const mk = (tag, attrs, parent) => {
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(el);
+  return el;
+};
+
+/* ================= ДАННЫЕ ДЕТАЛЕЙ ================= */
+const PARTS = [
+ {id:'head',num:1,code:'КТ-01',name:'Головной модуль «Умный»',short:'головной модуль',qty:'1',mass:320,mat:'Мех, хитрость (сплав)',tone:'info',toneLabel:'НЕЗАВИСИМ',
+  desc:'Центр принятия решений: 90% времени выбирает, где поспать, 10% — игнорировать вас. Соединение с корпусом — посадка с натягом: держится, пока сам хочет.',
+  dx:-92,dy:-68,bx:-78,by:-44,ax:315,ay:285},
+ {id:'earL',num:2,code:'КТ-02',name:'Ухо локаторное, левое',short:'ухо левое',qty:'1',mass:18,mat:'Хрящ упругий, пух',tone:'success',toneLabel:'ИСПРАВНО',
+  desc:'Параболический локатор с поворотом 180°. Наводится на шуршание пакета за 300 метров автоматически; на команду «кис-кис» — выборочно.',
+  dx:-128,dy:-118,bx:-52,by:-28,ax:262,ay:205},
+ {id:'earR',num:3,code:'КТ-03',name:'Ухо локаторное, правое',short:'ухо правое',qty:'1',mass:18,mat:'Хрящ упругий, пух',tone:'success',toneLabel:'ИСПРАВНО',far:true,
+  desc:'Дублирует левое, но с собственным мнением. При конфликте мнений оба уха поворачиваются назад — штатный режим «недоволен».',
+  dx:-40,dy:-108,bx:40,by:-24,ax:352,ay:196},
+ {id:'eye',num:4,code:'КТ-04',name:'Око оптическое, ночное',short:'око',qty:'1',mass:12,mat:'Кварц янтарный, зрачок щелевой',tone:'info',toneLabel:'НОЧНОЙ РЕЖИМ',
+  desc:'Диафрагма f/0.9, ночной режим без подсветки. В 3:00 переводится в режим «тыгыдык» и начинает поиск невидимых целей.',
+  dx:-198,dy:-34,bx:-36,by:-38,ax:300,ay:272},
+ {id:'nose',num:5,code:'КТ-05',name:'Нос-датчик влажности',short:'нос-датчик',qty:'1',mass:4,mat:'Силикон розовый, пищевой',tone:'love',toneLabel:'К БОПУ ГОТОВ',
+  desc:'Определяет свежесть корма за 0,4 с. Если еда съедена пять минут назад, датчик рапортует «миска пустая» и включает сирену.',
+  dx:-182,dy:16,bx:-14,by:-44,ax:240,ay:299},
+ {id:'whiskers',num:6,code:'КТ-06',name:'Усы сенсорные, комплект',short:'усы',qty:'1 к-т',mass:2,mat:'Кератин калиброванный',tone:'warn',toneLabel:'НЕ ТЯНУТЬ',
+  desc:'12 щупов для измерения проходимости щелей, погрешность ±1 мм. Если усы прошли, а кот нет — виновата диета, а не щель.',
+  dx:-92,dy:86,bx:-42,by:50,ax:200,ay:306},
+ {id:'body',num:7,code:'КТ-07',name:'Корпус несущий, меховой',short:'корпус',qty:'1',mass:2400,mat:'Мех самогреющийся',tone:'success',toneLabel:'ИСПРАВНО',
+  desc:'Рама повышенной пушистости с отсеками под двигатель, сердце и сметану. Режим «жидкость»: принимает форму любой коробки до 40×40 см.',
+  dx:52,dy:-8,bx:72,by:-96,ax:529,ay:399},
+ {id:'tail',num:8,code:'КТ-08',name:'Хвост балансировочный',short:'хвост',qty:'1',mass:210,mat:'Позвонки, мех, характер',tone:'warn',toneLabel:'НЕ ТЯНУТЬ',
+  desc:'Активный балансир, 21 позвонок. Отражает настроение: труба — уверенность, вопросительный знак — интерес, ёршик — лучше отойти.',
+  dx:148,dy:-92,bx:58,by:-42,ax:720,ay:290},
+ {id:'legFL',num:9,code:'КТ-09',name:'Лапа передняя левая',short:'лапа пер. лев.',qty:'1',mass:140,mat:'Мех, когти выдвижные ×5',tone:'success',toneLabel:'ИСПРАВНО',
+  desc:'Манипулятор тонкой настройки: сбрасывает предметы со стола с ускорением 9,8 м/с² для проверки гравитации. Гравитация подтверждается каждый раз.',
+  dx:-72,dy:96,bx:-46,by:24,ax:434,ay:510},
+ {id:'legFR',num:10,code:'КТ-10',name:'Лапа передняя правая',short:'лапа пер. прав.',qty:'1',mass:140,mat:'Мех, когти выдвижные ×5',tone:'success',toneLabel:'ИСПРАВНО',far:true,
+  desc:'Резервный манипулятор. Вступает в дело, когда левая устала сбрасывать кружки. Синхронизация по протоколу «тыгыдык».',
+  dx:-26,dy:128,bx:34,by:26,ax:451,ay:510},
+ {id:'legBL',num:11,code:'КТ-11',name:'Лапа задняя левая',short:'лапа зад. лев.',qty:'1',mass:180,mat:'Пружина прыжковая',tone:'success',toneLabel:'ИСПРАВНО',
+  desc:'Пружинный движитель: прыжок до 1,8 м, разгон до 48 км/ч на дистанции «коридор в три часа ночи». Торможение — об ковёр.',
+  dx:48,dy:128,bx:-40,by:30,ax:620,ay:505},
+ {id:'legBR',num:12,code:'КТ-12',name:'Лапа задняя правая',short:'лапа зад. прав.',qty:'1',mass:180,mat:'Пружина прыжковая',tone:'success',toneLabel:'ИСПРАВНО',far:true,
+  desc:'Симметрична левой, но толкается с характером. При старте обеспечивает разворот на 180° без потери сцепления с линолеумом.',
+  dx:98,dy:96,bx:48,by:20,ax:636,ay:505},
+ {id:'purr',num:13,code:'КТ-13',name:'Двигатель мурчальный М-45',short:'двигатель М-45',qty:'1',mass:95,mat:'Кварц мурчащий, обмотка',tone:'success',toneLabel:'27 ГЦ · НОРМА',internal:true,
+  desc:'Двухтактный генератор уюта, 27 Гц. Запускается от поглаживаний (3–5 минут), глохнет при разборке. Лечебный эффект подтверждён МурНИИ.',
+  dx:-18,dy:-152,bx:-52,by:-44,ax:472,ay:408},
+ {id:'heart',num:14,code:'КТ-14',name:'Сердце доброе',short:'сердце',qty:'1',mass:60,mat:'Мышца, любовь концентрированная',tone:'love',toneLabel:'ЛЮБИТ ВАС',internal:true,
+  desc:'Работает без перебоев всю жизнь, ёмкость не ограничена. Несмотря на независимый характер головного модуля — всегда знает, кто его человек.',
+  dx:-64,dy:-212,bx:46,by:-30,ax:408,ay:373},
+ {id:'stomach',num:15,code:'КТ-15',name:'Бак сметанный «20%»',short:'бак сметаны',qty:'1',mass:350,mat:'Стенка эластичная',tone:'warn',toneLabel:'ТРЕБУЕТ ЗАПРАВКИ',internal:true,
+  desc:'Накопитель на 350 г. Датчик уровня всегда показывает «пусто» — это не баг, это маркетинг. Заправка строго по требованию, а не по графику.',
+  dx:92,dy:-168,bx:46,by:-38,ax:562,ay:414},
+ {id:'gyro',num:16,code:'КТ-16',name:'Гироскоп «Всегда на лапы»',short:'гироскоп',qty:'1',mass:25,mat:'Подшипник идеальный',tone:'success',toneLabel:'КАЛИБРОВАН',internal:true,
+  desc:'Трёхосевой стабилизатор: переворачивает кота на лапы за 0,3 с из любого положения. Во сне отключается лишь частично.',
+  dx:168,dy:-118,bx:-4,by:54,ax:622,ay:372}
+];
+
+/* ================= СОСТОЯНИЕ ================= */
+const state = {
+  explode:.62, cur:1.12, zoom:1, pan:{x:0,y:0}, weight:1.6, rot:0, tail:.8,
+  labels:true, axes:true, grid:true, xray:false,
+  theme:store.get('cat-theme','blueprint'), muted:store.get('cat-muted',false), sel:null
+};
+let tween=null, toastTimer=null, forceLayout=true, lastF=-1, lastHudPct=-1, lastStatus='', prevPurring=false;
+
+const svg=$('#scene'), world=$('#world'), axesG=$('#axes'), balloonsG=$('#balloons'),
+      dimsG=$('#dims'), groundG=$('#ground'), gridG=$('#gridRects'),
+      eyeCore=$('#eyeCore'), fan=$('#fan'), gyroRings=$('#gyroRings'),
+      vibMarks=$('#vibMarks'), purrWaves=$('#purrWaves');
+const els = {
+  explode:$('#rExplode'), zoom:$('#rZoom'), weight:$('#rWeight'), rot:$('#rRot'), tail:$('#rTail'),
+  oExplode:$('#oExplode'), oZoom:$('#oZoom'), oWeight:$('#oWeight'), oRot:$('#oRot'), oTail:$('#oTail'),
+  labels:$('#tLabels'), axes:$('#tAxes'), grid:$('#tGrid'), xray:$('#tXray'),
+  cta:$('#cta'), ctaLabel:$('#ctaLabel'), sound:$('#soundBtn'), soundLabel:$('#soundLabel'),
+  icoOn:$('#icoOn'), icoOff:$('#icoOff'),
+  chip:$('#statusChip'), statusText:$('#statusText'),
+  hudExp:$('#hudExp'), hudZoom:$('#hudZoom'), hudLine:$('#hudLine'), tbState:$('#tbState'),
+  detail:$('#detail'), specBody:$('#specBody'), toast:$('#toast')
+};
+PARTS.forEach(p => { p.el = $('#part-'+p.id); });
+
+/* ================= ПОСТРОЕНИЕ ЧЕРТЕЖА ================= */
+// зоны рамки
+(function buildZones(){
+  const g=$('#zones'), letters=['А','Б','В','Г','Д','Е','Ж','И'], cw=1112/8, rh=732/4;
+  for(let i=0;i<8;i++){
+    const cx=24+cw*(i+.5);
+    mk('text',{x:cx,y:20,class:'zone'},g).textContent=letters[i];
+    mk('text',{x:cx,y:767,class:'zone'},g).textContent=letters[i];
+    if(i>0){ const x=24+cw*i;
+      mk('line',{x1:x,y1:12,x2:x,y2:24,class:'ztick'},g);
+      mk('line',{x1:x,y1:756,x2:x,y2:768,class:'ztick'},g); }
+  }
+  for(let i=0;i<4;i++){
+    const cy=24+rh*(i+.5)+3;
+    mk('text',{x:18,y:cy,class:'zone'},g).textContent=i+1;
+    mk('text',{x:1142,y:cy,class:'zone'},g).textContent=i+1;
+    if(i>0){ const y=24+rh*i;
+      mk('line',{x1:12,y1:y,x2:24,y2:y,class:'ztick'},g);
+      mk('line',{x1:1136,y1:y,x2:1148,y2:y,class:'ztick'},g); }
+  }
+})();
+// штриховка основания
+(function buildGround(){
+  const g=$('#groundHatch');
+  for(let x=192;x<=816;x+=14) mk('line',{x1:x,y1:582,x2:x-8,y2:592,stroke:'var(--ink-dim)','stroke-width':1},g);
+})();
+// оси сборки + кресты посадочных мест
+PARTS.forEach(p=>{
+  p.axLine = mk('line',{class:'axis',x1:p.ax,y1:p.ay,x2:p.ax,y2:p.ay},axesG);
+  const cross = mk('g',{class:'cross',transform:`translate(${p.ax} ${p.ay})`},axesG);
+  mk('line',{x1:-7,y1:0,x2:7,y2:0},cross);
+  mk('line',{x1:0,y1:-7,x2:0,y2:7},cross);
+});
+// выноски-позиции
+PARTS.forEach(p=>{
+  const g = mk('g',{class:'balloon','data-id':p.id},balloonsG);
+  const lead = mk('line',{class:'lead'},g);
+  const circ = mk('circle',{r:14},g);
+  const num = mk('text',{class:'bnum'},g); num.textContent=p.num;
+  const name = mk('text',{class:'bname'},g); name.textContent=p.short;
+  p.bal={g,lead,circ,num,name};
+  g.addEventListener('click',e=>{ e.stopPropagation(); select(state.sel===p.id?null:p.id); });
+  g.addEventListener('mouseenter',()=>p.el.classList.add('hot'));
+  g.addEventListener('mouseleave',()=>p.el.classList.remove('hot'));
+});
+// спецификация
+PARTS.forEach(p=>{
+  const tr=document.createElement('tr');
+  tr.dataset.id=p.id;
+  tr.innerHTML=`<td class="num">${String(p.num).padStart(2,'0')}</td><td>${p.name}${p.far?'<span class="far-tag">дальн.</span>':''}</td><td class="qty">${p.qty}</td><td class="mass">${p.mass}</td>`;
+  tr.addEventListener('click',()=>select(state.sel===p.id?null:p.id));
+  tr.addEventListener('mouseenter',()=>{p.el.classList.add('hot');p.bal.g.classList.add('hot');});
+  tr.addEventListener('mouseleave',()=>{p.el.classList.remove('hot');p.bal.g.classList.remove('hot');});
+  els.specBody.appendChild(tr);
+  p.row=tr;
+});
+
+/* ================= ЗВУК ================= */
+let ac=null, master=null, purrVol=null;
+function ensureAudio(){
+  if(ac){ if(ac.state==='suspended') ac.resume(); return; }
+  const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
+  try{
+    ac=new C();
+    master=ac.createGain(); master.gain.value=state.muted?0:1; master.connect(ac.destination);
+    const len=2*ac.sampleRate, buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
+    let l=0;
+    for(let i=0;i<len;i++){ const w=Math.random()*2-1; l=(l+.02*w)/1.02; d[i]=l*3.5; }
+    const src=ac.createBufferSource(); src.buffer=buf; src.loop=true;
+    const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=150; lp.Q.value=.7;
+    const amp=ac.createGain(); amp.gain.value=.5;
+    const lfo=ac.createOscillator(); lfo.frequency.value=24;
+    const lg=ac.createGain(); lg.gain.value=.42;
+    lfo.connect(lg); lg.connect(amp.gain);
+    purrVol=ac.createGain(); purrVol.gain.value=0;
+    src.connect(lp); lp.connect(amp); amp.connect(purrVol); purrVol.connect(master);
+    const sub=ac.createOscillator(); sub.type='sine'; sub.frequency.value=54;
+    const sg=ac.createGain(); sg.gain.value=.22; sub.connect(sg); sg.connect(purrVol);
+    src.start(); lfo.start(); sub.start();
+    setPurrAudio(state.cur<.12);
+  }catch(e){ ac=null; }
+}
+function setPurrAudio(on){ if(ac&&purrVol) purrVol.gain.setTargetAtTime(on?.5:0, ac.currentTime, .3); }
+function tick(){
+  if(!ac) return;
+  const o=ac.createOscillator(), g=ac.createGain();
+  o.type='triangle'; o.frequency.value=1500;
+  g.gain.setValueAtTime(.06,ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.07);
+  o.connect(g); g.connect(master); o.start(); o.stop(ac.currentTime+.08);
+}
+function chime(){
+  if(!ac) return;
+  [523.25,783.99].forEach((f,i)=>{
+    const o=ac.createOscillator(), g=ac.createGain(), t0=ac.currentTime+i*.13;
+    o.type='sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,t0);
+    g.gain.exponentialRampToValueAtTime(.055,t0+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+.5);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0+.55);
+  });
+}
+document.addEventListener('pointerdown',()=>ensureAudio(),{capture:true});
+document.addEventListener('keydown',()=>ensureAudio(),{capture:true});
+
+/* ================= ВЫБОР ДЕТАЛИ ================= */
+function select(id){
+  state.sel=id;
+  PARTS.forEach(p=>{
+    const on=p.id===id;
+    p.el.classList.toggle('selected',on);
+    p.bal.g.classList.toggle('sel',on);
+    p.row.classList.toggle('active',on);
+  });
+  if(id){
+    const p=PARTS.find(x=>x.id===id);
+    p.row.scrollIntoView({block:'nearest'});
+    tick();
+  }
+  renderDetail();
+  forceLayout=true;
+}
+function renderDetail(){
+  if(!state.sel){
+    els.detail.innerHTML=`<div class="detail-empty">
+      <svg viewBox="0 0 24 24"><path d="M12 12.6c-2.9 0-5.4 2.2-5.4 4.6 0 1.5 1.1 2.4 2.6 2.4 1 0 1.8-.5 2.8-.5s1.8.5 2.8.5c1.5 0 2.6-.9 2.6-2.4 0-2.4-2.5-4.6-5.4-4.6zM7.2 11.2c.9-.3 1.3-1.5.9-2.7-.4-1.2-1.4-1.9-2.3-1.6-.9.3-1.3 1.5-.9 2.7.4 1.2 1.4 1.9 2.3 1.6zm9.6 0c.9.3 1.9-.4 2.3-1.6.4-1.2 0-2.4-.9-2.7-.9-.3-1.9.4-2.3 1.6-.4 1.2 0 2.4.9 2.7zM10 9.4c1-.2 1.6-1.4 1.3-2.8-.3-1.3-1.3-2.2-2.3-2-1 .2-1.6 1.4-1.3 2.8.3 1.3 1.3 2.2 2.3 2zm4 0c1 .2 2-.7 2.3-2 .3-1.4-.3-2.6-1.3-2.8-1-.2-2 .7-2.3 2-.3 1.4.3 2.6 1.3 2.8z"/></svg>
+      <span>Выберите деталь на чертеже или в спецификации — здесь появится её паспорт: материал, масса и назначение.</span></div>`;
+    return;
+  }
+  const p=PARTS.find(x=>x.id===state.sel);
+  els.detail.innerHTML=`<div class="dcard">
+    <button class="dclose" data-close aria-label="Снять выбор">✕</button>
+    <div class="code">${p.code} · ПОЗ. ${String(p.num).padStart(2,'0')}</div>
+    <h3>${p.name}</h3>
+    <p>${p.desc}</p>
+    <div class="dmeta">
+      <div><span>Материал</span><b>${p.mat}</b></div>
+      <div><span>Масса</span><b>${p.mass} г</b></div>
+      <div><span>Кол-во</span><b>${p.qty}</b></div>
+      <div><span>Статус</span><span class="tone ${p.tone}">${p.toneLabel}</span></div>
+    </div></div>`;
+}
+els.detail.addEventListener('click',e=>{ if(e.target.closest('[data-close]')) select(null); });
+PARTS.forEach(p=>{
+  p.el.addEventListener('pointerdown',e=>e.stopPropagation());
+  p.el.addEventListener('click',e=>{ e.stopPropagation(); select(state.sel===p.id?null:p.id); });
+  p.el.addEventListener('mouseenter',()=>{ p.bal.g.classList.add('hot'); p.row.classList.add('hot'); });
+  p.el.addEventListener('mouseleave',()=>{ p.bal.g.classList.remove('hot'); p.row.classList.remove('hot'); });
+});
+
+/* ================= ОБНОВЛЕНИЕ ЧЕРТЕЖА ================= */
+function updateOpacities(f){
+  PARTS.forEach(p=>{
+    let base = p.internal ? (state.xray?1:smooth(f,.16,.38)) : (p.far?.62:1);
+    if(state.sel && state.sel!==p.id) base*=.35;
+    p.el.style.opacity=base;
+  });
+  const asm=1-smooth(f,0,.32);
+  dimsG.style.opacity=asm*.9;
+  groundG.style.opacity=asm;
+  axesG.style.opacity=state.axes ? .6*smooth(f,.04,.3) : 0;
+}
+function layoutAnn(f){
+  const op=state.labels ? smooth(f,.14,.42) : 0;
+  balloonsG.style.opacity=op;
+  if(op<.02){ balloonsG.style.display='none'; }
+  else balloonsG.style.display='';
+  PARTS.forEach(p=>{
+    const ax=p.ax+p.dx*f, ay=p.ay+p.dy*f;
+    p.axLine.setAttribute('x2',ax); p.axLine.setAttribute('y2',ay);
+    if(op>=.02){
+      const bx=clamp(ax+p.bx,46,1114), by=clamp(ay+p.by,48,734);
+      const dx=ax-bx, dy=ay-by, len=Math.hypot(dx,dy)||1, ux=dx/len, uy=dy/len;
+      p.bal.lead.setAttribute('x1',bx+ux*16); p.bal.lead.setAttribute('y1',by+uy*16);
+      p.bal.lead.setAttribute('x2',ax-ux*10); p.bal.lead.setAttribute('y2',ay-uy*10);
+      p.bal.circ.setAttribute('cx',bx); p.bal.circ.setAttribute('cy',by);
+      p.bal.num.setAttribute('x',bx); p.bal.num.setAttribute('y',by+4.5);
+      p.bal.name.setAttribute('x',clamp(bx,80,1080));
+      p.bal.name.setAttribute('y', by>712 ? by-22 : by+28);
+    }
+  });
+}
+function updateHud(f){
+  const pct=Math.round(f*100);
+  if(pct!==lastHudPct){
+    lastHudPct=pct;
+    els.hudExp.textContent=String(pct).padStart(3,'0')+'%';
+    els.tbState.textContent='разнесение '+pct+'%';
+  }
+}
+function updateStatus(f){
+  let txt,cls;
+  if(f<.12){ txt='МУРЧИТ · 27 ГЦ'; cls='ok'; }
+  else if(f>.9){ txt='РАЗОВРАН · 16 ДЕТАЛЕЙ'.replace('РАЗОВРАН','РАЗОБРАН'); cls='warn'; }
+  else { txt='СБОРКА · '+Math.round(f*100)+'%'; cls='info'; }
+  if(txt!==lastStatus){
+    lastStatus=txt;
+    els.statusText.textContent=txt;
+    els.chip.className='chip '+cls;
+  }
+}
+function refreshCta(target){ els.ctaLabel.textContent = target>.5 ? 'Разобрать' : 'Собрать кота'; }
+function paintRange(el){
+  const p=(el.value-el.min)/(el.max-el.min)*100;
+  el.style.setProperty('--val',p+'%');
+}
+function showToast(msg){
+  els.toast.textContent=msg;
+  els.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>els.toast.classList.remove('show'),2200);
+}
+
+/* ================= ЦИКЛ АНИМАЦИИ ================= */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000)||.016; last=now;
+  const t=now/1000;
+  if(tween){
+    const k=Math.min(1,(now-tween.t0)/tween.dur), e=easeIO(k);
+    state.explode=tween.from+(tween.to-tween.from)*e;
+    els.explode.value=Math.round(state.explode*100);
+    paintRange(els.explode);
+    els.oExplode.textContent=Math.round(state.explode*100)+'%';
+    if(k>=1){ const done=tween; tween=null; if(done.to===0) chime(); }
+  }
+  state.cur+=(state.explode-state.cur)*(1-Math.exp(-dt*6.5));
+  if(Math.abs(state.explode-state.cur)<.0005) state.cur=state.explode;
+  const f=state.cur;
+  world.setAttribute('transform',
+    `translate(${580+state.pan.x} ${399+state.pan.y}) scale(${state.zoom}) rotate(${state.rot}) translate(-580 -399)`);
+
+  const purring=f<.12;
+  if(purring!==prevPurring){ prevPurring=purring; setPurrAudio(purring); }
+
+  const sway=RM?0:Math.sin(t*(.7+state.tail*1.7))*7*Math.min(1,state.tail*1.15);
+  const jit=(!RM&&purring)?1:0;
+  const br=(!RM&&f<.2)?(1-f/.2):0;
+  for(const p of PARTS){
+    let tr=`translate(${(p.dx*f).toFixed(2)} ${(p.dy*f).toFixed(2)})`;
+    if(p.id==='tail') tr+=` rotate(${sway.toFixed(2)} 668 372)`;
+    if(p.id==='purr'&&jit) tr+=` translate(${(Math.sin(t*150)*1.3).toFixed(2)} ${(Math.cos(t*131)*.9).toFixed(2)})`;
+    if(p.id==='body'&&br){
+      const k=1+.009*Math.sin(t*2.2)*br;
+      tr=`translate(${(p.dx*f).toFixed(2)} ${(p.dy*f+470-470*k).toFixed(2)}) scale(1 ${k.toFixed(4)})`;
+    }
+    p.el.setAttribute('transform',tr);
+  }
+  const bp=t%5.6; let lid=1;
+  if(!RM&&bp>5.25) lid=1-Math.sin((bp-5.25)/.35*Math.PI)*.92;
+  eyeCore.setAttribute('transform',`translate(300 272) scale(1 ${lid.toFixed(3)}) translate(-300 -272)`);
+  fan.setAttribute('transform',`rotate(${((t*(purring?320:24))%360).toFixed(1)} 459 409)`);
+  gyroRings.setAttribute('transform',`rotate(${((t*40)%360).toFixed(1)} 622 372)`);
+  const wob=.35+.65*Math.abs(Math.sin(t*22));
+  vibMarks.style.opacity = purring ? (RM?.8:wob) : 0;
+  purrWaves.style.opacity = (purring&&state.xray) ? wob : 0;
+
+  if(Math.abs(f-lastF)>.0006||forceLayout){
+    lastF=f;
+    updateOpacities(f); layoutAnn(f); updateHud(f); updateStatus(f);
+    forceLayout=false;
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ================= УПРАВЛЕНИЕ ================= */
+function toggleAssemble(){
+  ensureAudio();
+  const to=state.explode>.5?0:1;
+  tween={from:state.cur,to,t0:performance.now(),dur:RM?250:1600};
+  refreshCta(to);
+}
+els.cta.addEventListener('click',toggleAssemble);
+
+els.explode.addEventListener('input',()=>{
+  tween=null;
+  state.explode=els.explode.value/100;
+  els.oExplode.textContent=els.explode.value+'%';
+  paintRange(els.explode); refreshCta(state.explode);
+});
+els.zoom.addEventListener('input',()=>{
+  state.zoom=els.zoom.value/100;
+  els.oZoom.textContent=els.zoom.value+'%';
+  els.hudZoom.textContent=els.zoom.value+'%';
+  paintRange(els.zoom);
+});
+els.weight.addEventListener('input',()=>{
+  state.weight=parseFloat(els.weight.value);
+  svg.style.setProperty('--sw',state.weight+'px');
+  els.oWeight.textContent=state.weight.toFixed(1)+' px';
+  els.hudLine.textContent=state.weight.toFixed(1);
+  paintRange(els.weight);
+});
+els.rot.addEventListener('input',()=>{
+  state.rot=parseFloat(els.rot.value);
+  els.oRot.textContent=state.rot+'°';
+  paintRange(els.rot);
+});
+els.tail.addEventListener('input',()=>{
+  state.tail=parseFloat(els.tail.value);
+  els.oTail.textContent=state.tail.toFixed(2).replace(/0$/,'')+'×';
+  paintRange(els.tail);
+});
+els.labels.addEventListener('change',()=>{ state.labels=els.labels.checked; forceLayout=true; });
+els.axes.addEventListener('change',()=>{ state.axes=els.axes.checked; forceLayout=true; });
+els.grid.addEventListener('change',()=>{ state.grid=els.grid.checked; gridG.style.display=state.grid?'':'none'; });
+els.xray.addEventListener('change',()=>{
+  state.xray=els.xray.checked;
+  svg.style.setProperty('--shell-op',state.xray?.07:1);
+  forceLayout=true;
+});
+
+function setTheme(th){
+  state.theme=th;
+  document.documentElement.dataset.theme=th;
+  store.set('cat-theme',th);
+  document.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('on',b.dataset.th===th));
+}
+document.querySelectorAll('.seg-btn').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.th)));
+
+function updateSoundUI(){
+  els.sound.classList.toggle('off',state.muted);
+  els.soundLabel.textContent=state.muted?'Звук выкл':'Звук вкл';
+  els.icoOn.style.display=state.muted?'none':'';
+  els.icoOff.style.display=state.muted?'':'none';
+}
+els.sound.addEventListener('click',()=>{
+  state.muted=!state.muted;
+  store.set('cat-muted',state.muted);
+  ensureAudio();
+  if(ac&&master) master.gain.setTargetAtTime(state.muted?0:1,ac.currentTime,.05);
+  updateSoundUI();
+});
+
+function syncUI(){
+  els.explode.value=Math.round(state.explode*100);
+  els.zoom.value=Math.round(state.zoom*100);
+  els.weight.value=state.weight;
+  els.rot.value=state.rot;
+  els.tail.value=state.tail;
+  [els.explode,els.zoom,els.weight,els.rot,els.tail].forEach(paintRange);
+  els.oExplode.textContent=Math.round(state.explode*100)+'%';
+  els.oZoom.textContent=Math.round(state.zoom*100)+'%';
+  els.oWeight.textContent=state.weight.toFixed(1)+' px';
+  els.oRot.textContent=state.rot+'°';
+  els.oTail.textContent=state.tail.toFixed(2).replace(/0$/,'')+'×';
+  els.hudZoom.textContent=Math.round(state.zoom*100)+'%';
+  els.hudLine.textContent=state.weight.toFixed(1);
+  els.labels.checked=state.labels; els.axes.checked=state.axes;
+  els.grid.checked=state.grid; els.xray.checked=state.xray;
+  gridG.style.display=state.grid?'':'none';
+  svg.style.setProperty('--sw',state.weight+'px');
+  svg.style.setProperty('--shell-op',state.xray?.07:1);
+  setTheme(state.theme); updateSoundUI(); refreshCta(state.explode);
+  forceLayout=true;
+}
+$('#bReset').addEventListener('click',()=>{
+  tween=null;
+  Object.assign(state,{explode:.62,zoom:1,weight:1.6,rot:0,tail:.8,labels:true,axes:true,grid:true,xray:false});
+  state.pan={x:0,y:0};
+  select(null); syncUI();
+  showToast('Параметры сброшены к заводским');
+});
+$('#bRandom').addEventListener('click',()=>{
+  const r=(a,b)=>a+Math.random()*(b-a);
+  tween={from:state.cur,to:r(.3,1),t0:performance.now(),dur:RM?250:900};
+  state.rot=Math.round(r(-10,10)*2)/2;
+  state.weight=Math.round(r(.8,2.2)*10)/10;
+  state.tail=Math.round(r(.2,2)*20)/20;
+  state.xray=Math.random()<.25;
+  state.grid=Math.random()<.8;
+  state.labels=true; state.axes=true;
+  setTheme(['blueprint','paper','neon'][Math.floor(Math.random()*3)]);
+  syncUI(); refreshCta(tween.to);
+  showToast('Случайная конфигурация применена');
+});
+
+/* ================= ЭКСПОРТ ================= */
+function buildSvgString(){
+  const clone=svg.cloneNode(true);
+  const oe=svg.querySelectorAll('*'), ce=clone.querySelectorAll('*');
+  const props=['fill','stroke','stroke-width','stroke-dasharray','stroke-opacity','fill-opacity','opacity',
+               'font-family','font-size','font-style','font-weight','letter-spacing','stop-color','stop-opacity'];
+  for(let i=0;i<oe.length;i++){
+    const cs=getComputedStyle(oe[i]), el=ce[i];
+    for(const pr of props){ const v=cs.getPropertyValue(pr); if(v) el.setAttribute(pr,v); }
+    if(cs.display==='none') el.setAttribute('display','none');
+    if(cs.filter&&cs.filter!=='none') el.setAttribute('filter',cs.filter);
+    el.removeAttribute('class');
+  }
+  clone.setAttribute('xmlns',NS);
+  clone.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
+  clone.setAttribute('width','1160'); clone.setAttribute('height','780');
+  clone.removeAttribute('id'); clone.removeAttribute('style'); clone.removeAttribute('class');
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(clone);
+}
+function download(blob,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+$('#bSvg').addEventListener('click',()=>{
+  try{
+    download(new Blob([buildSvgString()],{type:'image/svg+xml;charset=utf-8'}),'kot-1-barsik-vzryv-shema.svg');
+    showToast('SVG сохранён · текущее состояние чертежа');
+  }catch(e){ showToast('Не удалось сохранить SVG'); }
+});
+$('#bPng').addEventListener('click',()=>{
+  try{
+    const blob=new Blob([buildSvgString()],{type:'image/svg+xml;charset=utf-8'});
+    const url=URL.createObjectURL(blob), img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas'); c.width=2320; c.height=1560;
+      const ctx=c.getContext('2d');
+      ctx.drawImage(img,0,0,2320,1560);
+      URL.revokeObjectURL(url);
+      c.toBlob(b=>{
+        if(b){ download(b,'kot-1-barsik-vzryv-shema.png'); showToast('PNG 2320×1560 сохранён'); }
+        else showToast('Не удалось сохранить PNG');
+      },'image/png');
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); showToast('Не удалось сохранить PNG'); };
+    img.src=url;
+  }catch(e){ showToast('Не удалось сохранить PNG'); }
+});
+$('#bCopy').addEventListener('click',async()=>{
+  const str=buildSvgString();
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(str);
+      showToast('SVG скопирован в буфер обмена');
+    }else throw new Error('no clipboard');
+  }catch(e){
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=str; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      const ok=document.execCommand('copy'); ta.remove();
+      showToast(ok?'SVG скопирован в буфер обмена':'Буфер обмена недоступен');
+    }catch(e2){ showToast('Буфер обмена недоступен'); }
+  }
+});
+
+/* ================= ПАНОРАМА / МАСШТАБ ================= */
+let panDrag=null;
+svg.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.part')||e.target.closest('.balloon')) return;
+  panDrag={x:e.clientX,y:e.clientY,px:state.pan.x,py:state.pan.y,moved:false};
+  svg.setPointerCapture(e.pointerId);
+  svg.classList.add('grabbing');
+});
+svg.addEventListener('pointermove',e=>{
+  if(!panDrag) return;
+  const dx=e.clientX-panDrag.x, dy=e.clientY-panDrag.y;
+  if(Math.hypot(dx,dy)>3) panDrag.moved=true;
+  if(panDrag.moved){
+    const rect=svg.getBoundingClientRect(), k=1160/rect.width;
+    state.pan.x=clamp(panDrag.px+dx*k,-500,500);
+    state.pan.y=clamp(panDrag.py+dy*k,-350,350);
+  }
+});
+svg.addEventListener('pointerup',e=>{
+  if(panDrag&&!panDrag.moved) select(null);
+  panDrag=null; svg.classList.remove('grabbing');
+});
+svg.addEventListener('pointercancel',()=>{ panDrag=null; svg.classList.remove('grabbing'); });
+svg.addEventListener('wheel',e=>{
+  e.preventDefault();
+  state.zoom=clamp(state.zoom*(e.deltaY<0?1.06:0.94),.6,1.6);
+  els.zoom.value=Math.round(state.zoom*100);
+  els.oZoom.textContent=els.zoom.value+'%';
+  els.hudZoom.textContent=els.zoom.value+'%';
+  paintRange(els.zoom);
+},{passive:false});
+svg.addEventListener('dblclick',e=>{
+  if(e.target.closest('.part')||e.target.closest('.balloon')) return;
+  state.pan={x:0,y:0}; state.zoom=1;
+  els.zoom.value=100; els.oZoom.textContent='100%'; els.hudZoom.textContent='100%';
+  paintRange(els.zoom);
+  showToast('Вид чертежа сброшен');
+});
+
+/* ================= КЛАВИАТУРА ================= */
+document.addEventListener('keydown',e=>{
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(e.key==='Escape'){ select(null); return; }
+  if(tag==='input'||tag==='select'||tag==='textarea'||tag==='button') return;
+  if(e.code==='Space'){ e.preventDefault(); toggleAssemble(); }
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault(); tween=null;
+    state.explode=clamp(state.explode+(e.key==='ArrowRight'?.05:-.05),0,1);
+    els.explode.value=Math.round(state.explode*100);
+    els.oExplode.textContent=els.explode.value+'%';
+    paintRange(els.explode); refreshCta(state.explode);
+  }
+  else if(e.key==='x'||e.key==='X'||e.key==='ч'||e.key==='Ч'){
+    els.xray.checked=!els.xray.checked;
+    els.xray.dispatchEvent(new Event('change'));
+  }
+  else if(e.key==='r'||e.key==='R'||e.key==='к'||e.key==='К'){ $('#bReset').click(); }
+});
+
+/* ================= СТАРТ ================= */
+renderDetail();
+syncUI();
+updateOpacities(state.cur);
+layoutAnn(state.cur);
+updateHud(state.cur);
+updateStatus(state.cur);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

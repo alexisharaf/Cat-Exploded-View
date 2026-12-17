@@ -11,6 +11,8 @@
 
 [GigaChat4](gigachat_cat_exploded_view.html)
 
+[GigaChat4 v2](gigachat_exploded_cat_v2.html)
+
 [Nemotron 3.5 Super VL](nemotron35super_cat-exploded-view.html)
 
 [Iceman](iceman-cat-exploded-view.html)

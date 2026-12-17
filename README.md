@@ -11,6 +11,8 @@
 
 [GigaChat4](gigachat_cat_exploded_view.html)
 
+[Nemotron 3.5 Super VL](nemotron35super_cat-exploded-view.html)
+
 [ChatGPT](chatgpt_cat_exploded_view.html)
 
 [Hy4 flash](hy4flash_cat-exploded-view.html)

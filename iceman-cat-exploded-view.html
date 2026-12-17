@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Взрыв-схема кота / Cat Exploded View</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --paper: #fffdf9;
+      --ink: #2b2b2b;
+      --muted: #6b665f;
+      --line: #8a847c;
+      --accent: #d97745;
+      --accent2: #5a8f7b;
+      --fur: #f2c48d;
+      --fur-dark: #e0a86a;
+      --fur-light: #fbe3c2;
+      --nose: #e8a5a5;
+      --stroke: #7a5a3a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(ellipse at top, #fbf8f3 0%, var(--bg) 70%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 10px;
+      max-width: 900px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    h1 span {
+      color: var(--accent);
+    }
+    .subtitle {
+      margin: 10px auto 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 640px;
+    }
+    .card {
+      width: min(1100px, 100%);
+      background: var(--paper);
+      border: 1px solid #e6e0d8;
+      border-radius: 18px;
+      box-shadow: 0 10px 40px rgba(60, 40, 20, 0.08);
+      padding: 18px 18px 10px;
+      margin-top: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 6px 8px 0;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #5a5550;
+    }
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right;
+      line-height: 1.7;
+      font-variant-numeric: tabular-nums;
+    }
+    .meta strong { color: #444; }
+    .diagram-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      min-width: 720px;
+    }
+    /* SVG styles */
+    .leader {
+      stroke: var(--line);
+      stroke-width: 1.2;
+      fill: none;
+      stroke-dasharray: 5 3;
+    }
+    .leader-solid {
+      stroke: #9a948c;
+      stroke-width: 1;
+      fill: none;
+    }
+    .dot {
+      fill: #9a948c;
+    }
+    .dot-accent {
+      fill: var(--accent);
+    }
+    .label {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 13px;
+      fill: #3a3a3a;
+      font-weight: 600;
+    }
+    .label-num {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 11px;
+      fill: #fff;
+      font-weight: 700;
+    }
+    .label-note {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 11px;
+      fill: #7a756e;
+      font-style: italic;
+    }
+    .part {
+      transition: transform 0.25s ease, filter 0.25s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+      cursor: pointer;
+    }
+    .part:hover {
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+    }
+    .part-outline {
+      stroke: var(--stroke);
+      stroke-width: 1.8;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+    .part-outline-thin {
+      stroke: var(--stroke);
+      stroke-width: 1.2;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+    .center-axis {
+      stroke: #d8d2ca;
+      stroke-width: 1;
+      stroke-dasharray: 10 5;
+      fill: none;
+    }
+    .badge-circle {
+      fill: var(--accent);
+    }
+    .badge-circle-alt {
+      fill: var(--accent2);
+    }
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px 20px;
+      padding: 14px 10px 10px;
+      border-top: 1px solid #eae5dd;
+      margin-top: 6px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: #444;
+      line-height: 1.5;
+      padding: 4px 0;
+    }
+    .legend-num {
+      flex: 0 0 22px;
+      height: 22px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .legend-num.alt { background: var(--accent2); }
+    .legend-item small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 2px;
+    }
+    .footer-note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #8a857f;
+      text-align: center;
+      max-width: 900px;
+      line-height: 1.7;
+    }
+    .hint {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 14px;
+      background: #f7f2ea;
+      border: 1px solid #ebe4d9;
+      border-radius: 20px;
+      font-size: 12px;
+      color: #6f6a63;
+    }
+    @media (max-width: 700px) {
+      .card { padding: 12px 10px 8px; }
+      .meta { text-align: left; }
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      .card { box-shadow: none; }
+      .hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Техническая иллюстрация / Technical illustration</div>
+    <h1>Взрыв-схема <span>домашнего кота</span></h1>
+    <p class="subtitle">
+      Схематичное изображение основных узлов и агрегатов типового кота (Felis catus).
+      Все детали условны, но характер в целом передан верно.
+    </p>
+    <div class="hint">💡 Наведите на деталь, чтобы подсветить её</div>
+  </header>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Рис. 1 — Общая сборка кота, exploded view</div>
+      <div class="meta">
+        <div><strong>Модель:</strong> CAT-1000 (домашний)</div>
+        <div><strong>Масштаб:</strong> условный</div>
+        <div><strong>Листов:</strong> 1 / 1</div>
+      </div>
+    </div>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 1100 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Взрыв-схема кота с подписями деталей">
+        <defs>
+          <filter id="softShadow" x="-5%" y="-5%" width="115%" height="130%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.12"/>
+          </filter>
+          <pattern id="furPattern" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse">
+            <path d="M0 8 L4 2 L8 8" fill="none" stroke="#d9a46a" stroke-width="0.5" opacity="0.35"/>
+          </pattern>
+          <marker id="arrowDot" markerWidth="6" markerHeight="6" refX="3" refY="3">
+            <circle cx="3" cy="3" r="2.5" fill="#9a948c"/>
+          </marker>
+        </defs>
+
+        <!-- Background grid / drawing area -->
+        <rect x="20" y="20" width="1060" height="620" rx="6" fill="#fffefa" stroke="#e8e2d9" stroke-width="1"/>
+        <g opacity="0.25" stroke="#d9d4cc" stroke-width="0.5">
+          <line x1="20" y1="120" x2="1080" y2="120"/>
+          <line x1="20" y1="220" x2="1080" y2="220"/>
+          <line x1="20" y1="320" x2="1080" y2="320"/>
+          <line x1="20" y1="420" x2="1080" y2="420"/>
+          <line x1="20" y1="520" x2="1080" y2="520"/>
+          <line x1="220" y1="20" x2="220" y2="640"/>
+          <line x1="420" y1="20" x2="420" y2="640"/>
+          <line x1="620" y1="20" x2="620" y2="640"/>
+          <line x1="820" y1="20" x2="820" y2="640"/>
+        </g>
+
+        <!-- Central axis -->
+        <line x1="550" y1="60" x2="550" y2="610" class="center-axis"/>
+        <text x="556" y="606" font-size="10" fill="#b8b2aa" font-family="Segoe UI, sans-serif">ось сборки</text>
+
+        <!-- ==================== LEADER LINES ==================== -->
+        <g id="leaders">
+          <!-- 1 ears -> head area -->
+          <path class="leader" d="M 310 115 L 370 115 L 445 170"/>
+          <circle class="dot" cx="445" cy="170" r="2.5"/>
+
+          <!-- 2 head -->
+          <path class="leader" d="M 250 250 L 360 250 L 430 255"/>
+          <circle class="dot" cx="430" cy="255" r="2.5"/>
+
+          <!-- 3 eyes -->
+          <path class="leader" d="M 800 120 L 700 120 L 640 165"/>
+          <circle class="dot" cx="640" cy="165" r="2.5"/>
+
+          <!-- 4 nose/whiskers -->
+          <path class="leader" d="M 810 230 L 730 230 L 660 255"/>
+          <circle class="dot" cx="660" cy="255" r="2.5"/>
+
+          <!-- 5 body -->
+          <path class="leader" d="M 250 390 L 360 390 L 455 385"/>
+          <circle class="dot" cx="455" cy="385" r="2.5"/>
+
+          <!-- 6 purr unit -->
+          <path class="leader" d="M 820 390 L 700 390 L 585 385"/>
+          <circle class="dot" cx="585" cy="385" r="2.5"/>
+
+          <!-- 7 front legs -->
+          <path class="leader" d="M 270 560 L 370 560 L 455 520"/>
+          <circle class="dot" cx="455" cy="520" r="2.5"/>
+
+          <!-- 8 back legs -->
+          <path class="leader" d="M 820 560 L 720 560 L 640 520"/>
+          <circle class="dot" cx="640" cy="520" r="2.5"/>
+
+          <!-- 9 tail -->
+          <path class="leader" d="M 860 470 L 790 470 L 740 430"/>
+          <circle class="dot" cx="740" cy="430" r="2.5"/>
+        </g>
+
+        <!-- ==================== PARTS ==================== -->
+
+        <!-- 1. EARS (уши) -->
+        <g class="part" id="part-ears" transform="translate(0,0)">
+          <g transform="translate(470, 95)">
+            <!-- left ear -->
+            <path d="M0 55 L25 0 L58 40 Z" fill="var(--fur)" class="part-outline"/>
+            <path d="M12 48 L28 14 L48 42 Z" fill="#f5c4b3" class="part-outline-thin"/>
+            <!-- right ear -->
+            <path d="M72 40 L105 0 L130 55 Z" fill="var(--fur)" class="part-outline"/>
+            <path d="M82 42 L102 14 L118 48 Z" fill="#f5c4b3" class="part-outline-thin"/>
+            <!-- fur tufts -->
+            <path d="M22 8 L18 -5 M28 2 L30 -8 M100 2 L100 -8 M108 8 L112 -5" stroke="var(--stroke)" stroke-width="1" fill="none"/>
+          </g>
+        </g>
+
+        <!-- 2. HEAD (голова) -->
+        <g class="part" id="part-head">
+          <g transform="translate(455, 175)">
+            <!-- head base -->
+            <ellipse cx="95" cy="75" rx="95" ry="82" fill="var(--fur)" class="part-outline"/>
+            <ellipse cx="95" cy="75" rx="95" ry="82" fill="url(#furPattern)" opacity="0.5"/>
+            <!-- cheeks -->
+            <ellipse cx="50" cy="95" rx="28" ry="20" fill="var(--fur-light)" opacity="0.8"/>
+            <ellipse cx="140" cy="95" rx="28" ry="20" fill="var(--fur-light)" opacity="0.8"/>
+            <!-- muzzle area -->
+            <ellipse cx="95" cy="100" rx="45" ry="35" fill="var(--fur-light)" opacity="0.7"/>
+          </g>
+        </g>
+
+        <!-- 3. EYES (глаза) -->
+        <g class="part" id="part-eyes">
+          <g transform="translate(570, 155)">
+            <!-- left eye -->
+            <g transform="translate(0,0)">
+              <ellipse cx="0" cy="0" rx="18" ry="20" fill="#fefcf7" class="part-outline-thin"/>
+              <ellipse cx="2" cy="2" rx="10" ry="14" fill="#6b9e6b" stroke="#557a55" stroke-width="1"/>
+              <ellipse cx="3" cy="4" rx="4" ry="8" fill="#2f3a2f"/>
+              <circle cx="-2" cy="-4" r="3" fill="#fff" opacity="0.9"/>
+              <path d="M-20 -2 L-10 2 M-18 6 L-10 5" stroke="var(--stroke)" stroke-width="0.8" fill="none"/>
+            </g>
+            <!-- right eye -->
+            <g transform="translate(75,0)">
+              <ellipse cx="0" cy="0" rx="18" ry="20" fill="#fefcf7" class="part-outline-thin"/>
+              <ellipse cx="2" cy="2" rx="10" ry="14" fill="#6b9e6b" stroke="#557a55" stroke-width="1"/>
+              <ellipse cx="3" cy="4" rx="4" ry="8" fill="#2f3a2f"/>
+              <circle cx="-2" cy="-4" r="3" fill="#fff" opacity="0.9"/>
+              <path d="M20 -2 L10 2 M18 6 L10 5" stroke="var(--stroke)" stroke-width="0.8" fill="none"/>
+            </g>
+            <!-- sparkle annotation -->
+            <text x="38" y="35" font-size="9" fill="#8a857f" font-family="Segoe UI, sans-serif" text-anchor="middle">модуль обзора</text>
+          </g>
+        </g>
+
+        <!-- 4. NOSE & WHISKERS (нос и усы) -->
+        <g class="part" id="part-nose">
+          <g transform="translate(640, 245)">
+            <!-- nose -->
+            <path d="M0 0 L18 0 L9 14 Z" fill="var(--nose)" class="part-outline-thin"/>
+            <!-- mouth -->
+            <path d="M9 14 L9 24 M9 24 Q0 34 -8 28 M9 24 Q18 34 26 28" stroke="var(--stroke)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+            <!-- whiskers left -->
+            <path d="M-10 8 L-70 -5 M-10 14 L-75 14 M-10 20 L-70 35" stroke="#6a6058" stroke-width="1" fill="none"/>
+            <!-- whiskers right -->
+            <path d="M28 8 L88 -5 M28 14 L93 14 M28 20 L88 35" stroke="#6a6058" stroke-width="1" fill="none"/>
+            <!-- whisker dots -->
+            <circle cx="-2" cy="10" r="1" fill="#8a7a6a"/>
+            <circle cx="-4" cy="16" r="1" fill="#8a7a6a"/>
+            <circle cx="-1" cy="20" r="1" fill="#8a7a6a"/>
+            <circle cx="20" cy="10" r="1" fill="#8a7a6a"/>
+            <circle cx="22" cy="16" r="1" fill="#8a7a6a"/>
+            <circle cx="19" cy="20" r="1" fill="#8a7a6a"/>
+          </g>
+        </g>
+
+        <!-- 5. BODY (туловище) -->
+        <g class="part" id="part-body">
+          <g transform="translate(430, 320)">
+            <ellipse cx="120" cy="80" rx="135" ry="90" fill="var(--fur)" class="part-outline"/>
+            <ellipse cx="120" cy="80" rx="135" ry="90" fill="url(#furPattern)" opacity="0.45"/>
+            <!-- belly -->
+            <ellipse cx="120" cy="95" rx="75" ry="58" fill="var(--fur-light)" opacity="0.85" stroke="#e8cfb0" stroke-width="1"/>
+            <!-- fur markings -->
+            <path d="M40 40 Q50 55 40 70 M55 30 Q65 48 55 65 M200 40 Q190 55 200 70 M185 30 Q175 48 185 65" stroke="#d4a06a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <!-- inner cavity hint (dashed cutout) -->
+            <ellipse cx="145" cy="75" rx="38" ry="32" fill="none" stroke="#bba98f" stroke-width="1.2" stroke-dasharray="4 3"/>
+          </g>
+        </g>
+
+        <!-- 6. PURR UNIT (мур-модуль) -->
+        <g class="part" id="part-purr">
+          <g transform="translate(545, 355)">
+            <!-- housing -->
+            <circle cx="40" cy="40" r="34" fill="#f9efe2" class="part-outline"/>
+            <circle cx="40" cy="40" r="28" fill="none" stroke="#d8cbb8" stroke-width="1"/>
+            <!-- gear/heart mechanism -->
+            <g transform="translate(40,40)">
+              <path d="M0 -18 L5 -10 L14 -12 L12 -3 L20 2 L12 8 L14 16 L5 12 L0 20 L-5 12 L-14 16 L-12 8 L-20 2 L-12 -3 L-14 -12 L-5 -10 Z"
+                    fill="#f0b7a8" stroke="#c97a6a" stroke-width="1.2"/>
+              <circle cx="0" cy="0" r="7" fill="#fff6f2" stroke="#c97a6a" stroke-width="1"/>
+              <text x="0" y="3" font-size="8" text-anchor="middle" fill="#c06a5a" font-family="Segoe UI, sans-serif" font-weight="700">PURR</text>
+            </g>
+            <!-- vibration lines -->
+            <path d="M82 25 Q90 40 82 55 M90 20 Q100 40 90 60" stroke="#d4a89a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <text x="40" y="88" font-size="9" fill="#8a857f" font-family="Segoe UI, sans-serif" text-anchor="middle">~25-150 Гц</text>
+          </g>
+        </g>
+
+        <!-- 7. FRONT LEGS (передние лапы) -->
+        <g class="part" id="part-front">
+          <g transform="translate(430, 490)">
+            <!-- left front leg -->
+            <g>
+              <path d="M20 0 C10 0 5 15 5 40 L5 75 C5 90 15 98 35 98 L55 98 C70 98 75 88 72 72 L65 20 C63 5 55 0 45 0 Z" fill="var(--fur)" class="part-outline"/>
+              <path d="M20 0 C10 0 5 15 5 40 L5 75 C5 90 15 98 35 98 L55 98 C70 98 75 88 72 72 L65 20 C63 5 55 0 45 0 Z" fill="url(#furPattern)" opacity="0.35"/>
+              <!-- paw -->
+              <ellipse cx="40" cy="92" rx="30" ry="14" fill="var(--fur-light)" class="part-outline-thin"/>
+              <path d="M18 96 L18 104 M32 100 L32 108 M48 100 L48 108 M62 96 L62 104" stroke="var(--stroke)" stroke-width="1" fill="none" stroke-linecap="round"/>
+              <ellipse cx="28" cy="88" rx="5" ry="4" fill="#f2cfc7"/>
+              <ellipse cx="40" cy="85" rx="5" ry="4" fill="#f2cfc7"/>
+              <ellipse cx="52" cy="88" rx="5" ry="4" fill="#f2cfc7"/>
+            </g>
+            <!-- right front leg -->
+            <g transform="translate(85,0)">
+              <path d="M20 0 C10 0 5 15 5 40 L5 75 C5 90 15 98 35 98 L55 98 C70 98 75 88 72 72 L65 20 C63 5 55 0 45 0 Z" fill="var(--fur-dark)" class="part-outline"/>
+              <path d="M20 0 C10 0 5 15 5 40 L5 75 C5 90 15 98 35 98 L55 98 C70 98 75 88 72 72 L65 20 C63 5 55 0 45 0 Z" fill="url(#furPattern)" opacity="0.35"/>
+              <ellipse cx="40" cy="92" rx="30" ry="14" fill="var(--fur-light)" class="part-outline-thin"/>
+              <path d="M18 96 L18 104 M32 100 L32 108 M48 100 L48 108 M62 96 L62 104" stroke="var(--stroke)" stroke-width="1" fill="none" stroke-linecap="round"/>
+              <ellipse cx="28" cy="88" rx="5" ry="4" fill="#f2cfc7"/>
+              <ellipse cx="40" cy="85" rx="5" ry="4" fill="#f2cfc7"/>
+              <ellipse cx="52" cy="88" rx="5" ry="4" fill="#f2cfc7"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- 8. BACK LEGS (задние лапы) -->
+        <g class="part" id="part-back">
+          <g transform="translate(600, 475)">
+            <!-- left back leg -->
+            <g>
+              <path d="M30 0 C10 5 0 30 0 60 L5 95 C8 115 25 125 50 125 L80 125 C100 125 110 110 105 90 L90 30 C85 10 65 -5 45 0 Z" fill="var(--fur-dark)" class="part-outline"/>
+              <path d="M30 0 C10 5 0 30 0 60 L5 95 C8 115 25 125 50 125 L80 125 C100 125 110 110 105 90 L90 30 C85 10 65 -5 45 0 Z" fill="url(#furPattern)" opacity="0.35"/>
+              <ellipse cx="55" cy="118" rx="38" ry="16" fill="var(--fur-light)" class="part-outline-thin"/>
+              <path d="M28 122 L28 132 M46 127 L46 137 M66 127 L66 137 M84 122 L84 132" stroke="var(--stroke)" stroke-width="1" fill="none" stroke-linecap="round"/>
+              <ellipse cx="42" cy="112" rx="6" ry="4.5" fill="#f2cfc7"/>
+              <ellipse cx="58" cy="109" rx="6" ry="4.5" fill="#f2cfc7"/>
+              <ellipse cx="74" cy="112" rx="6" ry="4.5" fill="#f2cfc7"/>
+            </g>
+            <!-- right back leg (partially behind) -->
+            <g transform="translate(75,10)">
+              <path d="M30 0 C12 5 2 28 2 55 L6 85 C9 105 26 115 48 115 L72 115 C92 115 100 100 96 82 L82 28 C77 8 60 -5 42 0 Z" fill="#d89c5e" class="part-outline"/>
+              <path d="M30 0 C12 5 2 28 2 55 L6 85 C9 105 26 115 48 115 L72 115 C92 115 100 100 96 82 L82 28 C77 8 60 -5 42 0 Z" fill="url(#furPattern)" opacity="0.35"/>
+              <ellipse cx="52" cy="108" rx="34" ry="14" fill="var(--fur-light)" class="part-outline-thin"/>
+              <path d="M28 112 L28 122 M44 116 L44 126 M62 116 L62 126 M78 112 L78 122" stroke="var(--stroke)" stroke-width="1" fill="none" stroke-linecap="round"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- 9. TAIL (хвост) -->
+        <g class="part" id="part-tail">
+          <g transform="translate(720, 300)">
+            <path d="M0 120 C30 110 55 95 75 70 C100 38 120 30 150 35 C175 40 195 55 200 75"
+                  fill="none" stroke="var(--fur-dark)" stroke-width="28" stroke-linecap="round"/>
+            <path d="M0 120 C30 110 55 95 75 70 C100 38 120 30 150 35 C175 40 195 55 200 75"
+                  fill="none" stroke="var(--stroke)" stroke-width="30" stroke-linecap="round" opacity="0.25"/>
+            <path d="M0 120 C30 110 55 95 75 70 C100 38 120 30 150 35 C175 40 195 55 200 75"
+                  fill="none" stroke="url(#furPattern)" stroke-width="24" stroke-linecap="round" opacity="0.6"/>
+            <!-- tail tip fluff -->
+            <path d="M190 60 L210 55 L205 75 L225 78 L200 92 L185 80 Z" fill="var(--fur-light)" class="part-outline-thin"/>
+            <!-- stripes -->
+            <path d="M35 100 L50 115 M65 82 L82 94 M100 58 L118 66 M140 42 L152 56" stroke="#c98a55" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- ==================== LABELS / CALLOUTS ==================== -->
+        <g id="labels">
+          <!-- 1 -->
+          <g transform="translate(120, 100)">
+            <circle cx="14" cy="14" r="14" class="badge-circle"/>
+            <text x="14" y="18" text-anchor="middle" class="label-num">1</text>
+            <text x="36" y="12" class="label">Ушной локатор (×2)</text>
+            <text x="36" y="28" class="label-note">поворотный, с кисточками</text>
+          </g>
+
+          <!-- 2 -->
+          <g transform="translate(95, 235)">
+            <circle cx="14" cy="14" r="14" class="badge-circle"/>
+            <text x="14" y="18" text-anchor="middle" class="label-num">2</text>
+            <text x="36" y="12" class="label">Головной модуль</text>
+            <text x="36" y="28" class="label-note">с отсеком для мыслей</text>
+          </g>
+
+          <!-- 3 -->
+          <g transform="translate(810, 105)">
+            <circle cx="14" cy="14" r="14" class="badge-circle"/>
+            <text x="14" y="18" text-anchor="middle" class="label-num">3</text>
+            <text x="36" y="12" class="label">Глаза-светильники (×2)</text>
+            <text x="36" y="28" class="label-note">режим "ночное видение"</text>
+          </g>
+
+          <!-- 4 -->
+          <g transform="translate(820, 215)">
+            <circle cx="14" cy="14" r="14" class="badge-circle"/>
+            <text x="14" y="18" text-anchor="middle" class="label-num">4</text>
+            <text x="36" y="12" class="label">Нос + вибриссы</text>
+            <text x="36" y="28" class="label-note">датчики расстояния</text>
+          </g>
+
+          <!-- 5 -->
+          <g transform="translate(95, 375)">
+            <circle cx="14" cy="14" r="14" class="badge-circle"/>
+            <text x="14" y="18" text-anchor="middle" class="label-num">5</text>
+            <text x="36" y="12" class="label">Туловище</text>
+            <text x="36" y="28" class="label-note">мягкий корпус, пушистый</text>
+          </g>
+
+          <!-- 6 -->
+          <g transform="translate(830, 375)">
+            <circle cx="14" cy="14" r="14" class="badge-circle-alt"/>
+            <text x="14" y="18" text-anchor="middle" class="label-num">6</text>
+            <text x="36" y="12" class="label">Мур-модуль (Purr Unit)</text>
+            <text x="36" y="28" class="label-note">успокоительный генератор</text>
+          </g>
+
+          <!-- 7 -->
+          <g transform="translate(95, 545)">
+            <circle cx="14" cy="14" r="14" class="badge-circle"/>
+            <text x="14" y="18" text-anchor="middle" class="label-num">7</text>
+            <text x="36" y="12" class="label">Передние лапы (×2)</text>
+            <text x="36" y="28" class="label-note">с системой "топ-топ"</text>
+          </g>
+
+          <!-- 8 -->
+          <g transform="translate(830, 545)">
+            <circle cx="14" cy="14" r="14" class="badge-circle"/>
+            <text x="14" y="18" text-anchor="middle" class="label-num">8</text>
+            <text x="36" y="12" class="label">Задние лапы (×2)</text>
+            <text x="36" y="28" class="label-note">прыжковый привод</text>
+          </g>
+
+          <!-- 9 -->
+          <g transform="translate(870, 455)">
+            <circle cx="14" cy="14" r="14" class="badge-circle"/>
+            <text x="14" y="18" text-anchor="middle" class="label-num">9</text>
+            <text x="36" y="12" class="label">Хвост-балансир</text>
+            <text x="36" y="28" class="label-note">индикатор настроения</text>
+          </g>
+        </g>
+
+        <!-- Annotations / small notes -->
+        <g font-family="Segoe UI, sans-serif" fill="#8a857f">
+          <text x="60" y="620" font-size="10">* Сборку производить в тёплом помещении. При сборке возможен самопроизвольный сон.</text>
+          <text x="1040" y="620" font-size="10" text-anchor="end">CAT-REV. A</text>
+        </g>
+
+        <!-- Scale / paw print decoration -->
+        <g transform="translate(980, 70)" opacity="0.35">
+          <ellipse cx="0" cy="0" rx="10" ry="8" fill="#8a7a6a"/>
+          <ellipse cx="-12" cy="-12" rx="5" ry="4.5" fill="#8a7a6a"/>
+          <ellipse cx="0" cy="-16" rx="5" ry="4.5" fill="#8a7a6a"/>
+          <ellipse cx="12" cy="-12" rx="5" ry="4.5" fill="#8a7a6a"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item">
+        <span class="legend-num">1</span>
+        <div><strong>Ушной локатор</strong><small>Улавливает звук открывающейся упаковки корма на расстоянии до 50 м.</small></div>
+      </div>
+      <div class="legend-item">
+        <span class="legend-num">2</span>
+        <div><strong>Головной модуль</strong><small>Содержит систему принятия решений: "спать / есть / игнорировать".</small></div>
+      </div>
+      <div class="legend-item">
+        <span class="legend-num">3</span>
+        <div><strong>Глаза-светильники</strong><small>Два режима: широко открытые (3:00 ночи) и щёлочки (когда зовёте).</small></div>
+      </div>
+      <div class="legend-item">
+        <span class="legend-num">4</span>
+        <div><strong>Нос + вибриссы</strong><small>Высокоточные датчики. Вибриссы калибруют проходимость щелей.</small></div>
+      </div>
+      <div class="legend-item">
+        <span class="legend-num">5</span>
+        <div><strong>Туловище</strong><small>Основной блок. Может принимать форму жидкости в контейнере.</small></div>
+      </div>
+      <div class="legend-item">
+        <span class="legend-num alt">6</span>
+        <div><strong>Мур-модуль</strong><small>Вибрационный узел комфорта. Включается самопроизвольно.</small></div>
+      </div>
+      <div class="legend-item">
+        <span class="legend-num">7</span>
+        <div><strong>Передние лапы</strong><small>Многофункциональные: хват, тыгыдык, сбрасывание предметов со стола.</small></div>
+      </div>
+      <div class="legend-item">
+        <span class="legend-num">8</span>
+        <div><strong>Задние лапы</strong><small>Обеспечивают внезапные ускорения и прыжки в 5× высоты корпуса.</small></div>
+      </div>
+      <div class="legend-item">
+        <span class="legend-num">9</span>
+        <div><strong>Хвост-балансир</strong><small>Стабилизатор и антенна настроения. Виляет — лучше не трогать.</small></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer-note">
+    Примечание: данная схема является юмористической. Реальный кот поставляется в сборе,
+    не подлежит разборке и самостоятельно решает, когда проводить техобслуживание (сон).
+  </p>
+
+  <script>
+    // Subtle interaction: clicking a legend item highlights the corresponding part
+    const legendItems = document.querySelectorAll('.legend-item');
+    const partIds = ['part-ears','part-head','part-eyes','part-nose','part-body','part-purr','part-front','part-back','part-tail'];
+
+    function clearHighlight() {
+      partIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.style.filter = '';
+          el.style.opacity = '';
+        }
+      });
+      legendItems.forEach(item => item.style.background = '');
+    }
+
+    legendItems.forEach((item, index) => {
+      item.style.cursor = 'pointer';
+      item.style.borderRadius = '8px';
+      item.style.padding = '6px 8px';
+      item.style.margin = '-2px -8px';
+      item.style.transition = 'background 0.2s ease';
+
+      item.addEventListener('mouseenter', () => {
+        clearHighlight();
+        const part = document.getElementById(partIds[index]);
+        if (part) {
+          part.style.filter = 'drop-shadow(0 0 10px rgba(217, 119, 69, 0.7))';
+          partIds.forEach((id, i) => {
+            if (i !== index) {
+              const el = document.getElementById(id);
+              if (el) el.style.opacity = '0.35';
+            }
+          });
+        }
+        item.style.background = '#fbf3ec';
+      });
+
+      item.addEventListener('mouseleave', clearHighlight);
+
+      // also allow clicking from SVG parts to scroll legend into view
+    });
+
+    // Hover on SVG parts highlights legend
+    partIds.forEach((id, index) => {
+      const part = document.getElementById(id);
+      if (!part) return;
+      part.addEventListener('mouseenter', () => {
+        legendItems.forEach((item, i) => {
+          item.style.background = i === index ? '#fbf3ec' : '';
+        });
+      });
+      part.addEventListener('mouseleave', () => {
+        legendItems.forEach(item => item.style.background = '');
+      });
+      part.addEventListener('click', () => {
+        const item = legendItems[index];
+        if (item) {
+          item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          item.style.background = '#fbeee3';
+          setTimeout(() => { if (item.style.background === 'rgb(251, 238, 227)') item.style.background = ''; }, 1200);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

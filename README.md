@@ -13,7 +13,7 @@
 
 [GigaChat4 v2](gigachat_exploded_cat_v2.html)
 
-[Gigachat4 ЕСКД](gigachat_exploded_cat v3.html)
+[Gigachat4 ЕСКД](gigachat_exploded_cat_v3.html)
 
 [Nemotron 3.5 Super VL](nemotron35super_cat-exploded-view.html)
 

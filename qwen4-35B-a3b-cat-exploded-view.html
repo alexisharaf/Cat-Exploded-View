@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Взрыв-схема · Кот домашний (Felis catus, ред. 2.0)</title>
+<style>
+  :root{
+    --bg:#0b1526; --panel:#0f1e33; --line:#28455f;
+    --ink:#cfe9ff; --accent:#8fd3ff; --amber:#ffd166; --pink:#ff8fa3;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Consolas","Cascadia Mono",monospace;
+    min-height:100vh; display:flex; flex-direction:column;
+  }
+  header{
+    padding:14px 22px; border-bottom:1px solid var(--line);
+    display:flex; flex-wrap:wrap; gap:8px 24px; align-items:baseline;
+    background:var(--panel);
+  }
+  header h1{font-size:18px; letter-spacing:2px; color:var(--accent); font-weight:600;}
+  header .sub{font-size:12px; opacity:.7;}
+  .toolbar{
+    display:flex; flex-wrap:wrap; gap:14px; align-items:center;
+    padding:10px 22px; border-bottom:1px solid var(--line);
+    background:#0d1a2e; font-size:13px;
+  }
+  .toolbar label{display:flex; align-items:center; gap:8px; user-select:none;}
+  input[type=range]{width:220px; accent-color:var(--accent); cursor:pointer;}
+  button{
+    background:transparent; color:var(--accent); border:1px solid var(--accent);
+    padding:5px 14px; font:inherit; font-size:12px; letter-spacing:1px;
+    cursor:pointer; border-radius:3px;
+  }
+  button:hover{background:rgba(143,211,255,.12);}
+  #pct{min-width:52px; text-align:right; color:var(--amber);}
+  main{flex:1; display:flex; justify-content:center; padding:8px;}
+  svg{width:100%; max-width:1150px; height:auto;}
+  footer{
+    padding:8px 22px; border-top:1px solid var(--line); background:var(--panel);
+    font-size:11px; opacity:.65; display:flex; gap:24px; flex-wrap:wrap;
+  }
+  .part{cursor:pointer;}
+  .part:hover .shape{filter:brightness(1.45) saturate(1.2);}
+  .lbl{opacity:0; transition:opacity .15s; pointer-events:none;}
+  .lbl text{fill:var(--ink); font-size:13px; letter-spacing:1px;}
+  .lbl line{stroke:var(--accent); stroke-width:1; stroke-dasharray:3 3; opacity:.8;}
+  svg.nolabels .lbl{opacity:0 !important;}
+  .centerline{stroke:var(--accent); stroke-width:1; stroke-dasharray:14 5 3 5; opacity:.35;}
+  .note{fill:var(--pink); font-size:12px; opacity:.8;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ВЗРЫВ-СХЕМА № 009-МЯУ</h1>
+  <span class="sub">ОБЪЕКТ: КОТ ДОМАШНИЙ · FELIS CATUS · РЕД. 2.0 («nine lives»)</span>
+  <span class="sub">МАСШТАБ 1:1 · ЛИСТ 1 ИЗ 1</span>
+</header>
+
+<div class="toolbar">
+  <button id="btnAssemble">▣ СОБРАТЬ</button>
+  <button id="btnExplode">▨ РАЗОБРАТЬ</button>
+  <label>РАЗНЕСЕНИЕ
+    <input type="range" id="spread" min="0" max="100" value="0">
+  </label>
+  <span id="pct">0%</span>
+  <label><input type="checkbox" id="showLabels" checked> ПОДПИСИ ДЕТАЛЕЙ</label>
+</div>
+
+<main>
+<svg id="drawing" viewBox="0 -120 1000 900" xmlns="http://www.w3.org/2000/svg" aria-label="Взрыв-схема кота">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#16283f" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="-120" width="1000" height="900" fill="url(#grid)"/>
+  <line class="centerline" x1="500" y1="-110" x2="500" y2="770"/>
+  <g id="cat" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 11. ХВОСТ -->
+    <g class="part" data-ex="210,-110">
+      <title>Поз. 11 · Хвост (гибкий, режим «торжественный»)</title>
+      <path class="shape" d="M612 560 C 705 585 738 468 668 428" fill="none" stroke="#8fd3ff" stroke-width="28"/>
+      <path class="shape" d="M612 560 C 705 585 738 468 668 428" fill="none" stroke="#1b3d61" stroke-width="21"/>
+      <g class="lbl">
+        <line x1="698" y1="545" x2="852" y2="398"/>
+        <text x="856" y="392">11 | ХВОСТ</text>
+      </g>
+    </g>
+
+    <!-- 7. КОРПУС -->
+    <g class="part" data-ex="0,0">
+      <title>Поз. 7 · Корпус (основа, мурчание в комплекте)</title>
+      <ellipse class="shape" cx="500" cy="495" rx="118" ry="150" fill="#14304d" stroke="#8fd3ff" stroke-width="2.5"/>
+      <ellipse class="shape" cx="402" cy="628" rx="22" ry="10" fill="#14304d" stroke="#8fd3ff" stroke-width="2"/>
+      <ellipse class="shape" cx="598" cy="628" rx="22" ry="10" fill="#14304d" stroke="#8fd3ff" stroke-width="2"/>
+      <g class="lbl">
+        <line x1="392" y1="470" x2="242" y2="430"/>
+        <text x="237" y="426" text-anchor="end">7 | КОРПУС</text>
+      </g>
+    </g>
+
+    <!-- 8. ПУЗО -->
+    <g class="part" data-ex="0,130">
+      <title>Поз. 8 · Пузо (особенность конструкции, не трогать без разрешения)</title>
+      <ellipse class="shape" cx="500" cy="540" rx="72" ry="88" fill="#1d4368" stroke="#8fd3ff" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <g class="lbl">
+        <line x1="560" y1="600" x2="718" y2="688"/>
+        <text x="723" y="694">8 | ПУЗО</text>
+      </g>
+    </g>
+
+    <!-- 9. ЛАПА ПЕРЕДНЯЯ ЛЕВАЯ -->
+    <g class="part" data-ex="-180,70">
+      <title>Поз. 9 · Лапа передняя левая (замашки — неотъемлемая функция)</title>
+      <rect class="shape" x="450" y="510" width="22" height="128" rx="11" fill="#14304d" stroke="#8fd3ff" stroke-width="2.5"/>
+      <ellipse class="shape" cx="461" cy="644" rx="18" ry="9" fill="#14304d" stroke="#8fd3ff" stroke-width="2"/>
+      <g class="lbl">
+        <line x1="452" y1="600" x2="232" y2="658"/>
+        <text x="227" y="663" text-anchor="end">9 | ЛАПА ПЕРЕДНЯЯ, Л</text>
+      </g>
+    </g>
+
+    <!-- 10. ЛАПА ПЕРЕДНЯЯ ПРАВАЯ -->
+    <g class="part" data-ex="180,70">
+      <title>Поз. 10 · Лапа передняя правая</title>
+      <rect class="shape" x="528" y="510" width="22" height="128" rx="11" fill="#14304d" stroke="#8fd3ff" stroke-width="2.5"/>
+      <ellipse class="shape" cx="539" cy="644" rx="18" ry="9" fill="#14304d" stroke="#8fd3ff" stroke-width="2"/>
+      <g class="lbl">
+        <line x1="548" y1="600" x2="768" y2="658"/>
+        <text x="773" y="663">10 | ЛАПА ПЕРЕДНЯЯ, П</text>
+      </g>
+    </g>
+    <!-- 1. ГОЛОВА -->
+    <g class="part" data-ex="0,-150">
+      <title>Поз. 1 · Голова (не снимается, в отличие от настроения)</title>
+      <circle class="shape" cx="500" cy="265" r="88" fill="#14304d" stroke="#8fd3ff" stroke-width="2.5"/>
+      <g class="lbl">
+        <line x1="432" y1="208" x2="345" y2="125"/>
+        <text x="340" y="120" text-anchor="end">1 | ГОЛОВА</text>
+      </g>
+    </g>
+
+    <!-- 2. УХО ЛЕВОЕ -->
+    <g class="part" data-ex="-100,-190">
+      <title>Поз. 2 · Ухо левое (радар, поворот ±180°)</title>
+      <polygon class="shape" points="425,215 398,105 478,158" fill="#14304d" stroke="#8fd3ff" stroke-width="2.5"/>
+      <polygon class="shape" points="432,198 416,136 462,163" fill="#d16a86" stroke="none"/>
+      <g class="lbl">
+        <line x1="408" y1="130" x2="252" y2="-70"/>
+        <text x="247" y="-75" text-anchor="end">2 | УХО, ЛЕВОЕ</text>
+      </g>
+    </g>
+
+    <!-- 3. УХО ПРАВОЕ -->
+    <g class="part" data-ex="100,-190">
+      <title>Поз. 3 · Ухо правое (радар, дублирующий канал)</title>
+      <polygon class="shape" points="575,215 602,105 522,158" fill="#14304d" stroke="#8fd3ff" stroke-width="2.5"/>
+      <polygon class="shape" points="568,198 584,136 538,163" fill="#d16a86" stroke="none"/>
+      <g class="lbl">
+        <line x1="592" y1="130" x2="748" y2="-70"/>
+        <text x="753" y="-75">3 | УХО, ПРАВОЕ</text>
+      </g>
+    </g>
+
+    <!-- 4. ГЛАЗА -->
+    <g class="part" data-ex="-200,-60">
+      <title>Поз. 4 · Глаза (ночное видение, режим «полумакнувшим»)</title>
+      <ellipse class="shape" cx="466" cy="252" rx="9" ry="14" fill="#ffd166"/>
+      <ellipse class="shape" cx="534" cy="252" rx="9" ry="14" fill="#ffd166"/>
+      <line x1="466" y1="242" x2="466" y2="262" stroke="#0b1526" stroke-width="2"/>
+      <line x1="534" y1="242" x2="534" y2="262" stroke="#0b1526" stroke-width="2"/>
+      <g class="lbl">
+        <line x1="458" y1="240" x2="232" y2="148"/>
+        <text x="227" y="143" text-anchor="end">4 | ГЛАЗА</text>
+      </g>
+    </g>
+
+    <!-- 5. НОС -->
+    <g class="part" data-ex="0,-55">
+      <title>Поз. 5 · Нос (триггер срабатывает от запаха рыбы)</title>
+      <polygon class="shape" points="490,290 510,290 500,305" fill="#ff8fa3" stroke="#8fd3ff" stroke-width="1.5"/>
+      <g class="lbl">
+        <line x1="508" y1="298" x2="700" y2="228"/>
+        <text x="705" y="223">5 | НОС</text>
+      </g>
+    </g>
+
+    <!-- 6. УСЫ ЛЕВЫЕ -->
+    <g class="part" data-ex="-250,30">
+      <title>Поз. 6 · Усы левые (дальномер, калибровке не подлежит)</title>
+      <path class="shape" d="M450 292 L352 280 M450 300 L348 300 M450 308 L352 320" fill="none" stroke="#cfe9ff" stroke-width="2"/>
+      <g class="lbl">
+        <line x1="368" y1="286" x2="152" y2="214"/>
+        <text x="147" y="209" text-anchor="end">6 | УСЫ, Л</text>
+      </g>
+    </g>
+
+    <!-- 6а. УСЫ ПРАВЫЕ -->
+    <g class="part" data-ex="250,30">
+      <title>Поз. 6а · Усы правые</title>
+      <path class="shape" d="M550 292 L648 280 M550 300 L652 300 M550 308 L648 320" fill="none" stroke="#cfe9ff" stroke-width="2"/>
+      <g class="lbl">
+        <line x1="632" y1="286" x2="848" y2="214"/>
+        <text x="853" y="209">6а | УСЫ, П</text>
+      </g>
+    </g>
+  </g>
+  <text class="note" x="30" y="762">⚠ ВНИМАНИЕ: перед сборкой убедиться, что кот сыт. При сборке вручную возможны самопроизвольные «мяу».</text>
+</svg>
+</main>
+
+<footer>
+  <span>РАЗРАБОТАНО: ОТДЕЛОМ МЯУ-ИНЖЕНЕРИИ</span>
+  <span>ДОПУСК К ЭКСПЛУАТАЦИИ: КРУГЛОСУТОЧНЫЙ</span>
+  <span>ЗАПЧАСТИ В НАЛИЧИИ: 9 ЖИЗНЕЙ</span>
+</footer>
+<script>
+(function(){
+  const svg = document.getElementById('drawing');
+  const slider = document.getElementById('spread');
+  const pct = document.getElementById('pct');
+  const labelsChk = document.getElementById('showLabels');
+
+  // Собираем данные о деталях из разметки (атрибут data-ex = вектор разнесения)
+  const parts = Array.from(document.querySelectorAll('.part')).map(el => {
+    const [dx, dy] = el.dataset.ex.split(',').map(Number);
+    return { el, dx, dy, lbl: el.querySelector('.lbl') };
+  });
+
+  let cur = 0;      // текущее значение 0..1
+  let target = 1;   // цель (при загрузке — авто-разборка)
+
+  function apply(){
+    for(const p of parts){
+      p.el.setAttribute('transform',
+        'translate(' + (p.dx * cur).toFixed(2) + ',' + (p.dy * cur).toFixed(2) + ')');
+    }
+    // подписи проявляются по мере разнесения деталей
+    const o = Math.max(0, Math.min(1, (cur - 0.12) / 0.3));
+    for(const p of parts){ if(p.lbl) p.lbl.style.opacity = o; }
+    pct.textContent = Math.round(cur * 100) + '%';
+  }
+
+  function tick(){
+    cur += (target - cur) * 0.08;
+    if(Math.abs(target - cur) < 0.001) cur = target;
+    apply();
+    slider.value = Math.round(cur * 100);
+    requestAnimationFrame(tick);
+  }
+
+  slider.addEventListener('input', () => { target = slider.value / 100; });
+  document.getElementById('btnAssemble').addEventListener('click', () => { target = 0; });
+  document.getElementById('btnExplode').addEventListener('click', () => { target = 1; });
+  labelsChk.addEventListener('change', () => {
+    svg.classList.toggle('nolabels', !labelsChk.checked);
+  });
+
+  apply();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

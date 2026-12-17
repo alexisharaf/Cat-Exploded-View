@@ -13,6 +13,8 @@
 
 [ChatGPT](chatgpt_cat_exploded_view.html)
 
+[Hy4 flash](hy4flash_cat-exploded-view.html)
+
 [Glm5.3-flash](glm_cat_exploded_view.html)
 
 [DeepSeek-V4.1-Flash-1214](deepseek_cat_exploded_viewi.html)

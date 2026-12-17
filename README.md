@@ -25,6 +25,8 @@
 
 [Qwen3.8-flash-next Q4_K_XL local machine](qwen38flashnext-cat-exploded-view.html)
 
+[Qwen4-35B-a3b Q8 local machine](qwen4-35B-a3b-cat-exploded-view.html)
+
 [Qwen4-Max](qwen_cat_exploded_view.html)
 
 [Google](google_cat_exploded_view.html)

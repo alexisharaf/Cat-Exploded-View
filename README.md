@@ -23,7 +23,7 @@
 
 [DeepSeek-V4.1-Flash-1214](deepseek_cat_exploded_viewi.html)
 
-[Qwen3.8-flash-next](qwen38flashnext-cat-exploded-view.html)
+[Qwen3.8-flash-next Q4_K_XL local machine](qwen38flashnext-cat-exploded-view.html)
 
 [Qwen4-Max](qwen_cat_exploded_view.html)
 

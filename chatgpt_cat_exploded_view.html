@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Взрыв-схема кота — Cat Exploded View</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #243247;
+      --muted: #64748b;
+      --paper: #f3f5f8;
+      --panel: #ffffff;
+      --line: #dce3eb;
+      --accent: #2f668f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    }
+    .sheet {
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 18px 55px rgba(34, 52, 74, .09);
+    }
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 30px 34px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(27px, 4vw, 42px); letter-spacing: -.04em; line-height: 1.05; }
+    .subtitle { margin: 10px 0 0; max-width: 650px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .stamp {
+      flex: 0 0 auto;
+      padding: 9px 12px;
+      border: 1px solid #cbd9e6;
+      border-radius: 9px;
+      color: #42627e;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-align: center;
+      transform: rotate(2deg);
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      padding: 14px 34px;
+      background: #fafbfd;
+      border-bottom: 1px solid var(--line);
+    }
+    .toolbar-label { margin-right: 5px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    button {
+      appearance: none;
+      border: 1px solid #d5dee8;
+      border-radius: 999px;
+      padding: 8px 13px;
+      background: #fff;
+      color: #35475d;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    button:hover { border-color: #8ca9c1; transform: translateY(-1px); }
+    button[aria-pressed="true"] { color: #fff; background: #2f668f; border-color: #2f668f; }
+    .diagram-wrap { padding: 10px 18px 0; }
+    svg { display: block; width: 100%; height: auto; }
+    .layer { transition: opacity .2s ease; }
+    .layer.is-hidden { opacity: .07; pointer-events: none; }
+    .layer-label { fill: #243247; font-size: 18px; font-weight: 800; }
+    .layer-sub { fill: #64748b; font-size: 12px; }
+    .callout { stroke: #9aabba; stroke-width: 1.4; fill: none; stroke-dasharray: 3 4; }
+    .row-rule { stroke: #e7ecf1; stroke-width: 1; }
+    .axis { stroke: #c5d0dc; stroke-width: 1.2; stroke-dasharray: 4 7; }
+    .bone { fill: #f1e4c8; stroke: #9c8b6d; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .bone-line { fill: none; stroke: #b19d7a; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+    .joint { fill: #e9d8b7; stroke: #9c8b6d; stroke-width: 2; }
+    .organ { stroke: #9d5b5e; stroke-width: 2; }
+    .legend { display: flex; flex-wrap: wrap; gap: 18px; padding: 12px 36px 22px; color: var(--muted); font-size: 11px; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px 34px 20px;
+      background: #fafbfd;
+      border-top: 1px solid var(--line);
+      color: #718096;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .orientation { color: #51677e; font-weight: 800; letter-spacing: .08em; white-space: nowrap; }
+    @media (max-width: 700px) {
+      body { padding: 10px; }
+      header { padding: 22px 18px 17px; }
+      .stamp { display: none; }
+      .toolbar { padding: 12px 18px; }
+      .diagram-wrap { padding: 4px 4px 0; }
+      .legend { padding: 10px 20px 18px; }
+      footer { padding: 14px 20px 18px; flex-direction: column; }
+      .layer-label { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header>
+      <div>
+        <p class="eyebrow">ANATOMICAL CONCEPT · EXPLODED VIEW 01</p>
+        <h1>Кот: взрыв-схема</h1>
+        <p class="subtitle">Условная послойная схема домашней кошки. Элементы разнесены по вертикали, чтобы показать их взаимное расположение.</p>
+      </div>
+      <div class="stamp">REFERENCE<br>ILLUSTRATION</div>
+    </header>
+
+    <nav class="toolbar" aria-label="Управление слоями">
+      <span class="toolbar-label">Слои:</span>
+      <button type="button" data-target="skin" aria-pressed="true">Внешний вид</button>
+      <button type="button" data-target="muscles" aria-pressed="true">Мышцы</button>
+      <button type="button" data-target="skeleton" aria-pressed="true">Скелет</button>
+      <button type="button" data-target="organs" aria-pressed="true">Органы</button>
+      <button type="button" id="showAll" aria-pressed="false">Показать всё</button>
+    </nav>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 1160 850" role="img" aria-labelledby="svgTitle svgDesc">
+        <title id="svgTitle">Взрыв-схема кота в четырёх слоях</title>
+        <desc id="svgDesc">Стилизованный кот в профиль: внешний контур, мышечный слой, скелет и основные внутренние органы разнесены по вертикали.</desc>
+        <defs>
+          <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d9b98e"/><stop offset="1" stop-color="#b88e64"/>
+          </linearGradient>
+          <linearGradient id="muscle" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#eaa28f"/><stop offset="1" stop-color="#bd6f70"/>
+          </linearGradient>
+          <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#34465a" flood-opacity=".12"/>
+          </filter>
+        </defs>
+
+        <!-- alignment guides -->
+        <line x1="125" y1="34" x2="125" y2="817" class="axis"/>
+        <line x1="105" y1="235" x2="1090" y2="235" class="row-rule"/>
+        <line x1="105" y1="430" x2="1090" y2="430" class="row-rule"/>
+        <line x1="105" y1="625" x2="1090" y2="625" class="row-rule"/>
+        <text x="80" y="120" fill="#8a9aab" font-size="11" text-anchor="middle" font-weight="800">01</text>
+        <text x="80" y="315" fill="#8a9aab" font-size="11" text-anchor="middle" font-weight="800">02</text>
+        <text x="80" y="510" fill="#8a9aab" font-size="11" text-anchor="middle" font-weight="800">03</text>
+        <text x="80" y="705" fill="#8a9aab" font-size="11" text-anchor="middle" font-weight="800">04</text>
+
+        <!-- 01 OUTER FORM -->
+        <g id="skin" class="layer" transform="translate(0 42)" filter="url(#softShadow)">
+          <path d="M210 130 C178 119 155 94 160 72 C164 52 185 46 201 59 C216 71 209 87 195 91 C236 58 287 48 350 54 C423 61 486 82 531 83 C558 83 579 69 591 49 L607 75 L625 47 L642 83 C674 90 698 111 706 132 C713 151 697 164 672 164 L665 190 L645 190 L642 161 L608 161 L604 190 L584 190 L581 157 C534 172 480 177 426 169 C395 165 375 170 367 192 L346 192 L350 163 C312 170 284 158 271 143 L259 190 L239 190 L243 141 C229 139 218 135 210 130 Z" fill="url(#fur)" stroke="#8f7256" stroke-width="3"/>
+          <path d="M617 104 C633 96 650 98 661 110 C652 121 638 126 621 122" fill="#e9c9a7" opacity=".8"/>
+          <path d="M670 127 L685 132 L672 138" fill="#634b40"/>
+          <circle cx="655" cy="111" r="3.5" fill="#263547"/>
+          <path d="M681 144 Q694 149 704 145" fill="none" stroke="#76584a" stroke-width="2" stroke-linecap="round"/>
+          <path d="M670 149 Q681 156 692 152" fill="none" stroke="#76584a" stroke-width="1.5"/>
+          <path d="M305 61 Q355 42 407 63" fill="none" stroke="#f2dfc5" stroke-width="5" opacity=".5" stroke-linecap="round"/>
+        </g>
+        <path class="callout" d="M720 170 L790 170 L820 143"/>
+        <text x="842" y="136" class="layer-label">Внешний вид</text>
+        <text x="842" y="156" class="layer-sub">Шерсть и кожный покров</text>
+
+        <!-- 02 MUSCLES -->
+        <g id="muscles" class="layer" transform="translate(0 237)" filter="url(#softShadow)">
+          <path d="M251 126 C274 78 328 65 389 75 C440 82 487 101 538 99 C567 99 590 87 604 70 C627 82 648 103 653 126 C637 145 610 153 578 150 C522 167 459 166 410 155 C374 147 345 160 333 183 L315 183 L322 150 C294 151 270 143 251 126 Z" fill="url(#muscle)" stroke="#985b60" stroke-width="3"/>
+          <path d="M585 118 C611 111 631 113 650 126 L646 183 L628 183 L626 146 L599 147 L595 183 L578 183 L579 147" fill="#d8847d" stroke="#985b60" stroke-width="2.5"/>
+          <path d="M300 128 C286 144 281 161 279 183 L260 183 L264 139" fill="#d8847d" stroke="#985b60" stroke-width="2.5"/>
+          <path d="M360 87 C382 105 388 127 375 151 M432 88 C416 110 417 134 440 158 M508 101 C488 119 488 140 507 159" fill="none" stroke="#f4c0aa" stroke-width="5" opacity=".75" stroke-linecap="round"/>
+          <path d="M622 93 Q650 78 668 95 L680 119 Q668 137 649 137" fill="#d8847d" stroke="#985b60" stroke-width="2.5"/>
+          <path d="M670 118 L684 122 L673 130" fill="#985b60"/>
+        </g>
+        <path class="callout" d="M690 378 L790 378 L820 338"/>
+        <text x="842" y="333" class="layer-label">Мышечный слой</text>
+        <text x="842" y="353" class="layer-sub">Основные группы мышц</text>
+
+        <!-- 03 SKELETON -->
+        <g id="skeleton" class="layer" transform="translate(0 432)">
+          <!-- tail vertebrae and spine -->
+          <path d="M252 116 C220 111 198 96 190 78 C183 64 190 52 203 54" class="bone-line" stroke-width="5"/>
+          <g fill="#f1e4c8" stroke="#9c8b6d" stroke-width="1.8">
+            <ellipse cx="207" cy="61" rx="8" ry="5"/><ellipse cx="220" cy="73" rx="8" ry="5"/><ellipse cx="234" cy="84" rx="8" ry="5"/><ellipse cx="248" cy="91" rx="8" ry="5"/>
+          </g>
+          <path d="M258 102 C332 78 414 77 493 89 C546 97 584 94 618 87" class="bone-line"/>
+          <g fill="#f1e4c8" stroke="#9c8b6d" stroke-width="1.4">
+            <ellipse cx="280" cy="96" rx="10" ry="7"/><ellipse cx="307" cy="89" rx="10" ry="7"/><ellipse cx="334" cy="86" rx="10" ry="7"/><ellipse cx="361" cy="84" rx="10" ry="7"/><ellipse cx="388" cy="84" rx="10" ry="7"/><ellipse cx="415" cy="85" rx="10" ry="7"/><ellipse cx="442" cy="87" rx="10" ry="7"/><ellipse cx="469" cy="90" rx="10" ry="7"/><ellipse cx="496" cy="92" rx="10" ry="7"/><ellipse cx="523" cy="94" rx="10" ry="7"/><ellipse cx="550" cy="94" rx="10" ry="7"/>
+          </g>
+          <!-- ribs -->
+          <g fill="none" stroke="#b19d7a" stroke-width="4" stroke-linecap="round">
+            <path d="M345 87 Q324 113 345 143"/><path d="M369 84 Q347 119 372 151"/><path d="M394 84 Q377 121 401 153"/><path d="M419 85 Q405 121 429 153"/><path d="M444 87 Q434 120 458 151"/><path d="M469 90 Q464 117 487 145"/>
+          </g>
+          <!-- pelvis / shoulder -->
+          <path d="M260 99 Q276 120 268 141 Q251 148 242 132" class="bone"/>
+          <path d="M564 95 Q585 75 604 91 Q612 110 594 127 L575 125" class="bone"/>
+          <!-- limbs -->
+          <path d="M270 131 L287 158 L279 188 M292 157 L315 183" class="bone-line" stroke-width="9"/>
+          <path d="M572 120 L586 154 L581 188 M597 127 L620 158 L618 188" class="bone-line" stroke-width="9"/>
+          <path d="M279 188 L300 188 M581 188 L600 188 M618 188 L638 188" class="bone-line" stroke-width="6"/>
+          <circle cx="287" cy="158" r="8" class="joint"/><circle cx="586" cy="154" r="8" class="joint"/><circle cx="620" cy="158" r="8" class="joint"/>
+          <!-- skull and jaw -->
+          <path d="M610 78 Q624 57 648 61 Q674 66 680 88 Q678 108 657 113 L625 106 Q609 98 610 78 Z" class="bone"/>
+          <path d="M628 104 Q652 118 677 105 L671 119 Q646 129 625 111 Z" class="bone"/>
+          <path d="M630 65 L633 47 L647 63 M653 62 L665 46 L669 70" fill="#f1e4c8" stroke="#9c8b6d" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="661" cy="84" r="3" fill="#8e7c61"/>
+        </g>
+        <path class="callout" d="M699 575 L790 575 L820 533"/>
+        <text x="842" y="528" class="layer-label">Скелет</text>
+        <text x="842" y="548" class="layer-sub">Череп, позвоночник, рёбра, конечности</text>
+
+        <!-- 04 ORGANS -->
+        <g id="organs" class="layer" transform="translate(0 625)">
+          <!-- light torso guide -->
+          <path d="M252 119 C300 76 379 69 459 82 C520 91 568 93 615 85" fill="none" stroke="#d7dee6" stroke-width="2" stroke-dasharray="5 6"/>
+          <!-- lungs -->
+          <path d="M365 86 C341 88 333 111 341 137 C348 158 370 157 385 139 L391 104 C384 91 376 85 365 86 Z" fill="#e8a4a8" class="organ"/>
+          <path d="M408 87 C431 91 439 112 431 138 C424 157 402 157 389 139 L390 104 C396 92 400 87 408 87 Z" fill="#e8a4a8" class="organ"/>
+          <path d="M390 71 L390 105 M390 91 L374 102 M390 91 L407 102" stroke="#8f7779" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <!-- heart -->
+          <path d="M455 105 C437 86 415 103 424 123 C431 139 452 151 460 158 C472 145 494 126 489 110 C484 92 464 91 455 105 Z" fill="#c96f76" stroke="#925057" stroke-width="2.5"/>
+          <!-- liver -->
+          <path d="M500 94 C521 84 552 91 561 107 C555 126 532 135 504 126 C493 118 491 104 500 94 Z" fill="#a96e59" stroke="#805244" stroke-width="2.5"/>
+          <!-- stomach -->
+          <path d="M576 97 C592 91 608 102 605 120 C602 139 582 146 570 132 C560 120 565 104 576 97 Z" fill="#e6b56f" stroke="#a77d43" stroke-width="2.5"/>
+          <!-- intestines -->
+          <path d="M447 163 C438 149 451 140 466 147 C481 154 489 145 500 151 C513 159 509 174 495 177 C480 180 475 168 463 177 C451 186 437 177 447 163 Z" fill="none" stroke="#c58b67" stroke-width="9" stroke-linecap="round"/>
+          <path d="M454 159 Q466 151 477 161 Q488 169 500 159" fill="none" stroke="#f2d1aa" stroke-width="3" stroke-linecap="round"/>
+          <!-- organ labels inside layer -->
+          <path d="M352 145 L318 168 L294 168" class="callout"/><text x="286" y="173" text-anchor="end" class="layer-sub">Лёгкие</text>
+          <path d="M460 151 L460 183 L434 183" class="callout"/><text x="426" y="187" text-anchor="end" class="layer-sub">Сердце</text>
+        </g>
+        <path class="callout" d="M620 775 L790 775 L820 728"/>
+        <text x="842" y="723" class="layer-label">Внутренние органы</text>
+        <text x="842" y="743" class="layer-sub">Лёгкие, сердце, печень, желудок, кишечник</text>
+
+        <!-- Exploded spacing arrows -->
+        <g fill="none" stroke="#96a8b9" stroke-width="1.5" stroke-linecap="round">
+          <path d="M760 222 L760 251 M754 244 L760 251 L766 244"/>
+          <path d="M760 417 L760 446 M754 439 L760 446 L766 439"/>
+          <path d="M760 612 L760 641 M754 634 L760 641 L766 634"/>
+        </g>
+        <text x="779" y="240" fill="#8a9aab" font-size="10" letter-spacing="1">РАЗНЕСЕНИЕ СЛОЁВ</text>
+      </svg>
+    </div>
+
+    <div class="legend" aria-label="Обозначения">
+      <span><i class="swatch" style="background:#c9a47b"></i> Наружный контур</span>
+      <span><i class="swatch" style="background:#d8847d"></i> Мышечные группы</span>
+      <span><i class="swatch" style="background:#e8d9ba"></i> Костные структуры</span>
+      <span><i class="swatch" style="background:#d98d91"></i> Органы (условно)</span>
+    </div>
+
+    <footer>
+      <span>Схема иллюстративная: пропорции, форма и расположение структур упрощены и не предназначены для ветеринарной диагностики или хирургического использования.</span>
+      <span class="orientation">ПРОФИЛЬ · ГОЛОВА ВПРАВО</span>
+    </footer>
+  </main>
+
+  <script>
+    const layerButtons = [...document.querySelectorAll('button[data-target]')];
+    const allButton = document.getElementById('showAll');
+
+    function setLayer(name, visible) {
+      const layer = document.getElementById(name);
+      const button = layerButtons.find(item => item.dataset.target === name);
+      layer.classList.toggle('is-hidden', !visible);
+      button.setAttribute('aria-pressed', String(visible));
+    }
+
+    layerButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const visible = button.getAttribute('aria-pressed') !== 'true';
+        setLayer(button.dataset.target, visible);
+        allButton.setAttribute('aria-pressed', String(layerButtons.every(item => item.getAttribute('aria-pressed') === 'true')));
+      });
+    });
+
+    allButton.addEventListener('click', () => {
+      const shouldShow = !layerButtons.every(item => item.getAttribute('aria-pressed') === 'true');
+      layerButtons.forEach(button => setLayer(button.dataset.target, shouldShow));
+      allButton.setAttribute('aria-pressed', String(shouldShow));
+    });
+  </script>
+</body>
+</html>

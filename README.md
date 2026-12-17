@@ -1,21 +1,27 @@
-# Cat-Exploded-View
-Разные LLM делают взрыв схему кота 
-по запросу:
+# Взрыв-схема кота
+Разные LLM делают взрыв схему кота по запросу:
 
 Сделай html файл со взрыв-схемой кота (cat exploded view)
+
+
+Результаты:
 
 
 [Алиса](alise_cat_exploded_view.html)
 
 [GigaChat4](gigachat_cat_exploded_view.html)
 
+[ChatGPT](chatgpt_cat_exploded_view.html)
+
 [Glm5.3-flash](glm_cat_exploded_view.html)
 
 [DeepSeek-V4.1-Flash-1214](deepseek_cat_exploded_viewi.html)
 
-[Google](google_cat_exploded_view.html)
-
 [Qwen4-Max](qwen_cat_exploded_view.html)
 
-[ChatGPT](chatgpt_cat_exploded_view.html)
+[Google](google_cat_exploded_view.html)
+
+
+
+
 

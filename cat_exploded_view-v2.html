@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Рентген-скелет кота: Взрыв-схема — Cat X-Ray Skeleton Exploded View</title>
+<style>
+  :root {
+    --bg: #030912;
+    --panel: #071324;
+    --border: #123456;
+    --text: #e0f7fa;
+    --muted: #6495b8;
+    --accent: #00f0ff;
+    --accent-warm: #38bdf8;
+    --bone-fill: rgba(186, 242, 255, 0.22);
+    --bone-bright: rgba(224, 251, 255, 0.55);
+    --bone-stroke: #7dd3fc;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 16px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .title-block h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+  }
+
+  .badge {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(0, 240, 255, 0.12);
+    color: var(--accent);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+  }
+
+  .title-block p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .slider-group label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  input[type="range"] {
+    width: 150px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .percent-val {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  button {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+  }
+
+  button.active {
+    background: rgba(0, 240, 255, 0.14);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    min-height: 0;
+  }
+
+  @media (max-width: 920px) {
+    main {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .canvas-area {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(0, 140, 190, 0.18) 0%, rgba(3, 9, 18, 0.96) 72%),
+      linear-gradient(to right, rgba(0, 240, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0, 240, 255, 0.06) 1px, transparent 1px);
+    background-size: 100% 100%, 32px 32px, 32px 32px;
+    padding: 16px;
+  }
+
+  svg#cat-xray {
+    width: 100%;
+    height: 100%;
+    max-width: 960px;
+    max-height: 680px;
+    user-select: none;
+  }
+
+  .xray-part {
+    cursor: pointer;
+    transition: filter 0.15s ease;
+  }
+
+  .xray-part:hover {
+    filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.95));
+  }
+
+  .xray-part.selected {
+    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 22px rgba(0, 240, 255, 0.9));
+  }
+
+  .bone-shape {
+    fill: var(--bone-fill);
+    stroke: var(--bone-stroke);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .bone-dense {
+    fill: var(--bone-bright);
+    stroke: #e0f2fe;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .bone-far {
+    fill: rgba(56, 189, 248, 0.1);
+    stroke: rgba(125, 211, 252, 0.5);
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+  }
+
+  .soft-tissue {
+    fill: rgba(0, 240, 255, 0.03);
+    stroke: rgba(0, 240, 255, 0.28);
+    stroke-width: 1.3;
+    stroke-dasharray: 4 3;
+    transition: opacity 0.25s ease;
+  }
+
+  .guide-line {
+    stroke: var(--accent);
+    stroke-width: 1.1;
+    stroke-dasharray: 4 4;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .callout-group {
+    cursor: pointer;
+  }
+
+  .callout-circle {
+    fill: #04101f;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+
+  .callout-group.selected .callout-circle,
+  .callout-group:hover .callout-circle {
+    fill: var(--accent);
+    stroke: #ffffff;
+  }
+
+  .callout-text {
+    fill: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .callout-group.selected .callout-text,
+  .callout-group:hover .callout-text {
+    fill: #030912;
+  }
+
+  .callout-leader {
+    stroke: rgba(0, 240, 255, 0.55);
+    stroke-width: 1;
+    fill: none;
+  }
+
+  aside.spec-panel {
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .spec-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .detail-card {
+    padding: 16px 18px;
+    background: rgba(3, 9, 18, 0.65);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .detail-card .part-code {
+    font-family: monospace;
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+
+  .detail-card h2 {
+    font-size: 1.05rem;
+    margin: 4px 0 6px;
+    color: #ffffff;
+  }
+
+  .detail-card p {
+    font-size: 0.84rem;
+    color: #93c5fd;
+    line-height: 1.45;
+  }
+
+  .detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+
+  .bom-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  .bom-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    border: 1px solid transparent;
+    transition: background 0.12s ease;
+  }
+
+  .bom-item:hover {
+    background: rgba(0, 240, 255, 0.06);
+  }
+
+  .bom-item.selected {
+    background: rgba(0, 240, 255, 0.14);
+    border-color: rgba(0, 240, 255, 0.45);
+  }
+
+  .bom-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .bom-item.selected .bom-num {
+    background: var(--accent);
+    color: #030912;
+    border-color: var(--accent);
+  }
+
+  .bom-name {
+    flex: 1;
+    font-weight: 500;
+  }
+
+  .bom-qty {
+    font-family: monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .stamp {
+    position: absolute;
+    bottom: 14px;
+    left: 16px;
+    border: 1px solid var(--border);
+    background: rgba(4, 16, 31, 0.88);
+    padding: 8px 12px;
+    font-family: monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.45;
+    pointer-events: none;
+  }
+
+  .stamp strong {
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>Рентген-скелет кота: Взрыв-схема <span class="badge">X-RAY // FELIS-SKEL-02</span></h1>
+    <p>Анатомический разнесённый чертёж костной системы и внутренних органов</p>
+  </div>
+  <div class="controls">
+    <div class="slider-group">
+      <label for="explode-range">Разнос костей:</label>
+      <input type="range" id="explode-range" min="0" max="100" value="75">
+      <span class="percent-val" id="explode-val">75%</span>
+    </div>
+    <button id="btn-assemble">Собрать (0%)</button>
+    <button id="btn-explode" class="active">Взрыв-схема (100%)</button>
+    <button id="btn-tissue" class="active">Контур тела: ВКЛ</button>
+    <button id="btn-callouts" class="active">Выноски: ВКЛ</button>
+  </div>
+</header>
+
+<main>
+  <div class="canvas-area">
+    <svg id="cat-xray" viewBox="0 0 960 640" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="xray-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <radialGradient id="organ-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#00f0ff" stop-opacity="0.05" />
+        </radialGradient>
+      </defs>
+
+      <!-- Слой направляющих осей сборки -->
+      <g id="guides-layer"></g>
+
+      <!-- Слой рентген-деталей -->
+      <g id="parts-layer" filter="url(#xray-glow)">
+
+        <!-- 8. Задняя левая конечность (дальняя) -->
+        <g class="xray-part" id="part-leg-bl" data-id="8">
+          <!-- Бедренная кость -->
+          <path class="bone-far" d="M 362,332 C 367,328 375,332 373,340 L 358,392 C 360,398 352,402 348,396 L 362,332 Z"/>
+          <!-- Большая берцовая -->
+          <path class="bone-far" d="M 350,398 L 364,455 L 357,458 L 344,401 Z"/>
+          <!-- Плюсна и фаланги -->
+          <path class="bone-far" d="M 358,458 L 330,475 L 315,478 L 317,483 L 335,480 L 363,462 Z"/>
+        </g>
+
+        <!-- 6. Передняя левая конечность (дальняя) -->
+        <g class="xray-part" id="part-leg-fl" data-id="6">
+          <!-- Лопатка и плечо -->
+          <path class="bone-far" d="M 526,282 L 542,285 L 535,325 L 522,322 Z"/>
+          <path class="bone-far" d="M 528,325 L 552,375 L 545,378 L 521,328 Z"/>
+          <!-- Лучевая и локтевая -->
+          <path class="bone-far" d="M 547,378 L 554,448 L 548,448 L 541,379 Z"/>
+          <!-- Пясть и фаланги -->
+          <path class="bone-far" d="M 548,450 L 554,475 L 578,480 L 577,485 L 548,481 L 542,451 Z"/>
+        </g>
+
+        <!-- 11. Хвостовые позвонки (20–23 сегмента) -->
+        <g class="xray-part" id="part-tail" data-id="11">
+          <g class="bone-shape">
+            <rect x="332" y="264" width="12" height="7" rx="3" transform="rotate(-12 338 267)"/>
+            <rect x="316" y="266" width="12" height="7" rx="3" transform="rotate(-4 322 269)"/>
+            <rect x="300" y="265" width="12" height="6.5" rx="3" transform="rotate(8 306 268)"/>
+            <rect x="285" y="260" width="12" height="6.5" rx="3" transform="rotate(22 291 263)"/>
+            <rect x="272" y="251" width="11" height="6" rx="3" transform="rotate(38 277 254)"/>
+            <rect x="261" y="239" width="11" height="6" rx="3" transform="rotate(54 266 242)"/>
+            <rect x="253" y="224" width="11" height="5.5" rx="2.5" transform="rotate(70 258 227)"/>
+            <rect x="249" y="208" width="10" height="5.5" rx="2.5" transform="rotate(84 254 211)"/>
+            <rect x="248" y="192" width="10" height="5" rx="2.5" transform="rotate(95 253 195)"/>
+            <rect x="250" y="177" width="9" height="4.5" rx="2" transform="rotate(104 254 179)"/>
+            <rect x="254" y="163" width="8.5" height="4" rx="2" transform="rotate(110 258 165)"/>
+            <rect x="259" y="150" width="8" height="3.5" rx="1.8" transform="rotate(114 263 152)"/>
+            <rect x="265" y="138" width="7" height="3" rx="1.5" transform="rotate(118 268 140)"/>
+          </g>
+        </g>
+
+        <!-- 1. Позвоночник и тазовый пояс (осевой скелет) -->
+        <g class="xray-part" id="part-spine" data-id="1">
+          <!-- Мягкий контур туловища -->
+          <path class="soft-tissue" d="M 342,258 C 390,232 505,232 568,254 C 602,268 614,316 592,350 C 562,388 415,395 352,362 C 322,344 318,280 342,258 Z"/>
+          <!-- Шейные позвонки (C1-C7) -->
+          <g class="bone-dense">
+            <rect x="564" y="242" width="11" height="10" rx="3" transform="rotate(-35 569 247)"/>
+            <rect x="553" y="250" width="10" height="9" rx="2.5" transform="rotate(-28 558 254)"/>
+            <rect x="541" y="257" width="10" height="9" rx="2.5" transform="rotate(-20 546 261)"/>
+            <rect x="529" y="262" width="10" height="9" rx="2.5" transform="rotate(-12 534 266)"/>
+          </g>
+          <!-- Грудные и поясничные позвонки (T1-T13, L1-L7) -->
+          <g class="bone-shape">
+            <path d="M 516,262 L 524,262 L 524,273 L 516,273 Z M 520,252 L 520,262"/>
+            <path d="M 504,261 L 512,261 L 512,272 L 504,272 Z M 508,249 L 508,261"/>
+            <path d="M 492,260 L 500,260 L 500,271 L 492,271 Z M 496,247 L 496,260"/>
+            <path d="M 480,259 L 488,259 L 488,270 L 480,270 Z M 484,247 L 484,259"/>
+            <path d="M 468,259 L 476,259 L 476,270 L 468,270 Z M 472,248 L 472,259"/>
+            <path d="M 456,259 L 464,259 L 464,270 L 456,270 Z M 460,249 L 460,259"/>
+            <path d="M 444,260 L 452,260 L 452,271 L 444,271 Z M 448,250 L 448,260"/>
+            <path d="M 431,260 L 440,260 L 440,271 L 431,271 Z M 435,251 L 435,260"/>
+            <path d="M 418,261 L 427,261 L 427,272 L 418,272 Z M 422,252 L 422,261"/>
+            <path d="M 405,261 L 414,261 L 414,272 L 405,272 Z M 409,253 L 409,261"/>
+            <path d="M 392,262 L 401,262 L 401,273 L 392,273 Z M 396,254 L 396,262"/>
+            <path d="M 379,263 L 388,263 L 388,274 L 379,274 Z M 383,255 L 383,263"/>
+          </g>
+          <!-- Крестец и тазовая кость (Pelvis) -->
+          <path class="bone-dense" d="M 346,266 C 356,260 374,262 378,272 L 386,318 C 388,332 374,338 364,328 L 352,302 C 344,292 340,274 346,266 Z"/>
+          <circle cx="372" cy="316" r="5" fill="#030912" stroke="#00f0ff" stroke-width="1.4"/>
+        </g>
+
+        <!-- 2. Грудная клетка (13 пар рёбер и грудина) -->
+        <g class="xray-part" id="part-ribcage" data-id="2">
+          <!-- Рёбра -->
+          <path class="bone-shape" fill="none" d="M 520,273 C 538,295 542,328 525,346"/>
+          <path class="bone-shape" fill="none" d="M 508,272 C 528,298 530,335 512,354"/>
+          <path class="bone-shape" fill="none" d="M 496,271 C 516,300 518,340 498,358"/>
+          <path class="bone-shape" fill="none" d="M 484,270 C 504,302 504,342 484,360"/>
+          <path class="bone-shape" fill="none" d="M 472,270 C 490,302 489,340 470,356"/>
+          <path class="bone-shape" fill="none" d="M 460,270 C 476,300 475,335 456,350"/>
+          <path class="bone-shape" fill="none" d="M 448,271 C 462,298 460,328 443,340"/>
+          <path class="bone-shape" fill="none" d="M 435,271 C 446,294 444,318 430,328"/>
+          <!-- Грудина (Sternum) -->
+          <path class="bone-dense" d="M 466,356 Q 505,363 546,336 L 549,342 Q 506,370 464,361 Z"/>
+        </g>
+
+        <!-- 10. Внутренний узел: Резонатор мурчания + Сердце -->
+        <g class="xray-part" id="part-organ" data-id="10">
+          <path d="M 488,298 C 488,286 504,284 510,294 C 516,284 532,286 532,298 C 532,314 510,328 510,328 C 510,328 488,314 488,298 Z" fill="url(#organ-glow)" stroke="#00f0ff" stroke-width="1.6"/>
+          <!-- Вибрационные кольца мурчания (25 Гц) -->
+          <circle cx="510" cy="306" r="16" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3"/>
+          <circle cx="510" cy="306" r="24" fill="none" stroke="#00f0ff" stroke-width="0.9" stroke-dasharray="2 4"/>
+        </g>
+
+        <!-- 7. Задняя правая конечность (ближняя) -->
+        <g class="xray-part" id="part-leg-br" data-id="7">
+          <!-- Бедренная кость (Femur) -->
+          <path class="bone-dense" d="M 374,318 C 382,312 392,318 389,328 L 368,395 C 371,403 361,408 356,399 L 374,318 Z"/>
+          <!-- Коленная чашечка (Patella) -->
+          <ellipse cx="358" cy="402" rx="4" ry="5.5" class="bone-dense"/>
+          <!-- Большая и малая берцовые кости (Tibia & Fibula) -->
+          <path class="bone-dense" d="M 362,406 L 382,468 L 373,471 L 354,409 Z"/>
+          <path class="bone-shape" fill="none" d="M 353,411 L 370,468"/>
+          <!-- Плюсна и фаланги лапы -->
+          <path class="bone-dense" d="M 375,471 L 348,487 L 333,490 L 335,496 L 354,493 L 383,476 Z"/>
+          <path class="bone-shape" fill="none" d="M 335,493 L 348,490 M 340,496 L 353,493"/>
+        </g>
+
+        <!-- 5. Передняя правая конечность (ближняя) -->
+        <g class="xray-part" id="part-leg-fr" data-id="5">
+          <!-- Лопатка (Scapula) -->
+          <path class="bone-dense" d="M 505,274 L 532,278 L 522,326 L 504,321 Z"/>
+          <!-- Плечевая кость (Humerus) -->
+          <path class="bone-dense" d="M 512,324 L 542,382 L 533,386 L 504,328 Z"/>
+          <!-- Лучевая и локтевая кости (Radius & Ulna) -->
+          <path class="bone-dense" d="M 536,386 L 544,462 L 536,462 L 528,387 Z"/>
+          <path class="bone-shape" d="M 527,382 L 533,462 L 529,462 L 523,383 Z"/>
+          <!-- Запястье, пясть и фаланги -->
+          <path class="bone-dense" d="M 535,464 L 541,488 L 568,493 L 567,499 L 534,494 L 528,465 Z"/>
+        </g>
+
+        <!-- 3. Черепная коробка и глазница -->
+        <g class="xray-part" id="part-skull" data-id="3">
+          <!-- Мягкий контур головы и ушей -->
+          <path class="soft-tissue" d="M 565,220 C 565,175 605,152 648,158 C 685,163 708,192 702,228 C 696,262 662,280 622,276 C 585,272 565,250 565,220 Z"/>
+          <path class="soft-tissue" d="M 588,175 L 598,112 L 635,162"/>
+          <path class="soft-tissue" d="M 642,162 L 662,112 L 682,168"/>
+
+          <!-- Свод черепа и носовая кость -->
+          <path class="bone-dense" d="M 576,222 C 574,184 606,162 646,167 C 672,170 688,186 696,214 L 688,225 L 656,225 L 642,235 L 596,238 C 582,238 576,230 576,222 Z"/>
+          <!-- Большая кошачья глазница (Orbit) -->
+          <ellipse cx="655" cy="204" rx="16" ry="14" fill="#030912" stroke="#00f0ff" stroke-width="2"/>
+          <!-- Скуловая дуга (Zygomatic arch) -->
+          <path class="bone-dense" d="M 615,224 Q 645,232 674,218 L 672,224 Q 645,238 614,229 Z"/>
+          <!-- Верхние зубы и клык -->
+          <polygon points="687,225 692,225 689,239" fill="#e0f2fe" stroke="#00f0ff" stroke-width="1"/>
+          <polygon points="679,225 683,225 681,231" fill="#e0f2fe"/>
+          <polygon points="672,225 676,225 674,231" fill="#e0f2fe"/>
+        </g>
+
+        <!-- 4. Нижняя челюсть (Mandible) -->
+        <g class="xray-part" id="part-jaw" data-id="4">
+          <path class="bone-dense" d="M 606,236 L 622,232 L 628,248 L 690,250 C 694,250 694,258 686,259 L 622,258 C 612,258 606,248 606,236 Z"/>
+          <!-- Нижний клык и резцы -->
+          <polygon points="683,250 688,250 686,238" fill="#e0f2fe" stroke="#00f0ff" stroke-width="1"/>
+          <polygon points="675,250 679,250 677,244" fill="#e0f2fe"/>
+          <polygon points="668,250 672,250 670,244" fill="#e0f2fe"/>
+        </g>
+
+        <!-- 9. Втяжные когти-механизмы -->
+        <g class="xray-part" id="part-claws" data-id="9">
+          <!-- Передние когти -->
+          <path class="bone-dense" d="M 567,491 C 577,489 583,494 581,501 C 577,496 572,495 566,496 Z"/>
+          <path class="bone-dense" d="M 563,495 C 573,494 579,499 577,506 C 573,501 568,499 562,500 Z"/>
+          <!-- Задние когти -->
+          <path class="bone-dense" d="M 335,489 C 325,487 319,492 321,499 C 325,494 330,493 336,494 Z"/>
+          <path class="bone-dense" d="M 339,493 C 329,492 323,497 325,504 C 329,499 334,497 340,498 Z"/>
+        </g>
+
+        <!-- 12. Вибриссы и сенсорные лучи -->
+        <g class="xray-part" id="part-whiskers" data-id="12">
+          <path d="M 676,234 Q 638,228 604,236" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="6 3"/>
+          <path d="M 678,241 Q 638,242 601,254" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="6 3"/>
+          <path d="M 680,247 Q 644,256 614,270" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="6 3"/>
+          <circle cx="676" cy="234" r="2.2" fill="#00f0ff"/>
+          <circle cx="678" cy="241" r="2.2" fill="#00f0ff"/>
+          <circle cx="680" cy="247" r="2.2" fill="#00f0ff"/>
+        </g>
+
+      </g>
+
+      <!-- Слой выносок -->
+      <g id="callouts-layer"></g>
+    </svg>
+
+    <div class="stamp">
+      СКАНЕР: <strong>X-RAY BIO-VIEW 4000</strong><br>
+      ОБЪЕКТ: FELIS CATUS (КОСТНЫЙ КАРКАС)<br>
+      КОСТЕЙ В СБОРКЕ: <strong>~244 ШТ.</strong> | ГИБКОСТЬ: <strong>MAX</strong>
+    </div>
+  </div>
+
+  <aside class="spec-panel">
+    <div class="spec-header">
+      <span>Анатомическая спецификация</span>
+      <span>12 узлов</span>
+    </div>
+
+    <div class="detail-card" id="detail-card">
+      <div class="part-code" id="detail-code">ПОЗ. 01 // SKEL-AXIAL-01</div>
+      <h2 id="detail-title">Позвоночник и тазовый пояс</h2>
+      <p id="detail-desc">Сверхгибкий осевой скелет с эластичными межпозвоночными дисками. Позволяет коту разворачиваться в воздухе на 180° и принимать форму любой коробки.</p>
+      <div class="detail-meta">
+        <span id="detail-qty">Сегментов: 30 позв.</span>
+        <span id="detail-mat">Плотность: Высокая (Ca)</span>
+      </div>
+    </div>
+
+    <div class="bom-list" id="bom-list"></div>
+  </aside>
+</main>
+
+<script>
+  const partsData = [
+    {
+      id: 1,
+      elId: "part-spine",
+      code: "SKEL-AXIAL-01",
+      name: "Позвоночник и тазовый пояс",
+      qty: "30 позв.",
+      material: "Кальцинированная ткань",
+      dx: 0,
+      dy: 0,
+      anchor: [450, 265],
+      calloutOffset: [-35, -95],
+      desc: "Сверхгибкий осевой скелет с эластичными межпозвоночными дисками. Позволяет коту разворачиваться в воздухе на 180° и принимать форму любой коробки."
+    },
+    {
+      id: 2,
+      elId: "part-ribcage",
+      code: "SKEL-THORAX-02",
+      name: "Грудная клетка и грудина",
+      qty: "13 пар",
+      material: "Эластичные рёберные дуги",
+      dx: 5,
+      dy: 38,
+      anchor: [492, 330],
+      calloutOffset: [-20, 62],
+      desc: "Узкая и подвижная защитная капсула без жёсткой ключицы. Даёт возможность протиснуться в любую щель, куда проходит голова."
+    },
+    {
+      id: 3,
+      elId: "part-skull",
+      code: "SKEL-CRAN-03",
+      name: "Черепная коробка и глазницы",
+      qty: "1 блок",
+      material: "Плотный костный свод",
+      dx: 115,
+      dy: -75,
+      anchor: [635, 192],
+      calloutOffset: [0, -80],
+      desc: "Облегчённый череп с огромными глазницами для улавливания малейшего света в темноте и усиленными скуловыми дугами."
+    },
+    {
+      id: 4,
+      elId: "part-jaw",
+      code: "SKEL-MAND-04",
+      name: "Нижняя челюсть и клыки",
+      qty: "1 узел",
+      material: "Шарнирный сустав + эмаль",
+      dx: 145,
+      dy: -25,
+      anchor: [660, 254],
+      calloutOffset: [55, 45],
+      desc: "Специализированный челюстной механизм с 30 острыми зубами. Работает исключительно в вертикальной плоскости для разгрызания корма и куся."
+    },
+    {
+      id: 5,
+      elId: "part-leg-fr",
+      code: "SKEL-LIMB-FR05",
+      name: "Передняя правая конечность",
+      qty: "1 компл.",
+      material: "Лопатка + плечо + предплечье",
+      dx: 48,
+      dy: 85,
+      anchor: [534, 415],
+      calloutOffset: [68, 15],
+      desc: "Свободно подвешенная на мышцах лопатка работает как мощный амортизатор при прыжках с высоты шкафа на паркет."
+    },
+    {
+      id: 6,
+      elId: "part-leg-fl",
+      code: "SKEL-LIMB-FL06",
+      name: "Передняя левая конечность",
+      qty: "1 компл.",
+      material: "Лопатка + плечо + предплечье",
+      dx: 95,
+      dy: 65,
+      anchor: [550, 410],
+      calloutOffset: [75, -20],
+      desc: "Парная передняя опора с высокой подвижностью запястья для захвата игрушек и ночного тыгыдыка."
+    },
+    {
+      id: 7,
+      elId: "part-leg-br",
+      code: "SKEL-LIMB-BR07",
+      name: "Задняя правая конечность",
+      qty: "1 компл.",
+      material: "Бедро + берцовые кости",
+      dx: -35,
+      dy: 85,
+      anchor: [368, 430],
+      calloutOffset: [-68, 15],
+      desc: "Удлинённый рычажный привод с вытянутой плюсной. Обеспечивает взрывное ускорение и прыжок в 5–6 раз выше собственного роста."
+    },
+    {
+      id: 8,
+      elId: "part-leg-bl",
+      code: "SKEL-LIMB-BL08",
+      name: "Задняя левая конечность",
+      qty: "1 компл.",
+      material: "Бедро + берцовые кости",
+      dx: -85,
+      dy: 65,
+      anchor: [355, 425],
+      calloutOffset: [-72, -20],
+      desc: "Симметричный толчковый модуль. На рентгене отображается в полупрозрачном режиме дальнего плана."
+    },
+    {
+      id: 9,
+      elId: "part-claws",
+      code: "SKEL-CLAW-09",
+      name: "Втяжные когти-фаланги",
+      qty: "18 шт.",
+      material: "Кератин + сухожильные связки",
+      dx: 0,
+      dy: 125,
+      anchor: [574, 495],
+      calloutOffset: [65, 25],
+      desc: "Концевые фаланги со связочным замком. В покое втянуты внутрь лапы и не стучат по полу, выдвигаются мгновенно при охоте или контакте с диваном."
+    },
+    {
+      id: 10,
+      elId: "part-organ",
+      code: "BIO-PURR-10",
+      name: "Резонатор мурчания и сердце",
+      qty: "1 модуль",
+      material: "Биоакустика 25–150 Гц",
+      dx: 12,
+      dy: -115,
+      anchor: [510, 305],
+      calloutOffset: [0, -45],
+      desc: "Генератор низкочастотных терапевтических вибраций. Ускоряет регенерацию костной ткани и успокаивает нервную систему владельца."
+    },
+    {
+      id: 11,
+      elId: "part-tail",
+      code: "SKEL-CAUD-11",
+      name: "Хвостовой отдел позвоночника",
+      qty: "21 позв.",
+      material: "Подвижные хвостовые сегменты",
+      dx: -125,
+      dy: -55,
+      anchor: [272, 235],
+      calloutOffset: [-55, -35],
+      desc: "Составляет около 10% всех костей кота. Работает как инерционный противовес при беге по узким поверхностям."
+    },
+    {
+      id: 12,
+      elId: "part-whiskers",
+      code: "SENS-VIBR-12",
+      name: "Сенсорное поле вибрисс",
+      qty: "24 луча",
+      material: "Нервные рецепторы фолликулов",
+      dx: 185,
+      dy: -55,
+      anchor: [650, 241],
+      calloutOffset: [58, -32],
+      desc: "Высокочувствительный радар воздушных потоков и габаритов проёмов, подключённый напрямую к тройничному нерву."
+    }
+  ];
+
+  const slider = document.getElementById("explode-range");
+  const percentVal = document.getElementById("explode-val");
+  const btnAssemble = document.getElementById("btn-assemble");
+  const btnExplode = document.getElementById("btn-explode");
+  const btnTissue = document.getElementById("btn-tissue");
+  const btnCallouts = document.getElementById("btn-callouts");
+
+  const guidesLayer = document.getElementById("guides-layer");
+  const calloutsLayer = document.getElementById("callouts-layer");
+  const bomList = document.getElementById("bom-list");
+
+  const detailCode = document.getElementById("detail-code");
+  const detailTitle = document.getElementById("detail-title");
+  const detailDesc = document.getElementById("detail-desc");
+  const detailQty = document.getElementById("detail-qty");
+  const detailMat = document.getElementById("detail-mat");
+
+  let showCallouts = true;
+  let showTissue = true;
+
+  const guideElements = {};
+  const calloutElements = {};
+
+  partsData.forEach(part => {
+    if (part.dx !== 0 || part.dy !== 0) {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("class", "guide-line");
+      line.setAttribute("x1", part.anchor[0]);
+      line.setAttribute("y1", part.anchor[1]);
+      line.setAttribute("x2", part.anchor[0]);
+      line.setAttribute("y2", part.anchor[1]);
+      guidesLayer.appendChild(line);
+      guideElements[part.id] = line;
+    }
+
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", "callout-group");
+    g.dataset.id = part.id;
+
+    const leader = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    leader.setAttribute("class", "callout-leader");
+
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("class", "callout-circle");
+    circle.setAttribute("r", "13");
+
+    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    text.setAttribute("class", "callout-text");
+    text.textContent = part.id;
+
+    g.appendChild(leader);
+    g.appendChild(circle);
+    g.appendChild(text);
+    calloutsLayer.appendChild(g);
+    calloutElements[part.id] = { g, leader, circle, text };
+
+    g.addEventListener("click", () => selectPart(part.id));
+
+    const partEl = document.getElementById(part.elId);
+    partEl.addEventListener("click", () => selectPart(part.id));
+
+    const item = document.createElement("div");
+    item.className = "bom-item";
+    item.dataset.id = part.id;
+    item.innerHTML = `
+      <span class="bom-num">${part.id}</span>
+      <span class="bom-name">${part.name}</span>
+      <span class="bom-qty">${part.qty}</span>
+    `;
+    item.addEventListener("click", () => selectPart(part.id));
+    bomList.appendChild(item);
+  });
+
+  function selectPart(id) {
+    const part = partsData.find(p => p.id === id);
+    if (!part) return;
+
+    detailCode.textContent = `ПОЗ. ${String(part.id).padStart(2, "0")} // ${part.code}`;
+    detailTitle.textContent = part.name;
+    detailDesc.textContent = part.desc;
+    detailQty.textContent = `Объём: ${part.qty}`;
+    detailMat.textContent = `Структура: ${part.material}`;
+
+    document.querySelectorAll(".xray-part").forEach(el => {
+      el.classList.toggle("selected", Number(el.dataset.id) === id);
+    });
+    document.querySelectorAll(".callout-group").forEach(el => {
+      el.classList.toggle("selected", Number(el.dataset.id) === id);
+    });
+    document.querySelectorAll(".bom-item").forEach(el => {
+      el.classList.toggle("selected", Number(el.dataset.id) === id);
+    });
+  }
+
+  function updateExplode(percent) {
+    const t = percent / 100;
+    percentVal.textContent = `${percent}%`;
+
+    btnAssemble.classList.toggle("active", percent === 0);
+    btnExplode.classList.toggle("active", percent === 100);
+
+    partsData.forEach(part => {
+      const el = document.getElementById(part.elId);
+      const tx = part.dx * t;
+      const ty = part.dy * t;
+      el.setAttribute("transform", `translate(${tx.toFixed(1)}, ${ty.toFixed(1)})`);
+
+      if (guideElements[part.id]) {
+        const line = guideElements[part.id];
+        line.setAttribute("x2", (part.anchor[0] + tx).toFixed(1));
+        line.setAttribute("y2", (part.anchor[1] + ty).toFixed(1));
+        line.style.opacity = t > 0.03 ? "0.55" : "0";
+      }
+
+      const c = calloutElements[part.id];
+      const ax = part.anchor[0] + tx;
+      const ay = part.anchor[1] + ty;
+      const cx = ax + part.calloutOffset[0];
+      const cy = ay + part.calloutOffset[1];
+
+      c.circle.setAttribute("cx", cx.toFixed(1));
+      c.circle.setAttribute("cy", cy.toFixed(1));
+      c.text.setAttribute("x", cx.toFixed(1));
+      c.text.setAttribute("y", cy.toFixed(1));
+      c.leader.setAttribute("points", `${ax.toFixed(1)},${ay.toFixed(1)} ${cx.toFixed(1)},${cy.toFixed(1)}`);
+    });
+  }
+
+  function animateTo(target) {
+    const start = Number(slider.value);
+    const duration = 420;
+    const startTime = performance.now();
+
+    function step(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(start + (target - start) * eased);
+      slider.value = current;
+      updateExplode(current);
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  slider.addEventListener("input", e => {
+    updateExplode(Number(e.target.value));
+  });
+
+  btnAssemble.addEventListener("click", () => animateTo(0));
+  btnExplode.addEventListener("click", () => animateTo(100));
+
+  btnTissue.addEventListener("click", () => {
+    showTissue = !showTissue;
+    document.querySelectorAll(".soft-tissue").forEach(el => {
+      el.style.opacity = showTissue ? "1" : "0";
+    });
+    btnTissue.textContent = showTissue ? "Контур тела: ВКЛ" : "Контур тела: ВЫКЛ";
+    btnTissue.classList.toggle("active", showTissue);
+  });
+
+  btnCallouts.addEventListener("click", () => {
+    showCallouts = !showCallouts;
+    calloutsLayer.style.display = showCallouts ? "inline" : "none";
+    btnCallouts.textContent = showCallouts ? "Выноски: ВКЛ" : "Выноски: ВЫКЛ";
+    btnCallouts.classList.toggle("active", showCallouts);
+  });
+
+  selectPart(1);
+  updateExplode(75);
+</script>
+</body>
+</html>

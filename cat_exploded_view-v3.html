@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Киберкот MK-IV: Взрыв-схема — Cybercat Exploded View</title>
+<style>
+  :root {
+    --bg: #080710;
+    --panel: #110f21;
+    --border: #2a244d;
+    --text: #f3e8ff;
+    --muted: #9489b8;
+    --neon-cyan: #00f5d4;
+    --neon-pink: #ff2a85;
+    --neon-amber: #ffb703;
+    --metal-dark: #181a28;
+    --metal-mid: #2c3149;
+    --metal-light: #4b5578;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 16px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .title-block h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-shadow: 0 0 14px rgba(255, 42, 133, 0.35);
+  }
+
+  .badge {
+    font-family: monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(255, 42, 133, 0.14);
+    color: var(--neon-pink);
+    border: 1px solid rgba(255, 42, 133, 0.45);
+  }
+
+  .title-block p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .slider-group label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  input[type="range"] {
+    width: 150px;
+    accent-color: var(--neon-cyan);
+    cursor: pointer;
+  }
+
+  .percent-val {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--neon-cyan);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  button {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  button:hover {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    box-shadow: 0 0 12px rgba(0, 245, 212, 0.22);
+  }
+
+  button.active {
+    background: rgba(0, 245, 212, 0.14);
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+  }
+
+  button.combat-btn.active {
+    background: rgba(255, 42, 133, 0.18);
+    border-color: var(--neon-pink);
+    color: var(--neon-pink);
+    box-shadow: 0 0 14px rgba(255, 42, 133, 0.35);
+  }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 355px;
+    min-height: 0;
+  }
+
+  @media (max-width: 920px) {
+    main {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .canvas-area {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(255, 42, 133, 0.12) 0%, rgba(8, 7, 16, 0.96) 72%),
+      linear-gradient(to right, rgba(0, 245, 212, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0, 245, 212, 0.05) 1px, transparent 1px);
+    background-size: 100% 100%, 32px 32px, 32px 32px;
+    padding: 16px;
+  }
+
+  svg#cybercat-svg {
+    width: 100%;
+    height: 100%;
+    max-width: 960px;
+    max-height: 680px;
+    user-select: none;
+  }
+
+  .cyber-part {
+    cursor: pointer;
+    transition: filter 0.15s ease;
+  }
+
+  .cyber-part:hover {
+    filter: drop-shadow(0 0 10px rgba(0, 245, 212, 0.85));
+  }
+
+  .cyber-part.selected {
+    filter: drop-shadow(0 0 14px rgba(255, 42, 133, 0.95));
+  }
+
+  .guide-line {
+    stroke: var(--neon-cyan);
+    stroke-width: 1.1;
+    stroke-dasharray: 5 4;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .callout-group {
+    cursor: pointer;
+  }
+
+  .callout-circle {
+    fill: #0d0b1a;
+    stroke: var(--neon-cyan);
+    stroke-width: 1.5;
+  }
+
+  .callout-group.selected .callout-circle,
+  .callout-group:hover .callout-circle {
+    fill: var(--neon-pink);
+    stroke: #ffffff;
+  }
+
+  .callout-text {
+    fill: var(--neon-cyan);
+    font-size: 11px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .callout-group.selected .callout-text,
+  .callout-group:hover .callout-text {
+    fill: #ffffff;
+  }
+
+  .callout-leader {
+    stroke: rgba(0, 245, 212, 0.5);
+    stroke-width: 1;
+    fill: none;
+  }
+
+  /* Режим боевой готовности (Тыгыдык-овердрайв) */
+  body.overdrive {
+    --neon-cyan: #ff2a85;
+  }
+
+  body.overdrive .core-pulse {
+    animation: corePulse 0.6s infinite alternate;
+  }
+
+  @keyframes corePulse {
+    from { opacity: 0.65; }
+    to { opacity: 1; }
+  }
+
+  aside.spec-panel {
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .spec-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .detail-card {
+    padding: 16px 18px;
+    background: rgba(8, 7, 16, 0.72);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .detail-card .part-code {
+    font-family: monospace;
+    font-size: 0.78rem;
+    color: var(--neon-pink);
+  }
+
+  .detail-card h2 {
+    font-size: 1.05rem;
+    margin: 4px 0 6px;
+    color: #ffffff;
+  }
+
+  .detail-card p {
+    font-size: 0.84rem;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+
+  .detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--neon-cyan);
+  }
+
+  .bom-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  .bom-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    border: 1px solid transparent;
+    transition: background 0.12s ease;
+  }
+
+  .bom-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .bom-item.selected {
+    background: rgba(255, 42, 133, 0.14);
+    border-color: rgba(255, 42, 133, 0.45);
+  }
+
+  .bom-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--neon-cyan);
+    flex-shrink: 0;
+  }
+
+  .bom-item.selected .bom-num {
+    background: var(--neon-pink);
+    color: #ffffff;
+    border-color: var(--neon-pink);
+  }
+
+  .bom-name {
+    flex: 1;
+    font-weight: 500;
+  }
+
+  .bom-qty {
+    font-family: monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .stamp {
+    position: absolute;
+    bottom: 14px;
+    left: 16px;
+    border: 1px solid var(--border);
+    background: rgba(13, 11, 26, 0.9);
+    padding: 8px 12px;
+    font-family: monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.45;
+    pointer-events: none;
+  }
+
+  .stamp strong {
+    color: var(--neon-cyan);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>Киберкот MK-IV: Взрыв-схема <span class="badge">CYBER-FELIS // MK-IV</span></h1>
+    <p>Технический разбор биомеханических модулей, бронепластин и энергоядра</p>
+  </div>
+  <div class="controls">
+    <div class="slider-group">
+      <label for="explode-range">Разнос модулей:</label>
+      <input type="range" id="explode-range" min="0" max="100" value="75">
+      <span class="percent-val" id="explode-val">75%</span>
+    </div>
+    <button id="btn-assemble">Собрать (0%)</button>
+    <button id="btn-explode" class="active">Взрыв-схема (100%)</button>
+    <button id="btn-overdrive" class="combat-btn">Режим: СТАНДАРТ</button>
+    <button id="btn-callouts" class="active">Выноски: ВКЛ</button>
+  </div>
+</header>
+
+<main>
+  <div class="canvas-area">
+    <svg id="cybercat-svg" viewBox="0 0 960 640" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="armor-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#3b4263" />
+          <stop offset="50%" stop-color="#23273d" />
+          <stop offset="100%" stop-color="#141624" />
+        </linearGradient>
+        <linearGradient id="chrome-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#94a3b8" />
+          <stop offset="50%" stop-color="#475569" />
+          <stop offset="100%" stop-color="#1e293b" />
+        </linearGradient>
+        <radialGradient id="reactor-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="35%" stop-color="#00f5d4" />
+          <stop offset="100%" stop-color="#00f5d4" stop-opacity="0" />
+        </radialGradient>
+        <pattern id="carbon-grid" width="6" height="6" patternUnits="userSpaceOnUse">
+          <path d="M 6 0 L 0 0 0 6" fill="none" stroke="#00f5d4" stroke-width="0.4" stroke-opacity="0.22"/>
+        </pattern>
+      </defs>
+
+      <!-- Слой направляющих осей -->
+      <g id="guides-layer"></g>
+
+      <!-- Слой узлов киберкота -->
+      <g id="parts-layer">
+
+        <!-- 8. Задний левый сервопривод (дальний) -->
+        <g class="cyber-part" id="part-leg-bl" data-id="8">
+          <path d="M 358,338 L 342,396 L 356,458 L 320,474 L 316,485 L 368,485 L 372,462 L 362,396 L 382,345 Z" fill="#171926" stroke="#475569" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="350" cy="396" r="6" fill="#0f172a" stroke="#00f5d4" stroke-width="1.5"/>
+          <circle cx="362" cy="462" r="5" fill="#0f172a" stroke="#00f5d4" stroke-width="1.5"/>
+        </g>
+
+        <!-- 6. Передний левый манипулятор (дальний) -->
+        <g class="cyber-part" id="part-leg-fl" data-id="6">
+          <path d="M 548,332 L 558,462 L 584,474 L 582,485 L 540,485 L 536,462 L 528,336 Z" fill="#171926" stroke="#475569" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="545" cy="395" r="5.5" fill="#0f172a" stroke="#00f5d4" stroke-width="1.5"/>
+        </g>
+
+        <!-- 11. Сегментированный хвостовой хлыст -->
+        <g class="cyber-part" id="part-tail" data-id="11">
+          <!-- Несущий трос -->
+          <path d="M 342,272 C 268,262 242,198 265,134" fill="none" stroke="#ff2a85" stroke-width="3"/>
+          <!-- Бронированные сегменты -->
+          <g fill="url(#chrome-grad)" stroke="#0f172a" stroke-width="1.5">
+            <rect x="322" y="261" width="18" height="14" rx="3" transform="rotate(-10 331 268)"/>
+            <rect x="299" y="258" width="18" height="13" rx="3" transform="rotate(6 308 264)"/>
+            <rect x="278" y="247" width="17" height="12" rx="3" transform="rotate(26 286 253)"/>
+            <rect x="262" y="229" width="16" height="11" rx="3" transform="rotate(48 270 234)"/>
+            <rect x="252" y="207" width="15" height="10" rx="3" transform="rotate(70 259 212)"/>
+            <rect x="249" y="183" width="14" height="9" rx="2.5" transform="rotate(88 256 187)"/>
+            <rect x="252" y="160" width="13" height="8" rx="2.5" transform="rotate(102 258 164)"/>
+          </g>
+          <!-- Плазменный излучатель на кончике -->
+          <polygon points="265,122 273,146 255,144" fill="#ff2a85" stroke="#ffffff" stroke-width="1.2"/>
+        </g>
+
+        <!-- 1. Титановое шасси и каркас корпуса -->
+        <g class="cyber-part" id="part-chassis" data-id="1">
+          <path d="M 345,260 C 392,236 504,236 565,256 C 598,268 610,315 588,348 C 560,384 415,390 355,358 C 325,342 320,280 345,260 Z" fill="#141624" stroke="#475569" stroke-width="2"/>
+          <path d="M 345,260 C 392,236 504,236 565,256 C 598,268 610,315 588,348 C 560,384 415,390 355,358 C 325,342 320,280 345,260 Z" fill="url(#carbon-grid)"/>
+          <!-- Внутренние силовые рёбра и шлейфы -->
+          <path d="M 370,275 L 555,275 M 365,305 L 568,305 M 380,338 L 548,338" stroke="#334155" stroke-width="3"/>
+          <path d="M 385,290 L 445,290 L 460,315 L 545,315" fill="none" stroke="#ff2a85" stroke-width="2"/>
+          <!-- Шейный разъём (стыковочный порт) -->
+          <ellipse cx="578" cy="268" rx="14" ry="22" transform="rotate(-22 578 268)" fill="#090d16" stroke="#00f5d4" stroke-width="2"/>
+          <circle cx="578" cy="268" r="7" fill="#ff2a85"/>
+        </g>
+
+        <!-- 10. Термоядерный мур-реактор (внутр.) -->
+        <g class="cyber-part" id="part-reactor" data-id="10">
+          <rect x="444" y="280" width="68" height="48" rx="8" fill="#0f172a" stroke="#00f5d4" stroke-width="2"/>
+          <circle class="core-pulse" cx="478" cy="304" r="22" fill="url(#reactor-glow)"/>
+          <circle cx="478" cy="304" r="12" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="6 3"/>
+          <circle cx="478" cy="304" r="5" fill="#ffffff"/>
+          <!-- Радиаторные рёбра -->
+          <line x1="450" y1="286" x2="450" y2="322" stroke="#00f5d4" stroke-width="2"/>
+          <line x1="506" y1="286" x2="506" y2="322" stroke="#00f5d4" stroke-width="2"/>
+        </g>
+
+        <!-- 2. Навесная композитная броня корпуса -->
+        <g class="cyber-part" id="part-armor" data-id="2">
+          <!-- Спинная бронеплита -->
+          <path d="M 358,252 C 410,232 495,232 552,250 L 538,284 L 372,284 Z" fill="url(#armor-grad)" stroke="#00f5d4" stroke-width="1.6" stroke-linejoin="round"/>
+          <!-- Вентиляционные жабры -->
+          <path d="M 415,248 L 422,268 M 432,248 L 439,268 M 449,248 L 456,268" stroke="#00f5d4" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Нагрудный щиток -->
+          <path d="M 556,288 L 594,296 C 596,326 575,358 532,368 L 526,336 Z" fill="url(#armor-grad)" stroke="#ff2a85" stroke-width="1.6" stroke-linejoin="round"/>
+          <!-- Маркировка на броне -->
+          <text x="472" y="266" fill="#00f5d4" font-family="monospace" font-size="10" font-weight="bold">MK-IV // 09</text>
+        </g>
+
+        <!-- 7. Задний правый гидропривод (ближний) -->
+        <g class="cyber-part" id="part-leg-br" data-id="7">
+          <!-- Бедренный щиток -->
+          <path d="M 378,326 L 418,342 L 404,405 L 364,394 Z" fill="url(#armor-grad)" stroke="#00f5d4" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Коленный шарнир -->
+          <circle cx="378" cy="402" r="9" fill="#0f172a" stroke="#ff2a85" stroke-width="2"/>
+          <circle cx="378" cy="402" r="3.5" fill="#ff2a85"/>
+          <!-- Голень и гидроцилиндр -->
+          <path d="M 372,410 L 392,410 L 402,472 L 374,472 Z" fill="url(#chrome-grad)" stroke="#0f172a" stroke-width="1.6"/>
+          <line x1="366" y1="412" x2="371" y2="468" stroke="#00f5d4" stroke-width="3"/>
+          <!-- Механическая стопа -->
+          <path d="M 372,472 L 404,472 L 406,496 L 336,496 C 334,485 345,480 372,472 Z" fill="url(#armor-grad)" stroke="#00f5d4" stroke-width="1.8" stroke-linejoin="round"/>
+        </g>
+
+        <!-- 5. Передний правый манипулятор (ближний) -->
+        <g class="cyber-part" id="part-leg-fr" data-id="5">
+          <!-- Наплечник -->
+          <path d="M 504,322 L 542,326 L 544,386 L 508,386 Z" fill="url(#armor-grad)" stroke="#00f5d4" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Локтевой сервопривод -->
+          <circle cx="526" cy="392" r="8.5" fill="#0f172a" stroke="#ff2a85" stroke-width="2"/>
+          <circle cx="526" cy="392" r="3" fill="#ff2a85"/>
+          <!-- Предплечье -->
+          <path d="M 514,400 L 539,400 L 543,472 L 516,472 Z" fill="url(#chrome-grad)" stroke="#0f172a" stroke-width="1.6"/>
+          <line x1="545" y1="404" x2="547" y2="466" stroke="#ff2a85" stroke-width="2.5"/>
+          <!-- Кибер-лапа -->
+          <path d="M 514,472 L 545,472 L 578,484 C 582,490 578,498 568,498 L 514,498 Z" fill="url(#armor-grad)" stroke="#00f5d4" stroke-width="1.8" stroke-linejoin="round"/>
+        </g>
+
+        <!-- 9. Выдвижные плазменные когти -->
+        <g class="cyber-part" id="part-claws" data-id="9">
+          <!-- Передние лезвия -->
+          <polygon points="576,486 598,488 577,493" fill="#ff2a85" stroke="#ffffff" stroke-width="0.9"/>
+          <polygon points="574,492 595,496 573,498" fill="#ff2a85" stroke="#ffffff" stroke-width="0.9"/>
+          <!-- Задние лезвия -->
+          <polygon points="338,485 316,487 337,492" fill="#ff2a85" stroke="#ffffff" stroke-width="0.9"/>
+          <polygon points="339,491 318,495 340,497" fill="#ff2a85" stroke="#ffffff" stroke-width="0.9"/>
+        </g>
+
+        <!-- 3. Головной нейромодуль (череп-корпус) -->
+        <g class="cyber-part" id="part-head" data-id="3">
+          <path d="M 565,220 C 565,175 605,152 648,158 C 685,163 708,192 702,228 C 696,262 662,280 622,276 C 585,272 565,250 565,220 Z" fill="url(#armor-grad)" stroke="#00f5d4" stroke-width="2"/>
+          <!-- Лицевая маска -->
+          <path d="M 636,230 C 668,224 699,230 699,248 C 696,268 665,278 632,275 C 614,272 614,238 636,230 Z" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+          <!-- Сенсорный нос и вокодер -->
+          <polygon points="688,232 699,232 694,240" fill="#ff2a85"/>
+          <path d="M 694,240 L 694,250 L 678,250" fill="none" stroke="#00f5d4" stroke-width="1.6"/>
+          <!-- Линии стыков брони -->
+          <path d="M 595,166 L 610,208 L 570,224" fill="none" stroke="#00f5d4" stroke-width="1.2" stroke-opacity="0.7"/>
+        </g>
+
+        <!-- 4. Тактический визор (оптический модуль) -->
+        <g class="cyber-part" id="part-visor" data-id="4">
+          <path d="M 636,192 L 698,194 C 704,202 702,216 694,221 L 638,222 C 630,216 630,198 636,192 Z" fill="rgba(255, 42, 133, 0.25)" stroke="#ff2a85" stroke-width="2"/>
+          <!-- Лазерный сканер внутри визора -->
+          <line x1="640" y1="207" x2="695" y2="207" stroke="#ff2a85" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="656" cy="207" r="4" fill="#ffffff"/>
+          <circle cx="685" cy="207" r="3" fill="#ffffff"/>
+        </g>
+
+        <!-- 12. Антенны-локаторы (кибер-уши) -->
+        <g class="cyber-part" id="part-ears" data-id="12">
+          <!-- Дальняя антенна -->
+          <path d="M 644,160 L 664,104 L 682,166 Z" fill="#1e293b" stroke="#475569" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Ближняя антенна -->
+          <path d="M 588,174 L 598,104 L 636,160 Z" fill="url(#armor-grad)" stroke="#00f5d4" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Приёмный контур -->
+          <path d="M 596,162 L 601,122 L 624,156 Z" fill="rgba(0, 245, 212, 0.2)" stroke="#00f5d4" stroke-width="1.2"/>
+          <circle cx="598" cy="104" r="3" fill="#ff2a85"/>
+        </g>
+
+        <!-- 13. Лазерные вибриссы (лидар-усы) -->
+        <g class="cyber-part" id="part-whiskers" data-id="13">
+          <line x1="674" y1="242" x2="602" y2="236" stroke="#00f5d4" stroke-width="1.8" stroke-dasharray="8 3"/>
+          <line x1="676" y1="249" x2="598" y2="254" stroke="#00f5d4" stroke-width="1.8" stroke-dasharray="8 3"/>
+          <line x1="678" y1="255" x2="608" y2="272" stroke="#00f5d4" stroke-width="1.8" stroke-dasharray="8 3"/>
+          <circle cx="674" cy="242" r="2.6" fill="#ff2a85"/>
+          <circle cx="676" cy="249" r="2.6" fill="#ff2a85"/>
+          <circle cx="678" cy="255" r="2.6" fill="#ff2a85"/>
+        </g>
+
+      </g>
+
+      <!-- Слой выносок -->
+      <g id="callouts-layer"></g>
+    </svg>
+
+    <div class="stamp">
+      МОДЕЛЬ: <strong>CYBER-CAT MK-IV (БОЕВОЙ ТЫГЫДЫК)</strong><br>
+      РЕАКТОР: <strong>PURR-FUSION 25 ГЦ</strong> | БРОНЯ: <strong>ТИТАН-КАРБОН</strong><br>
+      СТАТУС: <strong id="stamp-status">ШТАТНЫЙ РЕЖИМ</strong>
+    </div>
+  </div>
+
+  <aside class="spec-panel">
+    <div class="spec-header">
+      <span>Спецификация кибер-узлов</span>
+      <span>13 мод.</span>
+    </div>
+
+    <div class="detail-card" id="detail-card">
+      <div class="part-code" id="detail-code">МОД. 01 // CYB-CHASSIS-01</div>
+      <h2 id="detail-title">Титановое шасси и каркас</h2>
+      <p id="detail-desc">Несущая гибкая рама с углепластиковым сотовым заполнением и оптоволоконными шинами данных. Выдерживает падение с 9 этажа без потери центровки.</p>
+      <div class="detail-meta">
+        <span id="detail-qty">Кол-во: 1 шт.</span>
+        <span id="detail-mat">Сплав: Титан-карбон</span>
+      </div>
+    </div>
+
+    <div class="bom-list" id="bom-list"></div>
+  </aside>
+</main>
+
+<script>
+  const partsData = [
+    {
+      id: 1,
+      elId: "part-chassis",
+      code: "CYB-CHASSIS-01",
+      name: "Титановое шасси и каркас",
+      qty: "1 шт.",
+      material: "Титан-карбон",
+      dx: 0,
+      dy: 0,
+      anchor: [465, 290],
+      calloutOffset: [-45, -110],
+      desc: "Несущая гибкая рама с углепластиковым сотовым заполнением и оптоволоконными шинами данных. Выдерживает падение с 9 этажа без потери центровки."
+    },
+    {
+      id: 2,
+      elId: "part-armor",
+      code: "CYB-ARMOR-02",
+      name: "Навесная композитная броня",
+      qty: "2 плиты",
+      material: "Керамический композит",
+      dx: 15,
+      dy: -65,
+      anchor: [455, 250],
+      calloutOffset: [0, -55],
+      desc: "Съёмные бронепанели спины и грудного отсека с активным охлаждением. Защищают энергоядро от поглаживаний против шерсти."
+    },
+    {
+      id: 3,
+      elId: "part-head",
+      code: "CYB-HEAD-03",
+      name: "Головной нейромодуль",
+      qty: "1 блок",
+      material: "Бронекорпус + ИИ-чип",
+      dx: 110,
+      dy: -65,
+      anchor: [625, 180],
+      calloutOffset: [-15, -75],
+      desc: "Бортовой квантовый процессор с алгоритмом ночного патрулирования квартиры и распознавания звука открывающейся банки корма."
+    },
+    {
+      id: 4,
+      elId: "part-visor",
+      code: "CYB-VISOR-04",
+      name: "Тактический оптический визор",
+      qty: "1 шт.",
+      material: "Сапфировое стекло + HUD",
+      dx: 165,
+      dy: -55,
+      anchor: [670, 207],
+      calloutOffset: [62, -25],
+      desc: "Тепловизор с ночным усилением и лазерным целеуказателем для охоты за красной точкой на стене."
+    },
+    {
+      id: 5,
+      elId: "part-leg-fr",
+      code: "CYB-SERVO-FR05",
+      name: "Передний правый манипулятор",
+      qty: "1 узел",
+      material: "Сервопривод + гидравлика",
+      dx: 48,
+      dy: 85,
+      anchor: [530, 425],
+      calloutOffset: [68, 15],
+      desc: "Высокоточный манипулятор с усилием захвата до 120 Н для сброса кружек со стола и скоростного замешивания пледа."
+    },
+    {
+      id: 6,
+      elId: "part-leg-fl",
+      code: "CYB-SERVO-FL06",
+      name: "Передний левый манипулятор",
+      qty: "1 узел",
+      material: "Сервопривод + гидравлика",
+      dx: 95,
+      dy: 65,
+      anchor: [550, 415],
+      calloutOffset: [75, -20],
+      desc: "Парный передний амортизационный модуль с бесшумными демпферами для скрытного перемещения в 3:00 ночи."
+    },
+    {
+      id: 7,
+      elId: "part-leg-br",
+      code: "CYB-HYDRO-BR07",
+      name: "Задний правый гидропривод",
+      qty: "1 узел",
+      material: "Усиленный гидроцилиндр",
+      dx: -35,
+      dy: 85,
+      anchor: [382, 435],
+      calloutOffset: [-68, 15],
+      desc: "Форсированный прыжковый привод с рекуперацией энергии. Обеспечивает вертикальный старт с места на холодильник."
+    },
+    {
+      id: 8,
+      elId: "part-leg-bl",
+      code: "CYB-HYDRO-BL08",
+      name: "Задний левый гидропривод",
+      qty: "1 узел",
+      material: "Усиленный гидроцилиндр",
+      dx: -85,
+      dy: 65,
+      anchor: [352, 425],
+      calloutOffset: [-72, -20],
+      desc: "Симметричный толчковый привод с системой курсовой стабилизации при заносах на ламинате."
+    },
+    {
+      id: 9,
+      elId: "part-claws",
+      code: "CYB-CLAW-09",
+      name: "Плазменные выдвижные когти",
+      qty: "18 лезвий",
+      material: "Вольфрам + плазмокромка",
+      dx: 0,
+      dy: 125,
+      anchor: [586, 491],
+      calloutOffset: [65, 25],
+      desc: "Термолезвия с магнитным замком. Выдвигаются за 0.04 секунды при обнаружении нового кожаного дивана."
+    },
+    {
+      id: 10,
+      elId: "part-reactor",
+      code: "CYB-CORE-10",
+      name: "Термоядерный мур-реактор",
+      qty: "1 блок",
+      material: "Холодный синтез 25 Гц",
+      dx: -5,
+      dy: -125,
+      anchor: [478, 304],
+      calloutOffset: [0, -45],
+      desc: "Основной источник питания киберкота. Генерирует 1.21 ГВт тепла и успокаивающий низкочастотный гул."
+    },
+    {
+      id: 11,
+      elId: "part-tail",
+      code: "CYB-TAIL-11",
+      name: "Хвостовой балансир-хлыст",
+      qty: "7 сегм.",
+      material: "Титановые звенья + плазма",
+      dx: -125,
+      dy: -55,
+      anchor: [272, 225],
+      calloutOffset: [-55, -35],
+      desc: "Гироскопический стабилизатор с плазменным маячком на конце. Частота колебаний прямо пропорциональна уровню раздражения."
+    },
+    {
+      id: 12,
+      elId: "part-ears",
+      code: "CYB-RADAR-12",
+      name: "Антенны-локаторы дальнего действия",
+      qty: "2 шт.",
+      material: "Фазированная решётка",
+      dx: 120,
+      dy: -135,
+      anchor: [604, 132],
+      calloutOffset: [-55, -30],
+      desc: "Поворотные пеленгаторы с дальностью приёма до 500 метров. Настроены на частоту шуршания упаковки от вискаса."
+    },
+    {
+      id: 13,
+      elId: "part-whiskers",
+      code: "CYB-LIDAR-13",
+      name: "Лазерные вибриссы (лидар)",
+      qty: "6 лучей",
+      material: "Оптоволоконные излучатели",
+      dx: 185,
+      dy: -15,
+      anchor: [645, 249],
+      calloutOffset: [55, 45],
+      desc: "3D-сканер ближней зоны. Построение карты препятствий в полной темноте без включения основного освещения."
+    }
+  ];
+
+  const slider = document.getElementById("explode-range");
+  const percentVal = document.getElementById("explode-val");
+  const btnAssemble = document.getElementById("btn-assemble");
+  const btnExplode = document.getElementById("btn-explode");
+  const btnOverdrive = document.getElementById("btn-overdrive");
+  const btnCallouts = document.getElementById("btn-callouts");
+  const stampStatus = document.getElementById("stamp-status");
+
+  const guidesLayer = document.getElementById("guides-layer");
+  const calloutsLayer = document.getElementById("callouts-layer");
+  const bomList = document.getElementById("bom-list");
+
+  const detailCode = document.getElementById("detail-code");
+  const detailTitle = document.getElementById("detail-title");
+  const detailDesc = document.getElementById("detail-desc");
+  const detailQty = document.getElementById("detail-qty");
+  const detailMat = document.getElementById("detail-mat");
+
+  let showCallouts = true;
+  let isOverdrive = false;
+
+  const guideElements = {};
+  const calloutElements = {};
+
+  partsData.forEach(part => {
+    if (part.dx !== 0 || part.dy !== 0) {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("class", "guide-line");
+      line.setAttribute("x1", part.anchor[0]);
+      line.setAttribute("y1", part.anchor[1]);
+      line.setAttribute("x2", part.anchor[0]);
+      line.setAttribute("y2", part.anchor[1]);
+      guidesLayer.appendChild(line);
+      guideElements[part.id] = line;
+    }
+
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", "callout-group");
+    g.dataset.id = part.id;
+
+    const leader = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    leader.setAttribute("class", "callout-leader");
+
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("class", "callout-circle");
+    circle.setAttribute("r", "13");
+
+    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    text.setAttribute("class", "callout-text");
+    text.textContent = part.id;
+
+    g.appendChild(leader);
+    g.appendChild(circle);
+    g.appendChild(text);
+    calloutsLayer.appendChild(g);
+    calloutElements[part.id] = { g, leader, circle, text };
+
+    g.addEventListener("click", () => selectPart(part.id));
+
+    const partEl = document.getElementById(part.elId);
+    partEl.addEventListener("click", () => selectPart(part.id));
+
+    const item = document.createElement("div");
+    item.className = "bom-item";
+    item.dataset.id = part.id;
+    item.innerHTML = `
+      <span class="bom-num">${part.id}</span>
+      <span class="bom-name">${part.name}</span>
+      <span class="bom-qty">${part.qty}</span>
+    `;
+    item.addEventListener("click", () => selectPart(part.id));
+    bomList.appendChild(item);
+  });
+
+  function selectPart(id) {
+    const part = partsData.find(p => p.id === id);
+    if (!part) return;
+
+    detailCode.textContent = `МОД. ${String(part.id).padStart(2, "0")} // ${part.code}`;
+    detailTitle.textContent = part.name;
+    detailDesc.textContent = part.desc;
+    detailQty.textContent = `Кол-во: ${part.qty}`;
+    detailMat.textContent = `Материал: ${part.material}`;
+
+    document.querySelectorAll(".cyber-part").forEach(el => {
+      el.classList.toggle("selected", Number(el.dataset.id) === id);
+    });
+    document.querySelectorAll(".callout-group").forEach(el => {
+      el.classList.toggle("selected", Number(el.dataset.id) === id);
+    });
+    document.querySelectorAll(".bom-item").forEach(el => {
+      el.classList.toggle("selected", Number(el.dataset.id) === id);
+    });
+  }
+
+  function updateExplode(percent) {
+    const t = percent / 100;
+    percentVal.textContent = `${percent}%`;
+
+    btnAssemble.classList.toggle("active", percent === 0);
+    btnExplode.classList.toggle("active", percent === 100);
+
+    partsData.forEach(part => {
+      const el = document.getElementById(part.elId);
+      const tx = part.dx * t;
+      const ty = part.dy * t;
+      el.setAttribute("transform", `translate(${tx.toFixed(1)}, ${ty.toFixed(1)})`);
+
+      // Прячем внутренний реактор при полной сборке
+      if (part.id === 10) {
+        el.style.opacity = t < 0.14 ? (t / 0.14).toFixed(2) : "1";
+      }
+
+      if (guideElements[part.id]) {
+        const line = guideElements[part.id];
+        line.setAttribute("x2", (part.anchor[0] + tx).toFixed(1));
+        line.setAttribute("y2", (part.anchor[1] + ty).toFixed(1));
+        line.style.opacity = t > 0.03 ? "0.55" : "0";
+      }
+
+      const c = calloutElements[part.id];
+      const ax = part.anchor[0] + tx;
+      const ay = part.anchor[1] + ty;
+      const cx = ax + part.calloutOffset[0];
+      const cy = ay + part.calloutOffset[1];
+
+      c.circle.setAttribute("cx", cx.toFixed(1));
+      c.circle.setAttribute("cy", cy.toFixed(1));
+      c.text.setAttribute("x", cx.toFixed(1));
+      c.text.setAttribute("y", cy.toFixed(1));
+      c.leader.setAttribute("points", `${ax.toFixed(1)},${ay.toFixed(1)} ${cx.toFixed(1)},${cy.toFixed(1)}`);
+    });
+  }
+
+  function animateTo(target) {
+    const start = Number(slider.value);
+    const duration = 420;
+    const startTime = performance.now();
+
+    function step(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(start + (target - start) * eased);
+      slider.value = current;
+      updateExplode(current);
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  slider.addEventListener("input", e => {
+    updateExplode(Number(e.target.value));
+  });
+
+  btnAssemble.addEventListener("click", () => animateTo(0));
+  btnExplode.addEventListener("click", () => animateTo(100));
+
+  btnOverdrive.addEventListener("click", () => {
+    isOverdrive = !isOverdrive;
+    document.body.classList.toggle("overdrive", isOverdrive);
+    btnOverdrive.classList.toggle("active", isOverdrive);
+    btnOverdrive.textContent = isOverdrive ? "Режим: ТЫГЫДЫК 300%" : "Режим: СТАНДАРТ";
+    stampStatus.textContent = isOverdrive ? "БОЕВОЙ ТЫГЫДЫК (ФОРСАЖ)" : "ШТАТНЫЙ РЕЖИМ";
+    stampStatus.style.color = isOverdrive ? "#ff2a85" : "#00f5d4";
+  });
+
+  btnCallouts.addEventListener("click", () => {
+    showCallouts = !showCallouts;
+    calloutsLayer.style.display = showCallouts ? "inline" : "none";
+    btnCallouts.textContent = showCallouts ? "Выноски: ВКЛ" : "Выноски: ВЫКЛ";
+    btnCallouts.classList.toggle("active", showCallouts);
+  });
+
+  selectPart(1);
+  updateExplode(75);
+</script>
+</body>
+</html>

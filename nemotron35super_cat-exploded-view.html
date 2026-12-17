@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Взрыв-схема кота / Cat Exploded View</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cat-orange: #f28c28;
+    --cat-orange-dark: #d2691e;
+    --cat-cream: #ffe4b5;
+    --cat-white: #ffffff;
+    --cat-pink: #ffb6c1;
+    --cat-black: #1a1a1a;
+    --bg: #f7f3ea;
+    --accent: #ff6b6b;
+  }
+
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    color: var(--cat-orange-dark);
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+    color: #666;
+  }
+
+  /* ---------- Stage ---------- */
+  .stage {
+    position: relative;
+    width: 340px;
+    height: 520px;
+    margin: 0 auto 40px;
+    perspective: 1000px;
+  }
+
+  /* ---------- Cat assembly ---------- */
+  .cat {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px;
+    height: 340px;
+    transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .cat.exploded {
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+
+  /* Base parts (assembled cat) */
+  .part {
+    position: absolute;
+    transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  .part label {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #555;
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.5s;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.85);
+  }
+
+  .cat.exploded .part label {
+    opacity: 1;
+  }
+
+  /* Tail */
+  .tail {
+    left: 95px;
+    top: 130px;
+    width: 34px;
+    height: 110px;
+    background: var(--cat-orange);
+    border-radius: 0 0 16px 16px / 0 0 12px 12px;
+    transform-origin: 40% 0;
+    z-index: 1;
+  }
+  .tail::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 14px;
+    height: 14px;
+    background: var(--cat-orange);
+    border-radius: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* Body */
+  .body {
+    left: 48px;
+    top: 115px;
+    width: 104px;
+    height: 150px;
+    background: var(--cat-orange);
+    border-radius: 0 0 42px 42px;
+    z-index: 2;
+    box-shadow: inset -6px 0 12px rgba(0,0,0,0.08);
+  }
+  .body::before {
+    content: '';
+    position: absolute;
+    left: 22px;
+    top: 34px;
+    width: 60px;
+    height: 82px;
+    background: var(--cat-cream);
+    border-radius: 0 0 30px 30px;
+  }
+
+  /* Legs */
+  .leg {
+    width: 26px;
+    height: 40px;
+    background: var(--cat-orange);
+    border-radius: 0 0 10px 10px;
+    z-index: 3;
+  }
+  .leg::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 22px;
+    height: 10px;
+    background: var(--cat-pink);
+    border-radius: 10px;
+    transform: translateX(-50%);
+  }
+  .leg.fl { left: 56px; top: 225px; }
+  .leg.fr { left: 118px; top: 225px; }
+  .leg.bl { left: 60px; top: 250px; z-index: 2; }
+  .leg.br { left: 114px; top: 250px; z-index: 2; }
+
+  /* Head */
+  .head {
+    left: 34px;
+    top: 62px;
+    width: 132px;
+    height: 100px;
+    background: var(--cat-orange);
+    border-radius: 48px 48px 40px 40px;
+    z-index: 4;
+    box-shadow: inset -4px 0 10px rgba(0,0,0,0.06);
+  }
+
+  /* Ears */
+  .ear {
+    width: 0;
+    height: 0;
+    border-left: 22px solid transparent;
+    border-right: 22px solid transparent;
+    border-bottom: 44px solid var(--cat-orange);
+    position: absolute;
+    z-index: 5;
+  }
+  .ear::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 20px solid var(--cat-cream);
+    transform: translateX(-50%);
+  }
+  .ear.l { left: 24px; top: 4px; transform: rotate(-18deg); }
+  .ear.r { right: 24px; top: 4px; transform: rotate(18deg); }
+
+  /* Face inner */
+  .face {
+    position: absolute;
+    left: 22px;
+    top: 30px;
+    width: 88px;
+    height: 56px;
+    background: var(--cat-cream);
+    border-radius: 40px;
+    z-index: 6;
+    overflow: hidden;
+  }
+
+  /* Eyes */
+  .eye {
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 10px;
+    z-index: 7;
+    box-shadow: inset 2px -2px 4px rgba(0,0,0,0.15);
+  }
+  .eye::after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 4px;
+    width: 6px;
+    height: 6px;
+    background: var(--cat-black);
+    border-radius: 50%;
+  }
+  .eye.l { left: 24px; }
+  .eye.r { left: 58px; }
+
+  /* Nose */
+  .nose {
+    left: 56px;
+    top: 34px;
+    width: 18px;
+    height: 16px;
+    background: var(--cat-pink);
+    border-radius: 50% 50% 40% 40%;
+    z-index: 7;
+    transform: translateX(-50%);
+  }
+
+  /* Mouth */
+  .mouth {
+    left: 56px;
+    top: 44px;
+    width: 20px;
+    height: 14px;
+    border: 2px solid var(--cat-black);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    z-index: 7;
+    transform: translateX(-50%);
+  }
+
+  /* Whiskers */
+  .whisker {
+    position: absolute;
+    top: 40px;
+    height: 2px;
+    background: var(--cat-black);
+    opacity: 0.85;
+    z-index: 7;
+  }
+  .whisker.w1 { left: 22px; width: 22px; transform-origin: left center; transform: rotate(-10deg); }
+  .whisker.w2 { left: 22px; width: 24px; top: 44px; transform-origin: left center; transform: rotate(0deg); }
+  .whisker.w3 { left: 22px; width: 20px; top: 48px; transform-origin: left center; transform: rotate(10deg); }
+  .whisker.w4 { left: 156px; width: 22px; transform-origin: right center; transform: rotate(10deg); }
+  .whisker.w5 { left: 156px; width: 24px; top: 44px; transform-origin: right center; transform: rotate(0deg); }
+  .whisker.w6 { left: 156px; width: 20px; top: 48px; transform-origin: right center; transform: rotate(-10deg); }
+
+  /* ---------- Exploded positions ---------- */
+  .cat.exploded .tail     { transform: translate(110px, -20px) rotate(25deg); }
+  .cat.exploded .body     { transform: translate(0, 30px) scale(0.95); }
+  .cat.exploded .leg.fl   { transform: translate(-40px, 60px) rotate(-15deg); }
+  .cat.exploded .leg.fr   { transform: translate(40px, 60px) rotate(15deg); }
+  .cat.exploded .leg.bl   { transform: translate(-30px, 90px) rotate(-10deg); }
+  .cat.exploded .leg.br   { transform: translate(30px, 90px) rotate(10deg); }
+  .cat.exploded .head     { transform: translate(0, -120px) scale(1.1) rotate(-8deg); }
+  .cat.exploded .ear.l    { transform: translate(-26px, -30px) rotate(-45deg); }
+  .cat.exploded .ear.r    { transform: translate(26px, -30px) rotate(45deg); }
+  .cat.exploded .face     { transform: translate(0, -10px) scale(0.9); }
+  .cat.exploded .eye.l    { transform: translate(-12px, -6px); }
+  .cat.exploded .eye.r    { transform: translate(12px, -6px); }
+  .cat.exploded .nose     { transform: translateX(-50%) translate(0, -8px); }
+  .cat.exploded .mouth    { transform: translateX(-50%) translate(0, -6px); }
+  .cat.exploded .whisker.w1 { transform: translate(-34px, -12px) rotate(-10deg); }
+  .cat.exploded .whisker.w2 { transform: translate(-34px, -6px) rotate(0deg); }
+  .cat.exploded .whisker.w3 { transform: translate(-34px, 0px) rotate(10deg); }
+  .cat.exploded .whisker.w4 { transform: translate(34px, -12px) rotate(10deg); }
+  .cat.exploded .whisker.w5 { transform: translate(34px, -6px) rotate(0deg); }
+  .cat.exploded .whisker.w6 { transform: translate(34px, 0px) rotate(-10deg); }
+
+  /* ---------- Controls ---------- */
+  .controls {
+    text-align: center;
+    margin-top: 10px;
+  }
+  button {
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(255,107,107,0.4);
+    transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+  }
+  button:active { transform: scale(0.96); }
+  button:hover { background: #ff5252; box-shadow: 0 6px 16px rgba(255,107,107,0.55); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; background: #999; box-shadow: none; }
+
+  .hint {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: #888;
+    font-style: italic;
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    margin-top: auto;
+    padding: 20px;
+    font-size: 0.8rem;
+    color: #999;
+    text-align: center;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 420px) {
+    .stage { width: 280px; height: 430px; }
+    .cat { width: 165px; height: 280px; }
+    h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Взрыв-схема кота</h1>
+  <div class="subtitle">Cat Exploded View — нажми, чтобы разобрать/собрать</div>
+</header>
+
+<div class="stage" id="stage">
+  <div class="cat" id="cat" role="button" aria-label="Разобрать или собрать кота" tabindex="0">
+    <!-- Tail -->
+    <div class="part tail" id="part-tail"><label>Хвост</label></div>
+
+    <!-- Body -->
+    <div class="part body" id="part-body"><label>Тело</label></div>
+
+    <!-- Legs -->
+    <div class="part leg fl" id="part-leg-fl"><label>Лапа передняя л.</label></div>
+    <div class="part leg fr" id="part-leg-fr"><label>Лапа передняя пр.</label></div>
+    <div class="part leg bl" id="part-leg-bl"><label>Лапа задняя л.</label></div>
+    <div class="part leg br" id="part-leg-br"><label>Лапа задняя пр.</label></div>
+
+    <!-- Head -->
+    <div class="part head" id="part-head"><label>Голова</label></div>
+
+    <!-- Ears -->
+    <div class="part ear l" id="part-ear-l"><label>Ухо л.</label></div>
+    <div class="part ear r" id="part-ear-r"><label>Ухо пр.</label></div>
+
+    <!-- Face -->
+    <div class="part face" id="part-face"><label>Мордочка</label></div>
+    <div class="part eye l" id="part-eye-l"><label>Глаз л.</label></div>
+    <div class="part eye r" id="part-eye-r"><label>Глаз пр.</label></div>
+    <div class="part nose" id="part-nose"><label>Нос</label></div>
+    <div class="part mouth" id="part-mouth"><label>Ротик</label></div>
+
+    <!-- Whiskers -->
+    <div class="part whisker w1" id="part-w1"><label>Усы л.</label></div>
+    <div class="part whisker w2" id="part-w2"><label>Усы л.</label></div>
+    <div class="part whisker w3" id="part-w3"><label>Усы л.</label></div>
+    <div class="part whisker w4" id="part-w4"><label>Усы пр.</label></div>
+    <div class="part whisker w5" id="part-w5"><label>Усы пр.</label></div>
+    <div class="part whisker w6" id="part-w6"><label>Усы пр.</label></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="toggleBtn">Разобрать кота</button>
+  <div class="hint">Также можно кликнуть прямо на кота</div>
+</div>
+
+<footer>
+  Сделано с помощью HTML + CSS + JS · Никаких изображений — только код
+</footer>
+
+<script>
+  (function() {
+    const cat = document.getElementById('cat');
+    const btn = document.getElementById('toggleBtn');
+    const stage = document.getElementById('stage');
+    let exploded = false;
+
+    function setExploded(value) {
+      exploded = value;
+      if (exploded) {
+        cat.classList.add('exploded');
+        btn.textContent = 'Собрать кота';
+        btn.setAttribute('aria-pressed', 'true');
+        stage.setAttribute('aria-busy', 'true');
+      } else {
+        cat.classList.remove('exploded');
+        btn.textContent = 'Разобрать кота';
+        btn.setAttribute('aria-pressed', 'false');
+        stage.removeAttribute('aria-busy');
+      }
+    }
+
+    function toggle() {
+      setExploded(!exploded);
+    }
+
+    btn.addEventListener('click', toggle);
+    cat.addEventListener('click', toggle);
+    cat.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
+    });
+
+    // Изначальное состояние: собран
+    setExploded(false);
+  })();
+</script>
+
+</body>
+</html>

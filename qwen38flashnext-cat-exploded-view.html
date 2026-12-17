@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Взрыв-схема кота · Cat Exploded View</title>
+<style>
+  :root{
+    --bg:#080d16;
+    --panel:#0e1725;
+    --grid:#16243a;
+    --ink:#dbe7f5;
+    --muted:#7f93ad;
+    --cyan:#5ad1ff;
+    --amber:#ffc078;
+    --pink:#ff9ab0;
+    --line:#33526f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:
+      radial-gradient(1200px 700px at 20% -10%, #12203a 0%, transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font:15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+    display:flex;flex-direction:column;
+  }
+  header{padding:20px 26px 8px}
+  h1{margin:0;font-size:24px;letter-spacing:.3px}
+  h1 span{color:var(--cyan);font-weight:600}
+  .sub{color:var(--muted);margin:4px 0 0;max-width:70ch}
+  .wrap{
+    flex:1;min-height:0;display:grid;
+    grid-template-columns:minmax(0,1fr) 290px;
+    gap:16px;padding:14px 26px 22px;
+  }
+  .stage{
+    position:relative;background:linear-gradient(180deg,#0b1421,#0a1220);
+    border:1px solid #1d3350;border-radius:14px;overflow:hidden;
+  }
+  svg{display:block;width:100%;height:100%}
+  aside{
+    background:var(--panel);border:1px solid #1d3350;border-radius:14px;
+    padding:14px 14px 16px;overflow:auto;
+  }
+  aside h2{margin:2px 4px 10px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .item{
+    display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:9px;cursor:pointer;
+    border:1px solid transparent;
+  }
+  .item:hover,.item.hot{background:#132339;border-color:#274a6e}
+  .num{
+    flex:0 0 auto;width:22px;height:22px;border-radius:50%;
+    background:#12293f;border:1px solid var(--cyan);color:var(--cyan);
+    font-size:11px;font-weight:700;display:grid;place-items:center;margin-top:1px;
+  }
+  .item .t{font-size:13.5px}
+  .item .d{font-size:11.5px;color:var(--muted);line-height:1.35}
+  .controls{
+    display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+    padding:12px 16px;margin:0 26px 20px;
+    background:var(--panel);border:1px solid #1d3350;border-radius:12px;
+  }
+  .controls label{font-size:12px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+  input[type=range]{width:min(360px,40vw);height:24px;accent-color:var(--cyan);cursor:pointer}
+  button{
+    background:#12263c;color:var(--ink);border:1px solid #2b4f74;border-radius:9px;
+    padding:8px 14px;font:inherit;font-size:13px;cursor:pointer;
+  }
+  button:hover{background:#173352;border-color:var(--cyan)}
+  button.on{background:#1a3d5c;border-color:var(--cyan);color:#fff}
+  .val{font-variant-numeric:tabular-nums;color:var(--cyan);font-size:13px;min-width:44px}
+  .tip{color:var(--muted);font-size:12px;margin-left:auto}
+  /* ---- svg part styling ---- */
+  .shifter{transition:transform 1s cubic-bezier(.22,.8,.22,1)}
+  .skin{fill:#16304c;stroke:var(--cyan);stroke-width:2.4;stroke-linejoin:round}
+  .skin2{fill:#12283f;stroke:#3f8fbf;stroke-width:2}
+  .bone{fill:none;stroke:var(--amber);stroke-width:3.2;stroke-linecap:round}
+  .bonef{fill:#3a2a17;stroke:var(--amber);stroke-width:2.2;stroke-linejoin:round}
+  .soft{fill:none;stroke:var(--pink);stroke-width:2.2;stroke-linecap:round}
+  .eye{fill:#e9fbff;stroke:#9fe8ff;stroke-width:1.6}
+  .pupil{fill:#0a1520}
+  .nose{fill:var(--pink);stroke:#ff6f8f;stroke-width:1.4}
+  .claw{fill:#f4f7fb;stroke:#c9d7e6;stroke-width:1.2}
+  .part{cursor:pointer}
+  .part .shape{transition:filter .2s}
+  .part.hot .shape{filter:url(#glow)}
+  .leader{stroke:var(--line);stroke-width:1.3;stroke-dasharray:5 5;fill:none}
+  .badge circle{fill:#0d1a2a;stroke:var(--cyan);stroke-width:1.6}
+  .badge text{fill:var(--cyan);font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+  .lbl{fill:var(--ink);font-size:15px;font-weight:600}
+  .lbl-en{fill:var(--muted);font-size:11.5px}
+  .ghost{fill:none;stroke:#4d6f96;stroke-width:1.6;stroke-dasharray:3 6;opacity:0}
+  .hot .badge circle{stroke:var(--amber);fill:#2a1d0c}
+  .hot .badge text{fill:var(--amber)}
+  .hot .lbl{fill:var(--amber)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Взрыв-схема кота <span>· Cat Exploded View</span></h1>
+  <p class="sub">Тяните ползунок (или нажмите «Разобрать»), чтобы развести детали узла «кот» по осям сборки.
+  Наведите курсор на деталь или на строку спецификации — она подсветится.</p>
+</header>
+
+<div class="controls">
+  <label for="ex">Степень разборки</label>
+  <input id="ex" type="range" min="0" max="100" value="100">
+  <span class="val" id="exv">100%</span>
+  <button id="btnExp">Разобрать</button>
+  <button id="btnAsm">Собрать</button>
+  <button id="btnAuto" class="on">Автоповорот подсветки</button>
+  <span class="tip">Чертёж: viewBox 1440×960 · 13 узлов</span>
+</div>
+
+<div class="wrap">
+  <div class="stage">
+    <svg id="d" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid meet" role="img"
+         aria-label="Взрыв-схема кота с подписями деталей">
+      <defs>
+        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M40 0H0V40" fill="none" stroke="#12233a" stroke-width="1"/>
+        </pattern>
+        <pattern id="grid2" width="200" height="200" patternUnits="userSpaceOnUse">
+          <path d="M200 0H0V200" fill="none" stroke="#1a3150" stroke-width="1.2"/>
+        </pattern>
+        <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+          <feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#ffc078" flood-opacity=".85"/>
+        </filter>
+      </defs>
+      <rect width="1440" height="960" fill="url(#grid)"/>
+      <rect width="1440" height="960" fill="url(#grid2)"/>
+      <g id="cat" transform="translate(215,140) scale(0.78)">
+        <g id="ghost" class="ghost"></g>
+        <g id="parts"></g>
+      </g>
+    </svg>
+  </div>
+
+  <aside>
+    <h2>Спецификация</h2>
+    <div id="legend"></div>
+  </aside>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+
+/* Каждая деталь: форма, точка привязки (в собранном виде),
+   вектор разборки и выноска подписи. */
+const PARTS = [
+  { id:'skull', n:1, ru:'Череп (основа головы)', en:'Skull / head shell',
+    a:[400,300], e:[-170,-40], lv:[-40,105], tx:'end', ty:26,
+    s:`<ellipse class="skin" cx="400" cy="300" rx="84" ry="74"/>
+       <path class="skin2" d="M330,352 C348,382 400,392 440,372"/>` },
+
+  { id:'ears', n:2, ru:'Уши (2 шт.)', en:'Pinnae, left + right',
+    a:[400,190], e:[-60,-180], lv:[-130,-40], tx:'end', ty:20,
+    s:`<path class="skin2" d="M352,244 L330,150 L412,206 Z"/>
+       <path class="soft" d="M356,236 L342,172 L396,206 Z"/>
+       <path class="skin" d="M424,236 L470,152 L478,244 Z"/>
+       <path class="soft" d="M430,232 L462,178 L466,236 Z"/>` },
+
+  { id:'eyes', n:3, ru:'Глаза', en:'Eyes',
+    a:[400,290], e:[-330,-150], lv:[-60,-55], tx:'end',
+    s:`<ellipse class="eye" cx="368" cy="292" rx="15" ry="16"/>
+       <ellipse class="pupil" cx="368" cy="292" rx="4.5" ry="13"/>
+       <ellipse class="eye" cx="432" cy="288" rx="14" ry="15"/>
+       <ellipse class="pupil" cx="432" cy="288" rx="4" ry="12"/>` },
+
+  { id:'muzzle', n:4, ru:'Морда и нос', en:'Muzzle & nose',
+    a:[372,352], e:[-330,150], lv:[-95,35], tx:'end',
+    s:`<ellipse class="skin2" cx="372" cy="348" rx="48" ry="31"/>
+       <path class="nose" d="M354,332 L392,332 L373,352 Z"/>
+       <path class="soft" d="M373,352 L373,362"/>
+       <path class="soft" d="M373,362 C360,378 342,374 336,360"/>
+       <path class="soft" d="M373,362 C386,378 404,374 410,360"/>` },
+
+  { id:'whiskers', n:5, ru:'Усы (вибриссы)', en:'Whiskers / vibrissae',
+    a:[300,342], e:[-400,-20], lv:[-40,-70], tx:'start',
+    s:`<path class="soft" d="M336,332 C290,318 248,310 206,306"/>
+       <path class="soft" d="M336,344 C288,344 246,348 202,356"/>
+       <path class="soft" d="M338,354 C292,364 254,376 214,394"/>
+       <path class="soft" d="M408,330 C450,318 490,312 526,312"/>
+       <path class="soft" d="M410,342 C452,344 494,350 530,360"/>` },
+
+  { id:'collar', n:6, ru:'Ошейник с бубенцом', en:'Collar & bell',
+    a:[504,336], e:[40,-300], lv:[-20,215], tx:'start',
+    s:`<ellipse class="bonef" cx="504" cy="336" rx="22" ry="78"/>
+       <circle class="nose" cx="504" cy="424" r="12"/>
+       <path class="soft" d="M496,424 L512,424"/>` },
+
+  { id:'torso', n:7, ru:'Шкура корпуса', en:'Body shell',
+    a:[644,300], e:[100,-290], lv:[110,-55], tx:'start',
+    s:`<path class="skin" d="M500,352 C500,272 556,244 644,244 C736,244 788,286 788,356
+                            C788,432 736,462 644,462 C556,462 500,428 500,352 Z"/>
+       <path class="skin2" d="M556,452 C600,470 700,470 748,446"/>` },
+
+  { id:'ribs', n:8, ru:'Грудная клетка', en:'Ribcage',
+    a:[640,350], e:[330,-60], lv:[140,20], tx:'start',
+    s:`<path class="bone" d="M556,282 C526,330 528,394 558,438"/>
+       <path class="bone" d="M596,270 C568,326 570,396 598,444"/>
+       <path class="bone" d="M640,266 C614,324 616,398 642,448"/>
+       <path class="bone" d="M684,270 C662,326 664,394 686,442"/>
+       <path class="bone" d="M722,282 C704,332 704,392 724,434"/>
+       <path class="bone" d="M560,440 C610,462 690,460 726,436"/>` },
+
+  { id:'spine', n:9, ru:'Позвоночник', en:'Spine',
+    a:[645,284], e:[330,205], lv:[160,45], tx:'start',
+    s:`<path class="bone" d="M498,302 C560,266 726,264 794,306"/>
+       <circle class="bonef" cx="498" cy="302" r="8"/>
+       <circle class="bonef" cx="556" cy="278" r="7"/>
+       <circle class="bonef" cx="618" cy="270" r="7"/>
+       <circle class="bonef" cx="680" cy="270" r="7"/>
+       <circle class="bonef" cx="740" cy="282" r="7"/>
+       <circle class="bonef" cx="794" cy="306" r="8"/>` },
+
+  { id:'flegs', n:10, ru:'Передние лапы', en:'Forelegs',
+    a:[525,520], e:[-140,215], lv:[-70,60], tx:'end',
+    s:`<path class="skin2" d="M552,428 L584,424 L578,516 L572,592 L546,592 L550,516 Z"/>
+       <ellipse class="skin2" cx="559" cy="598" rx="22" ry="12"/>
+       <path class="skin" d="M508,432 L542,430 L538,522 L534,600 L504,600 L508,522 Z"/>
+       <ellipse class="skin" cx="519" cy="606" rx="24" ry="13"/>` },
+
+  { id:'hlegs', n:11, ru:'Задние лапы', en:'Hind legs',
+    a:[718,506], e:[60,235], lv:[120,55], tx:'start',
+    s:`<path class="skin2" d="M686,404 C744,392 786,428 782,476 C778,522 740,544 702,534
+                              C664,524 648,480 660,444 Z"/>
+       <path class="skin" d="M716,528 L748,522 L742,566 L756,600 L728,608 L722,570 Z"/>
+       <ellipse class="skin" cx="744" cy="612" rx="26" ry="13"/>` },
+
+  { id:'tail', n:12, ru:'Хвост', en:'Tail',
+    a:[852,252], e:[205,-245], lv:[100,-45], tx:'start',
+    s:`<path class="bone" style="stroke-width:26;stroke-linecap:round" d="M782,352 C826,344 860,326 884,296"/>
+       <path class="bone" style="stroke-width:23;stroke-linecap:round" d="M884,296 C906,268 914,238 908,210"/>
+       <path class="bone" style="stroke-width:19;stroke-linecap:round" d="M908,210 C902,184 888,166 866,156"/>
+       <path class="bone" style="stroke-width:15;stroke-linecap:round" d="M866,156 C848,148 832,152 822,162"/>` },
+
+  { id:'claws', n:13, ru:'Когти (×18)', en:'Claws',
+    a:[560,606], e:[60,320], lv:[-150,-40], tx:'end',
+    s:`<path class="claw" d="M500,604 L509,604 L504,622 Z"/>
+       <path class="claw" d="M514,606 L523,606 L518,624 Z"/>
+       <path class="claw" d="M528,606 L537,606 L532,624 Z"/>
+       <path class="claw" d="M546,596 L555,596 L550,614 Z"/>
+       <path class="claw" d="M560,596 L569,596 L564,614 Z"/>
+       <path class="claw" d="M726,610 L735,610 L730,628 Z"/>
+       <path class="claw" d="M740,612 L749,612 L744,630 Z"/>
+       <path class="claw" d="M754,610 L763,610 L758,628 Z"/>` },
+];
+
+/* контур-«призрак»: куда детали возвращаются при сборке */
+const GHOST = `
+  <path d="M400,226 A84,74 0 1 0 400,374 A84,74 0 1 0 400,226 Z"/>
+  <path d="M500,352 C500,272 556,244 644,244 C736,244 788,286 788,356 C788,432 736,462 644,462 C556,462 500,428 500,352 Z"/>
+  <path d="M782,352 C826,344 860,326 884,296 C906,268 914,238 908,210 C902,184 888,166 866,156"/>
+  <path d="M508,432 L542,430 L538,522 L534,600 M686,404 C744,392 786,428 782,476 C778,522 740,544 702,534 C664,524 648,480 660,444 Z"/>
+  <path d="M352,244 L330,150 L412,206 Z M424,236 L470,152 L478,244 Z"/>`;
+
+const gParts = document.getElementById('parts');
+const ghost = document.getElementById('ghost');
+ghost.innerHTML = GHOST;
+
+const groups = {};
+for (const p of PARTS) {
+  const g = document.createElementNS(NS,'g');
+  g.setAttribute('class','part shifter');
+  g.dataset.id = p.id;
+
+  // выносная линия: от места в сборке (смещаемого на -e) к бейджу
+  const ln = document.createElementNS(NS,'line');
+  ln.setAttribute('class','leader');
+  ln.setAttribute('x1', p.a[0] - p.e[0]); ln.setAttribute('y1', p.a[1] - p.e[1]);
+  ln.setAttribute('x2', p.a[0] + p.lv[0]); ln.setAttribute('y2', p.a[1] + p.lv[1]);
+
+  const shape = document.createElementNS(NS,'g');
+  shape.setAttribute('class','shape');
+  shape.innerHTML = p.s;
+
+  const badge = document.createElementNS(NS,'g');
+  badge.setAttribute('class','badge');
+  badge.innerHTML =
+    `<circle cx="${p.a[0]+p.lv[0]}" cy="${p.a[1]+p.lv[1]}" r="14"/>` +
+    `<text x="${p.a[0]+p.lv[0]}" y="${p.a[1]+p.lv[1]}">${p.n}</text>`;
+
+  const ty = p.ty ?? -26;
+  const txt = document.createElementNS(NS,'text');
+  txt.setAttribute('class','lbl');
+  txt.setAttribute('x', p.a[0]+p.lv[0]);
+  txt.setAttribute('y', p.a[1]+p.lv[1]+ty);
+  txt.setAttribute('text-anchor', p.tx);
+  txt.textContent = p.ru;
+
+  const txt2 = document.createElementNS(NS,'text');
+  txt2.setAttribute('class','lbl-en');
+  txt2.setAttribute('x', p.a[0]+p.lv[0]);
+  txt2.setAttribute('y', p.a[1]+p.lv[1]+ty+17);
+  txt2.setAttribute('text-anchor', p.tx);
+  txt2.textContent = p.en;
+
+  g.append(ln, shape, badge, txt, txt2);
+  gParts.append(g);
+  groups[p.id] = g;
+}
+
+/* спецификация */
+const legend = document.getElementById('legend');
+legend.innerHTML = PARTS.map(p =>
+  `<div class="item" data-id="${p.id}">
+     <span class="num">${p.n}</span>
+     <span><span class="t">${p.ru}</span><br><span class="d">${p.en}</span></span>
+   </div>`).join('');
+
+const slider = document.getElementById('ex');
+const exv = document.getElementById('exv');
+
+function setT(t){
+  for (const p of PARTS){
+    const g = groups[p.id];
+    g.style.transform = `translate(${(p.e[0]*t).toFixed(2)}px, ${(p.e[1]*t).toFixed(2)}px)`;
+    g.querySelectorAll('.leader,.lbl,.lbl-en,.badge').forEach(el => {
+      el.style.opacity = Math.max(0, (t-0.25)/0.75).toFixed(3);
+    });
+  }
+  ghost.style.opacity = (0.22*t).toFixed(3);
+  exv.textContent = Math.round(t*100) + '%';
+}
+
+slider.addEventListener('input', () => setT(slider.value/100));
+
+function animateTo(target){
+  const from = slider.value/100;
+  const t0 = performance.now(), dur = 1000;
+  (function step(now){
+    const k = Math.min(1,(now-t0)/dur);
+    const eased = k<.5 ? 2*k*k : 1-Math.pow(-2*k+2,2)/2;
+    const v = from + (target-from)*eased;
+    slider.value = Math.round(v*100);
+    setT(v);
+    if (k<1) requestAnimationFrame(step);
+  })(performance.now());
+}
+document.getElementById('btnExp').onclick = () => animateTo(1);
+document.getElementById('btnAsm').onclick = () => animateTo(0);
+
+/* подсветка */
+const btnAuto = document.getElementById('btnAuto');
+let auto = true, autoIdx = 0;
+function highlight(id){
+  document.querySelectorAll('.part,.item').forEach(el =>
+    el.classList.toggle('hot', el.dataset.id === id));
+}
+document.querySelectorAll('.item,.part').forEach(el => {
+  el.addEventListener('mouseenter', () => { auto = false; btnAuto.classList.remove('on'); highlight(el.dataset.id); });
+  el.addEventListener('mouseleave', () => highlight(null));
+  el.addEventListener('click', () => { auto = false; btnAuto.classList.remove('on'); highlight(el.dataset.id); });
+});
+btnAuto.onclick = () => { auto = !auto; btnAuto.classList.toggle('on', auto); };
+setInterval(() => {
+  if (!auto) return;
+  autoIdx = (autoIdx + 1) % PARTS.length;
+  highlight(PARTS[autoIdx].id);
+}, 2600);
+
+setT(1);
+</script>
+</body>
+</html>

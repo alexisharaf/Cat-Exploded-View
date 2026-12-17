@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAT — EXPLODED VIEW / Взрыв-схема кота</title>
+<style>
+  :root{
+    --paper:#f4f1e8;
+    --paper-2:#ebe6d6;
+    --ink:#2b2b2b;
+    --muted:#8a8577;
+    --line:#c9c2ad;
+    --accent:#e8873c;
+    --accent-soft:#f6b97a;
+    --blue:#3f6f78;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Courier New",Courier,monospace;
+    background:var(--paper-2);
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:28px 18px 48px;
+    min-height:100vh;
+  }
+  .sheet{
+    width:100%;
+    max-width:1240px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    box-shadow:0 14px 40px rgba(0,0,0,.16), inset 0 0 0 6px var(--paper);
+    position:relative;
+  }
+  /* technical grid */
+  .sheet::before{
+    content:"";
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(63,111,120,.07) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(63,111,120,.07) 1px,transparent 1px);
+    background-size:20px 20px;
+    pointer-events:none;
+  }
+  header{
+    position:relative;
+    display:flex;justify-content:space-between;align-items:flex-end;
+    padding:22px 28px 16px;
+    border-bottom:2px solid var(--ink);
+  }
+  header h1{
+    margin:0;
+    font-size:30px;letter-spacing:4px;font-weight:700;text-transform:uppercase;
+  }
+  header h1 .thin{font-weight:400;color:var(--muted)}
+  .doc-meta{text-align:right;font-size:11px;line-height:1.6;color:var(--muted);letter-spacing:1px}
+  .doc-meta b{color:var(--ink)}
+  .tag{
+    display:inline-block;border:1px solid var(--accent);color:var(--accent);
+    padding:2px 8px;font-size:10px;letter-spacing:2px;margin-bottom:6px;
+  }
+  main{position:relative;display:grid;grid-template-columns:1fr 320px;gap:0}
+  .drawing{padding:10px 8px 10px 16px;border-right:1px solid var(--line)}
+  .drawing svg{width:100%;height:auto;display:block}
+  .legend{padding:22px 20px;font-size:12px}
+  .legend h2{
+    margin:0 0 4px;font-size:12px;letter-spacing:3px;text-transform:uppercase;
+    border-bottom:1px solid var(--ink);padding-bottom:8px;
+  }
+  .legend .hint{font-size:10px;color:var(--muted);margin:0 0 14px;line-height:1.5}
+  ol.parts{list-style:none;margin:0;padding:0;counter-reset:p}
+  ol.parts li{
+    counter-increment:p;display:flex;gap:10px;align-items:baseline;
+    padding:6px 0;border-bottom:1px dashed var(--line);line-height:1.3;
+  }
+  ol.parts li::before{
+    content:counter(p,decimal-leading-zero);
+    flex:0 0 auto;color:var(--accent);font-weight:700;font-size:11px;
+    border:1px solid var(--accent-soft);width:22px;height:18px;line-height:16px;
+    text-align:center;background:#fff8f0;
+  }
+  ol.parts li span{color:var(--muted);font-size:10px;display:block;margin-top:2px}
+  .notes{
+    margin-top:18px;padding:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.45);font-size:10px;line-height:1.6;color:var(--muted);
+  }
+  .notes b{color:var(--ink)}
+  footer{
+    position:relative;display:flex;justify-content:space-between;align-items:center;
+    padding:10px 28px;border-top:2px solid var(--ink);font-size:10px;color:var(--muted);letter-spacing:1px;
+  }
+  footer .blk{border:1px solid var(--line);padding:4px 10px}
+  .callout{font:700 13px "Courier New",monospace;fill:var(--accent)}
+  .callout-line{stroke:var(--accent);stroke-width:1;fill:none;stroke-dasharray:3 3}
+  .part-label{font:10px "Courier New",monospace;fill:var(--blue);letter-spacing:1px}
+  .ghost{stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:6 5;opacity:.55}
+  .asm-line{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4;opacity:.5}
+  @media (max-width:860px){main{grid-template-columns:1fr}.drawing{border-right:none;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div>
+      <span class="tag">TECHNICAL DRAWING · 01</span>
+      <h1>Cat <span class="thin">/ exploded view</span></h1>
+    </div>
+    <div class="doc-meta">
+      <div>МОДЕЛЬ: <b>FELIS CATUS</b></div>
+      <div>МАСШТАБ: <b>1 : 1 (условно)</b></div>
+      <div>ЛИСТ: <b>1 из 1</b> · РЕВ. <b>A</b></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="drawing">
+      <svg viewBox="0 0 900 760" xmlns="http://www.w3.org/2000/svg" role="img"
+           aria-label="Взрыв-схема кота с пронумерованными частями">
+        <defs>
+          <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f6b97a"/>
+            <stop offset="1" stop-color="#e8873c"/>
+          </linearGradient>
+          <linearGradient id="furDark" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e8873c"/>
+            <stop offset="1" stop-color="#cf6d22"/>
+          </linearGradient>
+          <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#000" flood-opacity=".18"/>
+          </filter>
+          <style>
+            .p{filter:url(#sh)}
+            .seam{stroke:#cf6d22;stroke-width:1;stroke-dasharray:3 3;fill:none;opacity:.7}
+          </style>
+        </defs>
+
+        <!-- assembly axis guide -->
+        <line x1="430" y1="40" x2="430" y2="720" class="asm-line"/>
+        <line x1="120" y1="380" x2="790" y2="380" class="asm-line"/>
+
+        <!-- ===== GHOST (assembled silhouette) ===== -->
+        <g class="ghost" transform="translate(430,400)">
+          <ellipse cx="0" cy="20" rx="72" ry="58"/>
+          <circle cx="0" cy="-78" r="52"/>
+          <path d="M-16 -120 L-26 -158 L-2 -132 M16 -120 L26 -158 L2 -132"/>
+          <path d="M52 30 Q120 40 96 120 Q82 160 60 150"/>
+          <rect x="-46" y="60" width="26" height="70" rx="12"/>
+          <rect x="20" y="60" width="26" height="70" rx="12"/>
+        </g>
+        <text x="430" y="706" class="part-label" text-anchor="middle">СБОРКА · ПРИЗРАЧНЫЙ КОНТУР (пунктир)</text>
+
+        <!-- ===== CALLOUT CONNECTORS (drawn behind parts) ===== -->
+        <!-- ears -->
+        <path d="M430 100 L430 140 L360 175" class="callout-line"/>
+        <!-- eyes -->
+        <path d="M600 120 L560 150 L505 180" class="callout-line"/>
+        <!-- nose -->
+        <path d="M255 155 L310 180 L370 205" class="callout-line"/>
+        <!-- whiskers -->
+        <path d="M705 200 L640 205 L515 220" class="callout-line"/>
+        <!-- head -->
+        <path d="M430 250 L430 275" class="callout-line"/>
+        <!-- collar -->
+        <path d="M655 305 L600 315 L520 322" class="callout-line"/>
+        <!-- torso -->
+        <path d="M430 430 L430 455" class="callout-line"/>
+        <!-- mouse engine -->
+        <path d="M748 430 L690 430 L560 425" class="callout-line"/>
+        <!-- front legs -->
+        <path d="M205 500 L280 480 L350 455" class="callout-line"/>
+        <!-- hind legs -->
+        <path d="M690 545 L620 520 L545 470" class="callout-line"/>
+        <!-- paws -->
+        <path d="M430 640 L430 615" class="callout-line"/>
+        <!-- tail -->
+        <path d="M790 620 L720 600 L540 500" class="callout-line"/>
+
+        <!-- ===== PARTS ===== -->
+
+        <!-- 01 EARS -->
+        <g transform="translate(430,80)" class="p">
+          <path d="M-46 22 L-30 -38 L6 4 Z" fill="url(#fur)" stroke="#b75e1c" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M46 22 L30 -38 L-6 4 Z" fill="url(#fur)" stroke="#b75e1c" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M-36 12 L-29 -22 L-4 2 Z" fill="#f7c7a6"/>
+          <path d="M36 12 L29 -22 L4 2 Z" fill="#f7c7a6"/>
+        </g>
+        <g class="callout"><circle cx="430" cy="100" r="11" fill="#fff8f0" stroke="#e8873c"/><text x="430" y="105" text-anchor="middle">01</text></g>
+        <text x="430" y="46" class="part-label" text-anchor="middle">УШИ · 2 шт.</text>
+
+        <!-- 02 EYES -->
+        <g transform="translate(600,125)" class="p">
+          <path d="M-46 0 Q-24 -26 0 0 Q-24 26 -46 0 Z" fill="#fff" stroke="#b75e1c" stroke-width="2"/>
+          <path d="M4 0 Q26 -26 50 0 Q26 26 4 0 Z" fill="#fff" stroke="#b75e1c" stroke-width="2"/>
+          <ellipse cx="-24" cy="0" rx="9" ry="13" fill="#5a8f5a"/>
+          <ellipse cx="27" cy="0" rx="9" ry="13" fill="#5a8f5a"/>
+          <ellipse cx="-24" cy="0" rx="3" ry="10" fill="#1c1c1c"/>
+          <ellipse cx="27" cy="0" rx="3" ry="10" fill="#1c1c1c"/>
+          <circle cx="-27" cy="-4" r="2.5" fill="#fff"/>
+          <circle cx="24" cy="-4" r="2.5" fill="#fff"/>
+        </g>
+        <g class="callout"><circle cx="600" cy="125" r="11" fill="#fff8f0" stroke="#e8873c"/><text x="600" y="130" text-anchor="middle">02</text></g>
+        <text x="600" y="80" class="part-label" text-anchor="middle">ГЛАЗА · 2 шт.</text>
+
+        <!-- 03 NOSE / MOUTH -->
+        <g transform="translate(255,155)" class="p">
+          <path d="M0 -14 L-13 6 Q0 18 13 6 Z" fill="#d9738a" stroke="#a64d63" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M0 18 Q-10 30 -18 22 M0 18 Q10 30 18 22" fill="none" stroke="#b75e1c" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+        <g class="callout"><circle cx="255" cy="155" r="11" fill="#fff8f0" stroke="#e8873c"/><text x="255" y="160" text-anchor="middle">03</text></g>
+        <text x="255" y="118" class="part-label" text-anchor="middle">НОС / РОТ</text>
+
+        <!-- 04 WHISKERS -->
+        <g transform="translate(705,190)" class="p" stroke="#7a6a55" stroke-width="2" stroke-linecap="round" fill="none">
+          <path d="M-40 -18 L30 -34 M-40 -6 L34 -10 M-40 6 L34 8 M-40 18 L28 30"/>
+          <path d="M40 -18 L-30 -34 M40 -6 L-34 -10 M40 6 L-34 8 M40 18 L-28 30"/>
+        </g>
+        <g class="callout"><circle cx="705" cy="190" r="11" fill="#fff8f0" stroke="#e8873c"/><text x="705" y="195" text-anchor="middle">04</text></g>
+        <text x="705" y="150" class="part-label" text-anchor="middle">УСЫ · 8 шт.</text>
+
+        <!-- 05 HEAD SHELL -->
+        <g transform="translate(430,290)" class="p">
+          <path d="M-74 10 Q-74 -62 0 -62 Q74 -62 74 10 Q74 66 0 70 Q-74 66 -74 10 Z"
+                fill="url(#fur)" stroke="#b75e1c" stroke-width="2.5"/>
+          <path d="M-74 4 Q-74 -56 0 -56 Q74 -56 74 4" class="seam"/>
+          <ellipse cx="-30" cy="22" rx="12" ry="8" fill="#f7c7a6" opacity=".8"/>
+          <ellipse cx="30" cy="22" rx="12" ry="8" fill="#f7c7a6" opacity=".8"/>
+        </g>
+        <g class="callout"><circle cx="430" cy="290" r="11" fill="#fff8f0" stroke="#e8873c"/><text x="430" y="295" text-anchor="middle">05</text></g>
+        <text x="430" y="212" class="part-label" text-anchor="middle">КОРПУС ГОЛОВЫ</text>
+
+        <!-- 06 COLLAR + BELL -->
+        <g transform="translate(655,305)" class="p">
+          <path d="M-46 -6 Q0 26 46 -6 L46 8 Q0 40 -46 8 Z" fill="#3f6f78" stroke="#2c4f56" stroke-width="2"/>
+          <circle cx="0" cy="28" r="11" fill="#f2c14e" stroke="#b98b20" stroke-width="2"/>
+          <circle cx="0" cy="28" r="3" fill="#8a6512"/>
+          <path d="M0 39 v5" stroke="#8a6512" stroke-width="2"/>
+        </g>
+        <g class="callout"><circle cx="655" cy="305" r="11" fill="#fff8f0" stroke="#e8873c"/><text x="655" y="310" text-anchor="middle">06</text></g>
+        <text x="655" y="264" class="part-label" text-anchor="middle">ОШЕЙНИК + КОЛЬЧИК</text>
+
+        <!-- 07 TORSO -->
+        <g transform="translate(430,430)" class="p">
+          <ellipse cx="0" cy="0" rx="96" ry="70" fill="url(#fur)" stroke="#b75e1c" stroke-width="2.5"/>
+          <path d="M-96 0 Q0 44 96 0" class="seam"/>
+          <path d="M-70 -34 Q-40 -52 -8 -46" fill="none" stroke="#f7c7a6" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+          <path d="M34 -46 Q62 -48 78 -30" fill="none" stroke="#cf6d22" stroke-width="7" stroke-linecap="round" opacity=".6"/>
+        </g>
+        <g class="callout"><circle cx="430" cy="430" r="11" fill="#fff8f0" stroke="#e8873c"/><text x="430" y="435" text-anchor="middle">07</text></g>
+        <text x="430" y="540" class="part-label" text-anchor="middle">ТУЛОВИЩЕ</text>
+
+        <!-- 08 MOUSE-TOY "ENGINE" -->
+        <g transform="translate(748,430)" class="p">
+          <ellipse cx="0" cy="0" rx="26" ry="18" fill="#b9b4a6" stroke="#7a7566" stroke-width="2"/>
+          <circle cx="-16" cy="-12" r="8" fill="#c9c4b6" stroke="#7a7566" stroke-width="1.6"/>
+          <circle cx="14" cy="-12" r="8" fill="#c9c4b6" stroke="#7a7566" stroke-width="1.6"/>
+          <circle cx="-6" cy="-2" r="2" fill="#2b2b2b"/><circle cx="8" cy="-2" r="2" fill="#2b2b2b"/>
+          <path d="M26 4 Q44 10 40 24" fill="none" stroke="#7a7566" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="-2" cy="7" r="2.4" fill="#d9738a"/>
+        </g>
+        <g class="callout"><circle cx="748" cy="430" r="11" fill="#fff8f0" stroke="#e8873c"/><text x="748" y="435" text-anchor="middle">08</text></g>
+        <text x="748" y="480" class="part-label" text-anchor="middle">«ДВИГАТЕЛЬ» · МЫШКА</text>
+
+        <!-- 09 FRONT LEGS -->
+        <g transform="translate(205,500)" class="p">
+          <rect x="-34" y="-46" width="26" height="92" rx="13" fill="url(#furDark)" stroke="#b75e1c" stroke-width="2"/>
+          <rect x="6" y="-46" width="26" height="92" rx="13" fill="url(#furDark)" stroke="#b75e1c" stroke-width="2"/>
+          <path d="M-34 6 h26 M6 6 h26" class="seam"/>
+        </g>
+        <g class="callout"><circle cx="205" cy="500" r="11" fill="#fff8f0" stroke="#e8873c"/><text x="205" y="505" text-anchor="middle">09</text></g>
+        <text x="205" y="590" class="part-label" text-anchor="middle">ПЕРЕДНИЕ ЛАПЫ · 2 шт.</text>
+
+        <!-- 10 HIND LEGS -->
+        <g transform="translate(690,545)" class="p">
+          <path d="M-48 -60 Q-58 -6 -30 34 Q-10 60 6 34 Q22 6 6 -60 Z" fill="url(#furDark)" stroke="#b75e1c" stroke-width="2"/>
+          <path d="M14 -60 Q4 -6 32 34 Q52 60 68 34 Q84 6 68 -60 Z" fill="url(#furDark)" stroke="#b75e1c" stroke-width="2"/>
+        </g>
+        <g class="callout"><circle cx="690" cy="545" r="11" fill="#fff8f0" stroke="#e8873c"/><text x="690" y="550" text-anchor="middle">10</text></g>
+        <text x="690" y="625" class="part-label" text-anchor="middle">ЗАДНИЕ ЛАПЫ · 2 шт.</text>
+
+        <!-- 11 PAWS -->
+        <g transform="translate(430,645)" class="p">
+          <ellipse cx="-24" cy="0" rx="20" ry="14" fill="#f6b97a" stroke="#b75e1c" stroke-width="2"/>
+          <ellipse cx="24" cy="0" rx="20" ry="14" fill="#f6b97a" stroke="#b75e1c" stroke-width="2"/>
+          <g stroke="#cf6d22" stroke-width="1.4"><path d="M-30 -6 v12 M-24 -8 v14 M-18 -6 v12 M18 -6 v12 M24 -8 v14 M30 -6 v12"/></g>
+        </g>
+        <g class="callout"><circle cx="430" cy="645" r="11" fill="#fff8f0" stroke="#e8873c"/><text x="430" y="650" text-anchor="middle">11</text></g>
+        <text x="430" y="680" class="part-label" text-anchor="middle">ЛАПКИ (ПОДУШЕЧКИ)</text>
+
+        <!-- 12 TAIL -->
+        <g transform="translate(790,610)" class="p">
+          <path d="M0 0 Q70 -6 66 -70 Q62 -120 18 -128 Q-14 -132 -20 -104"
+                fill="none" stroke="#b75e1c" stroke-width="22" stroke-linecap="round"/>
+          <path d="M0 0 Q70 -6 66 -70 Q62 -120 18 -128 Q-14 -132 -20 -104"
+                fill="none" stroke="url(#fur)" stroke-width="16" stroke-linecap="round"/>
+          <path d="M-20 -104 Q-24 -88 -12 -80" fill="none" stroke="#cf6d22" stroke-width="16" stroke-linecap="round"/>
+        </g>
+        <g class="callout"><circle cx="790" cy="610" r="11" fill="#fff8f0" stroke="#e8873c"/><text x="790" y="615" text-anchor="middle">12</text></g>
+        <text x="812" y="700" class="part-label" text-anchor="end">ХВОСТ · 1 шт.</text>
+      </svg>
+    </section>
+
+    <aside class="legend">
+      <h2>Спецификация parts</h2>
+      <p class="hint">Пунктирные линии показывают направление сборки. Серый контур в центре — положение деталей в собранном виде.</p>
+      <ol class="parts">
+        <li>Уши<span>2 шт. · listening module</span></li>
+        <li>Глаза<span>2 шт. · optical sensor</span></li>
+        <li>Нос / рот<span>1 компл. · sniff unit</span></li>
+        <li>Усы<span>8 шт. · proximity sensor</span></li>
+        <li>Корпус головы<span>head shell</span></li>
+        <li>Ошейник + кольчик<span>collar &amp; bell</span></li>
+        <li>Туловище<span>main body</span></li>
+        <li>«Двигатель» — мышка<span>internal drive</span></li>
+        <li>Передние лапы<span>2 шт. · forelegs</span></li>
+        <li>Задние лапы<span>2 шт. · hindlegs</span></li>
+        <li>Лапки / подушечки<span>paw pads</span></li>
+        <li>Хвост<span>1 шт. · balance unit</span></li>
+      </ol>
+      <div class="notes">
+        <b>ПРИМЕЧАНИЕ:</b> при сборке соблюдать последовательность 05→07→09/10→11→12. Не overdue кормить до полной сборки. Гарантия не распространяется на похищенные носки.
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <span class="blk">ЧЕРТЁЖ № CAT-001</span>
+    <span>ИЗДЕЛИЕ: КОТ ДОМАШНИЙ · EXPLODED VIEW · МАСШТАБ УСЛОВНЫЙ</span>
+    <span class="blk">© 2026 · ЛИСТ 1/1</span>
+  </footer>
+</div>
+</body>
+</html>

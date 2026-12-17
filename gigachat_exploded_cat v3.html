@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ДВК-014 · Кот · Взрыв-схема (сборка к центру)</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #e9edf1; color: #1c2430;
+    font-family: "JetBrains Mono", "Consolas", "Courier New", monospace;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px 12px 56px; gap: 12px;
+  }
+  .title { text-align: center; letter-spacing: .12em; text-transform: uppercase; font-size: 12px; color: #5a6678; }
+  .sheet { background: #fffdf8; border: 1px solid #2b3648; box-shadow: 0 10px 34px rgba(28,36,48,.16); }
+  .sheet:hover { box-shadow: 0 14px 44px rgba(28,36,48,.26); }
+  svg { display: block; cursor: pointer; }
+  .part { cursor: pointer; transition: opacity .18s ease; }
+  .part:hover { opacity: .45; }
+  .part .fill { fill: #f2efe9; stroke: #23303f; stroke-width: 2.2; stroke-linejoin: round; }
+  .part .accent { fill: #b35c3d; stroke: none; }
+  .part .nose { fill: #7a4a33; }
+  .dash { stroke: #8a97a8; stroke-width: 1.2; fill: none; stroke-dasharray: 6 5; }
+  .lead { stroke: #b35c3d; stroke-width: 1.4; fill: none; stroke-dasharray: 3 4; }
+  .lbl { font-size: 13px; fill: #1c2430; letter-spacing: .03em; }
+  .lbl .key { fill: #b35c3d; font-weight: 700; }
+  .ghost { fill: none; stroke: #c3ccd6; stroke-width: 1.4; stroke-dasharray: 4 4; opacity: .6; }
+  .foot { font-size: 10.5px; fill: #5a6678; letter-spacing: .1em; text-transform: uppercase; }
+  .frame { fill: none; }
+  .frame-outer { stroke: #1c2430; stroke-width: 2.2; }
+  .frame-inner { stroke: #1c2430; stroke-width: 1.1; }
+  .zone { stroke: #1c2430; stroke-width: .9; }
+  .stamp { stroke: #1c2430; stroke-width: 1.1; fill: #fffdf8; }
+  .stamp-t { font-size: 11px; fill: #1c2430; letter-spacing: .04em; }
+  .stamp-s { font-size: 9.5px; fill: #465366; letter-spacing: .05em; }
+</style>
+</head>
+<body>
+  <div class="title"><span style="color:#b35c3d;margin-right:8px">ДВК-014</span>КОТ · ВЗРЫВ-СХЕМА · СБОРКА К ЦЕНТРУ · РАМКА ПО ЕСКД (ГОСТ 2.104)</div>
+  <div class="sheet" id="sheet">
+    <svg viewBox="0 0 900 760" width="900" height="760" role="img" aria-label="Взрыв-схема кота: рамка по ЕСКД, подписи на русском, детали съезжаются к центру">
+      <!-- сборочная ось -->
+      <line x1="450" y1="42" x2="450" y2="712" class="ghost" />
+      <g class="part move" id="part-ear-l"><animateTransform attributeName="transform" type="translate" values="0 0; 83 235; 83 235; 0 0" keyTimes="0; 0.28; 0.68; 1" dur="5s" begin="0s; sheet.click" repeatCount="indefinite" fill="freeze" /><polyline points="300,60 345,120 285,150 300,60" class="fill" /><line x1="300" y1="60" x2="348" y2="122" class="lead" /><text x="250" y="96" class="lbl" text-anchor="start"><tspan class="key">01</tspan>&nbsp; 01   УХО / ЛЕВОЕ</text></g>
+      <g class="part move" id="part-ear-r"><animateTransform attributeName="transform" type="translate" values="0 0; -83 235; -83 235; 0 0" keyTimes="0; 0.28; 0.68; 1" dur="5s" begin="0s; sheet.click" repeatCount="indefinite" fill="freeze" /><polyline points="600,60 555,120 615,150 600,60" class="fill" /><line x1="600" y1="60" x2="552" y2="122" class="lead" /><text x="604" y="96" class="lbl" text-anchor="start"><tspan class="key">02</tspan>&nbsp; 02   УХО / ПРАВОЕ</text></g>
+      <g class="part move" id="part-head"><animateTransform attributeName="transform" type="translate" values="0 0; 0 134; 0 134; 0 0" keyTimes="0; 0.28; 0.68; 1" dur="5s" begin="0s; sheet.click" repeatCount="indefinite" fill="freeze" /><circle cx="450" cy="230" r="58" class="fill" /><circle cx="422" cy="218" r="7" class="accent" /><circle cx="478" cy="218" r="7" class="accent" /><ellipse cx="450" cy="252" rx="13" ry="8" class="nose" /><path d="M432 260 Q450 272 468 260" fill="none" stroke="#7a4a33" stroke-width="2.5" /><line x1="418" y1="256" x2="400" y2="262" stroke="#7a4a33" stroke-width="2" /><line x1="482" y1="256" x2="500" y2="262" stroke="#7a4a33" stroke-width="2" /><line x1="476" y1="246" x2="486" y2="238" class="lead" /><text x="490" y="244" class="lbl" text-anchor="start"><tspan class="key">03</tspan>&nbsp; 03   ГОЛОВА</text></g>
+      <g class="part move" id="part-leg-fl"><animateTransform attributeName="transform" type="translate" values="0 0; 0 102; 0 102; 0 0" keyTimes="0; 0.28; 0.68; 1" dur="5s" begin="0s; sheet.click" repeatCount="indefinite" fill="freeze" /><rect x="328" y="320" width="26" height="74" rx="12" class="fill" /><circle cx="341" cy="400" r="9" class="fill" /><line x1="341" y1="320" x2="341" y2="406" class="lead" /><text x="228" y="378" class="lbl" text-anchor="start"><tspan class="key">04</tspan>&nbsp; 04   ЛАПА / ПЕРЕДНЯЯ-ЛЕВАЯ</text></g>
+      <g class="part move" id="part-leg-fr"><animateTransform attributeName="transform" type="translate" values="0 0; 0 102; 0 102; 0 0" keyTimes="0; 0.28; 0.68; 1" dur="5s" begin="0s; sheet.click" repeatCount="indefinite" fill="freeze" /><rect x="546" y="320" width="26" height="74" rx="12" class="fill" /><circle cx="559" cy="400" r="9" class="fill" /><line x1="559" y1="320" x2="559" y2="406" class="lead" /><text x="586" y="378" class="lbl" text-anchor="start"><tspan class="key">05</tspan>&nbsp; 05   ЛАПА / ПЕРЕДНЯЯ-ПРАВАЯ</text></g>
+      <g class="part" id="part-body"><ellipse cx="450" cy="500" rx="96" ry="78" class="fill" /><path d="M370 470 Q450 560 530 470" fill="none" stroke="#8a97a8" stroke-width="2" stroke-dasharray="5 4" /><text x="558" y="470" class="lbl" text-anchor="start"><tspan class="key">06</tspan>&nbsp; 06   ТУЛОВИЩЕ — ОСЬ СБОРКИ (НЕПОДВИЖНО)</text></g>
+      <g class="part move" id="part-tail"><animateTransform attributeName="transform" type="translate" values="0 0; -40 30; -40 30; 0 0" keyTimes="0; 0.28; 0.68; 1" dur="5s" begin="0s; sheet.click" repeatCount="indefinite" fill="freeze" /><path d="M585 470 C640 440 680 470 700 520" fill="none" stroke="#2b3648" stroke-width="24" stroke-linecap="round" /><path d="M692 512 Q704 526 696 538" fill="none" stroke="#b35c3d" stroke-width="2.5" /><line x1="700" y1="520" x2="716" y2="502" class="lead" /><text x="722" y="506" class="lbl" text-anchor="start"><tspan class="key">07</tspan>&nbsp; 07   ХВОСТ</text></g>
+      <g class="part move" id="part-leg-bl"><animateTransform attributeName="transform" type="translate" values="0 0; 0 -34; 0 -34; 0 0" keyTimes="0; 0.28; 0.68; 1" dur="5s" begin="0s; sheet.click" repeatCount="indefinite" fill="freeze" /><rect x="346" y="612" width="28" height="70" rx="12" class="fill" /><circle cx="360" cy="688" r="10" class="fill" /><line x1="360" y1="612" x2="360" y2="690" class="lead" /><text x="228" y="666" class="lbl" text-anchor="start"><tspan class="key">08</tspan>&nbsp; 08   ЛАПА / ЗАДНЯЯ-ЛЕВАЯ</text></g>
+      <g class="part move" id="part-leg-br"><animateTransform attributeName="transform" type="translate" values="0 0; 0 -34; 0 -34; 0 0" keyTimes="0; 0.28; 0.68; 1" dur="5s" begin="0s; sheet.click" repeatCount="indefinite" fill="freeze" /><rect x="526" y="612" width="28" height="70" rx="12" class="fill" /><circle cx="540" cy="688" r="10" class="fill" /><line x1="540" y1="612" x2="540" y2="690" class="lead" /><text x="572" y="666" class="lbl" text-anchor="start"><tspan class="key">09</tspan>&nbsp; 09   ЛАПА / ЗАДНЯЯ-ПРАВАЯ</text></g>
+      <!-- выносные пунктиры к оси -->
+      <line x1="345" y1="120" x2="450" y2="150" class="dash" />
+<line x1="555" y1="120" x2="450" y2="150" class="dash" />
+<line x1="450" y1="288" x2="450" y2="320" class="dash" />
+<line x1="341" y1="400" x2="354" y2="470" class="dash" />
+<line x1="559" y1="400" x2="546" y2="470" class="dash" />
+<line x1="700" y1="520" x2="546" y2="500" class="dash" />
+<line x1="360" y1="688" x2="450" y2="688" class="dash" />
+<line x1="540" y1="688" x2="450" y2="688" class="dash" />
+      <!-- рамка по ЕСКД + основная надпись -->
+      <rect x="18"  y="18"  width="864" height="724" class="frame frame-outer" />
+<rect x="58"  y="42"  width="790" height="670" class="frame frame-inner" />
+<text x="72" y="66" class="foot">ФОРМАТ А4</text>
+<line x1="58" y1="42" x2="100" y2="42" class="zone" /><line x1="58" y1="42" x2="58" y2="84" class="zone" />
+<line x1="848" y1="712" x2="848" y2="670" class="zone" /><line x1="848" y1="712" x2="806" y2="712" class="zone" />
+<rect x="578" y="642" width="270" height="70" class="stamp" />
+<line x1="700" y1="642" x2="700" y2="712" class="stamp" />
+<line x1="578" y1="664" x2="848" y2="664" class="stamp" />
+<line x1="578" y1="687" x2="848" y2="687" class="stamp" />
+<line x1="780" y1="664" x2="780" y2="712" class="stamp" />
+<text x="586" y="657" class="stamp-t">КОТ · ВЗРЫВ-СХЕМА · СБОРКА К ЦЕНТРУ</text>
+<text x="708" y="657" class="stamp-t">ДВК-014</text>
+<text x="586" y="680" class="stamp-s">РАЗРАБ. / 17.12.2026</text>
+<text x="708" y="680" class="stamp-s">МАСШТАБ 1:1</text>
+<text x="586" y="703" class="stamp-s">ЛИСТ 1 / ЛИСТОВ 1</text>
+<text x="788" y="703" class="stamp-s">ФОРМАТ А4</text>
+<text x="72" y="706" class="foot">9 ДЕТАЛЕЙ · 0 КРЕПЁЖНЫХ ЭЛЕМЕНТОВ · ЦИКЛ 5 С · КЛИК ПО ЛИСТУ — ПЕРЕЗАПУСК</text>
+    </svg>
+  </div>
+</body>
+</html>

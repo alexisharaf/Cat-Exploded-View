@@ -39,6 +39,8 @@
 
 [Google v3](cat_exploded_view-v3.html)
 
+[Claude-haiku 5.5](haiku-cat-exploded-view.html)
+
 
 
 

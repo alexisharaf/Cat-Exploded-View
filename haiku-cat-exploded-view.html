@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Взрыв-схема кота</title>
+<style>
+  :root {
+    --bg: #f4eee3;
+    --card: #fffcf6;
+    --ink: #2d2319;
+    --muted: #7d6b57;
+    --line: #ebe0cd;
+    --accent: #e0772c;
+    --hl: #ffb24d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(1200px 700px at 15% -10%, #fffaf0, var(--bg));
+  }
+  header { padding: 28px 40px 0; }
+  h1 { margin: 0; font-size: 30px; }
+  header p { margin: 6px 0 0; color: var(--muted); }
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 24px;
+    align-items: start;
+    padding: 20px 40px 40px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(90, 60, 25, .12);
+  }
+  .stage { position: sticky; top: 20px; overflow: hidden; }
+  .stage > svg { display: block; width: 100%; height: auto; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+    padding: 14px 20px 18px;
+    border-top: 1px solid var(--line);
+  }
+  .slider { display: flex; flex: 1 1 280px; align-items: center; gap: 10px; font-size: 14px; }
+  .slider input { flex: 1; accent-color: var(--accent); }
+  .slider output { min-width: 46px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .buttons { display: flex; gap: 8px; }
+  button {
+    padding: 9px 16px;
+    border: 1px solid #d8c7ab;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:hover { filter: brightness(.96); }
+  .layers { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; }
+  .layers label { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+  .layers input { accent-color: var(--accent); }
+
+  #cat .caption { font: 600 14px "Segoe UI", system-ui, sans-serif; letter-spacing: .12em; fill: #a08d6c; }
+  #cat .part, #cat .badge, #cat .guide { transition: transform .8s cubic-bezier(.2, .8, .2, 1), opacity .4s ease; }
+  #cat.dragging .part, #cat.dragging .badge, #cat.dragging .guide { transition: none; }
+  #cat .guide { stroke: #8a7559; stroke-width: 1.5; stroke-dasharray: 5 6; opacity: .6; pointer-events: none; }
+  #cat .part:hover > g, #cat .part.hl > g { filter: url(#glow); }
+  #cat .badge circle { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+  #cat .badge text { font: 700 14px "Segoe UI", system-ui, sans-serif; fill: var(--ink); text-anchor: middle; }
+  #cat .badge.hl circle { fill: var(--hl); }
+  #cat .badge.layer-bone, #cat .badge.layer-organ { opacity: min(1, calc(var(--k, 0) * 2.5)); }
+  #cat.hide-skin .layer-skin, #cat.hide-bone .layer-bone, #cat.hide-organ .layer-organ { opacity: 0; pointer-events: none; }
+
+  .legend-card { padding: 20px 22px 24px; }
+  .legend-card h2 { margin: 0; font-size: 20px; }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .group-title { margin: 18px 0 6px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .legend { margin: 0; padding: 0; list-style: none; }
+  .legend li { display: flex; gap: 12px; padding: 7px 8px; border-radius: 10px; transition: background .2s; }
+  .legend li.hl { background: #fff0dc; }
+  .num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .legend li.hl .num { background: var(--hl); }
+  .legend b { display: block; font-size: 15px; font-weight: 600; }
+  .legend small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.35; }
+  .note { margin: 16px 0 0; color: var(--muted); font-size: 12px; }
+
+  @media (max-width: 980px) {
+    header { padding: 20px 16px 0; }
+    main { grid-template-columns: 1fr; padding: 16px; }
+    .stage { position: static; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Взрыв-схема кота</h1>
+  <p>Анатомия домашней кошки в разобранном виде. Наведите курсор на деталь или номер, чтобы подсветить её.</p>
+</header>
+<main>
+  <section class="card stage">
+    <svg id="cat" viewBox="0 0 1200 860" role="img" aria-label="Взрыв-схема кота">
+      <defs>
+        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M40 0H0V40" fill="none" stroke="#ece2cf"/>
+        </pattern>
+        <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#ff9a2e" flood-opacity=".9"/>
+        </filter>
+      </defs>
+      <rect width="1200" height="860" fill="url(#grid)"/>
+      <text class="caption" x="36" y="44">ВИД СПЕРЕДИ</text>
+      <ellipse cx="600" cy="792" rx="260" ry="16" fill="#3b2a1a" opacity=".12"/>
+      <g id="guides"></g>
+      <g id="parts"></g>
+      <g id="badges"></g>
+    </svg>
+    <div class="toolbar">
+      <label class="slider">Разборка
+        <input id="range" type="range" min="0" max="100" value="100">
+        <output id="value">100%</output>
+      </label>
+      <div class="buttons">
+        <button id="assemble" type="button">Собрать</button>
+        <button id="explode" class="primary" type="button">Разобрать</button>
+      </div>
+      <div class="layers">
+        <label><input type="checkbox" data-layer="skin" checked>Кожа</label>
+        <label><input type="checkbox" data-layer="bone" checked>Скелет</label>
+        <label><input type="checkbox" data-layer="organ" checked>Органы</label>
+      </div>
+    </div>
+  </section>
+  <aside class="card legend-card">
+    <h2>Спецификация</h2>
+    <p class="sub">Номера на схеме совпадают с номерами в списке.</p>
+    <div id="legend"></div>
+    <p class="note">Схема условная: пропорции и расположение органов упрощены.</p>
+  </aside>
+</main>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const MIRROR = 'matrix(-1 0 0 1 1200 0)';
+const TAIL = 'M668,752 C770,800 862,772 864,684 C866,622 836,590 806,604';
+const GUT = 'M516,652 C534,630 556,676 576,654 S618,630 638,656 S676,676 690,650';
+const FEMUR = 'M546,600 Q530,660 508,712';
+const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
+
+const PARTS = [
+  { num: 13, layer: 'bone', name: 'Таз', desc: 'Опора для задних лап', dx: 0, dy: 30, badge: [600, 700], svg: `
+    <g fill="#f6efdc" stroke="#8c7b5c" stroke-width="3">
+      <ellipse cx="552" cy="690" rx="46" ry="26"/>
+      <ellipse cx="648" cy="690" rx="46" ry="26"/>
+      <rect x="588" y="650" width="24" height="60" rx="10"/>
+    </g>` },
+  { num: 14, layer: 'bone', pair: true, name: 'Бедренные кости', desc: 'Рычаги задних лап для прыжка', dx: 20, dy: 50, badge: [528, 658], svg: `
+    <path d="${FEMUR}" fill="none" stroke="#8c7b5c" stroke-width="24" stroke-linecap="round"/>
+    <path d="${FEMUR}" fill="none" stroke="#f6efdc" stroke-width="16" stroke-linecap="round"/>` },
+  { num: 11, layer: 'bone', name: 'Позвоночник', desc: 'Около 50 позвонков: гибкость и баланс', dx: 0, dy: 0, badge: [636, 392], svg: `
+    <g fill="#f6efdc" stroke="#8c7b5c" stroke-width="2.5">${repeat(14, i => `<rect x="586" y="${366 + i * 24}" width="28" height="18" rx="7"/>`)}</g>` },
+  { num: 16, layer: 'organ', pair: true, name: 'Лёгкие', desc: 'Дыхание: кислород уходит в кровь', dx: 0, dy: 0, badge: [536, 528], svg: `
+    <path d="M580,426 C556,418 526,424 514,446 C502,470 496,520 512,560 C528,582 560,580 576,562 C588,548 588,520 586,486 C584,456 592,432 580,426 Z" fill="#f3a1ab" stroke="#9b3c4b" stroke-width="3"/>
+    <path d="M540,440 Q528,470 540,504" fill="none" stroke="#9b3c4b" stroke-width="2.2" stroke-linecap="round"/>` },
+  { num: 12, layer: 'bone', pair: true, name: 'Рёбра', desc: '13 пар рёбер защищают лёгкие и сердце', dx: 0, dy: 0, badge: [500, 470], svg: repeat(6, i => {
+    const y = 430 + i * 34;
+    const d = `M596,${y} C562,${y - 12} 530,${y - 6} 500,${y + 36}`;
+    return `<path d="${d}" fill="none" stroke="#8c7b5c" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f6efdc" stroke-width="5" stroke-linecap="round"/>`;
+  }) },
+  { num: 17, layer: 'organ', name: 'Сердце', desc: 'В покое 140–220 ударов в минуту', dx: 0, dy: -30, badge: [640, 500], svg: `
+    <path d="M600,440 C604,422 614,414 626,412" fill="none" stroke="#7a1a24" stroke-width="6" stroke-linecap="round"/>
+    <path d="M592,502 C560,478 550,444 568,436 C580,430 590,442 592,452 C594,442 604,430 616,436 C634,444 624,478 592,502 Z" fill="#c9303d" stroke="#5c0f19" stroke-width="3" stroke-linejoin="round"/>` },
+  { num: 18, layer: 'organ', name: 'Печень', desc: 'Очищает кровь, вырабатывает желчь', dx: 0, dy: 15, badge: [706, 600], svg: `
+    <path d="M614,582 C636,558 690,552 716,572 C732,586 722,614 696,622 C670,628 640,626 620,616 C608,610 606,592 614,582 Z" fill="#8b3a2b" stroke="#3e140e" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M650,590 q16,8 32,0" fill="none" stroke="#3e140e" stroke-width="2" stroke-linecap="round"/>` },
+  { num: 19, layer: 'organ', name: 'Желудок', desc: 'Переваривает в основном мясную пищу', dx: -25, dy: 15, badge: [540, 606], svg: `
+    <path d="M586,566 C560,556 520,566 512,596 C506,620 528,638 556,632 C582,626 592,608 586,584 Z" fill="#e8a07d" stroke="#7a3b1d" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M534,600 q18,-10 36,4" fill="none" stroke="#7a3b1d" stroke-width="2" stroke-linecap="round"/>` },
+  { num: 20, layer: 'organ', name: 'Кишечник', desc: 'Всасывает питательные вещества', dx: 0, dy: 50, badge: [650, 700], svg: `
+    <path d="${GUT}" fill="none" stroke="#9a4f3b" stroke-width="22" stroke-linecap="round"/>
+    <path d="${GUT}" fill="none" stroke="#f3b9a4" stroke-width="15" stroke-linecap="round"/>` },
+  { num: 10, layer: 'bone', name: 'Череп', desc: 'Защищает мозг и органы чувств', dx: 0, dy: 0, badge: [510, 300], svg: `
+    <path d="M600,222 C642,222 668,246 672,284 C676,316 664,336 646,348 C634,356 620,358 600,358 C580,358 566,356 554,348 C536,336 524,316 528,284 C532,246 558,222 600,222 Z" fill="#f6efdc" stroke="#8c7b5c" stroke-width="3"/>
+    <ellipse cx="552" cy="292" rx="24" ry="20" fill="#d6c9ab" stroke="#8c7b5c" stroke-width="2"/>
+    <ellipse cx="648" cy="292" rx="24" ry="20" fill="#d6c9ab" stroke="#8c7b5c" stroke-width="2"/>
+    <path d="M594,324 H606 L600,336 Z" fill="#8c7b5c"/>` },
+  { num: 15, layer: 'organ', name: 'Мозг', desc: 'Около 30 г; управляет всем телом', dx: 0, dy: -20, badge: [692, 262], svg: `
+    <path d="M600,240 C628,240 646,258 646,280 C646,302 628,316 600,316 C572,316 554,302 554,280 C554,258 572,240 600,240 Z" fill="#f3b4cf" stroke="#8d3d62" stroke-width="2.5"/>
+    <path d="M574,272 Q588,262 600,274 Q612,262 626,272 M580,296 Q600,288 620,296" fill="none" stroke="#8d3d62" stroke-width="2" stroke-linecap="round"/>` },
+  { num: 9, layer: 'skin', name: 'Хвост', desc: 'Балансир при прыжках и поворотах', dx: 160, dy: -50, badge: [896, 650], svg: `
+    <path d="${TAIL}" fill="none" stroke="#6b3514" stroke-width="40" stroke-linecap="round"/>
+    <path d="${TAIL}" fill="none" stroke="#f0a45e" stroke-width="32" stroke-linecap="round"/>
+    <path d="${TAIL}" fill="none" stroke="#b9662b" stroke-width="32" stroke-dasharray="10 26"/>` },
+  { num: 6, layer: 'skin', pair: true, name: 'Кожа туловища', desc: 'Разрезана, чтобы показать внутренности', dx: 120, dy: 0, badge: [494, 470], svg: `
+    <path d="M600,372 C566,372 540,384 522,412 C494,452 470,520 466,580 C463,630 468,690 490,722 C512,748 556,752 600,752" fill="#f0a45e" stroke="#6b3514" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M470,470 q14,10 26,4 M468,520 q14,12 28,6 M470,570 q12,10 24,4" fill="none" stroke="#b9662b" stroke-width="6" stroke-linecap="round"/>` },
+  { num: 8, layer: 'skin', pair: true, name: 'Задние лапы', desc: 'Мощные бёдра для прыжков', dx: 200, dy: 50, badge: [440, 620], svg: `
+    <ellipse cx="528" cy="652" rx="72" ry="90" fill="#f0a45e" stroke="#6b3514" stroke-width="4"/>
+    <ellipse cx="500" cy="758" rx="50" ry="20" fill="#f0a45e" stroke="#6b3514" stroke-width="4"/>
+    <path d="M484,600 q14,22 2,46" fill="none" stroke="#b9662b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M482,764 v8 M496,768 v8 M510,768 v8" fill="none" stroke="#6b3514" stroke-width="2.5" stroke-linecap="round"/>` },
+  { num: 7, layer: 'skin', pair: true, name: 'Передние лапы', desc: 'Подушечки и втяжные когти', dx: 100, dy: 40, badge: [561, 650], svg: `
+    <path d="M543,540 Q543,518 561,518 Q579,518 579,540 V748 Q579,780 561,780 Q543,780 543,748 Z" fill="#f0a45e" stroke="#6b3514" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M552,768 v9 M561,771 v9 M570,768 v9" fill="none" stroke="#6b3514" stroke-width="2.5" stroke-linecap="round"/>` },
+  { num: 2, layer: 'skin', pair: true, name: 'Уши', desc: 'Хрящевой каркас под мехом; слышат ультразвук', dx: 170, dy: -80, badge: [452, 150], svg: `
+    <path d="M488,236 C482,196 472,146 466,104 Q464,90 478,96 C512,116 540,148 556,176 Z" fill="#f0a45e" stroke="#6b3514" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M500,222 C496,190 490,156 486,128 Q486,118 496,122 C518,136 536,156 546,174 Z" fill="#f5a3b1"/>` },
+  { num: 1, layer: 'skin', name: 'Кожа головы', desc: 'Шерсть и кожа защищают череп и мозг', dx: 0, dy: -170, badge: [690, 226], svg: `
+    <path d="M600,190 C668,190 722,222 726,290 C730,345 700,372 660,388 C640,396 620,398 600,398 C580,398 560,396 540,388 C500,372 470,345 474,290 C478,222 532,190 600,190 Z" fill="#f0a45e" stroke="#6b3514" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M600,200 V234 M577,204 L583,230 M623,204 L617,230 M484,312 q18,-8 32,2 M716,312 q-18,-8 -32,2" fill="none" stroke="#b9662b" stroke-width="7" stroke-linecap="round"/>` },
+  { num: 3, layer: 'skin', pair: true, name: 'Глаза', desc: 'Хорошо видят в сумерках; зрачки-щёлки на свету', dx: 140, dy: -20, badge: [510, 262], svg: `
+    <path d="M522,292 Q550,266 578,292 Q550,318 522,292 Z" fill="#9ed67f" stroke="#29401f" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="550" cy="292" rx="5" ry="12" fill="#141414"/>
+    <circle cx="553" cy="285" r="2.6" fill="#fff"/>` },
+  { num: 4, layer: 'skin', name: 'Нос и рот', desc: 'Обоняние: рот приоткрывается, чтобы поймать запах', dx: 0, dy: 0, badge: [640, 336], svg: `
+    <path d="M588,318 Q600,314 612,318 Q606,332 600,336 Q594,332 588,318 Z" fill="#ea8ea0" stroke="#6b3514" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M600,336 Q596,350 584,348 M600,336 Q604,350 616,348" fill="none" stroke="#6b3514" stroke-width="3" stroke-linecap="round"/>` },
+  { num: 5, layer: 'skin', pair: true, name: 'Усы', desc: 'Вибриссы: чувствуют малейшие движения воздуха', dx: 170, dy: -30, badge: [392, 318], svg: `
+    <path d="M556,334 L416,316 M556,342 L414,344 M556,350 L420,372" fill="none" stroke="#3b2412" stroke-width="2.2" stroke-linecap="round"/>` },
+];
+
+const svgRoot = document.getElementById('cat');
+const guideLayer = document.getElementById('guides');
+const partsLayer = document.getElementById('parts');
+const badgeLayer = document.getElementById('badges');
+const slider = document.getElementById('range');
+const output = document.getElementById('value');
+const legend = document.getElementById('legend');
+const items = [];
+
+function el(tag, attrs, parent) {
+  const node = document.createElementNS(NS, tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  parent.appendChild(node);
+  return node;
+}
+
+PARTS.forEach(p => {
+  (p.pair ? [-1, 1] : [1]).forEach(side => {
+    const mirrored = p.pair && side === 1;
+    const x = mirrored ? 1200 - p.badge[0] : p.badge[0];
+    const y = p.badge[1];
+    const dx = p.dx * (p.pair ? side : 1);
+    const part = el('g', { class: `part layer-${p.layer}`, 'data-num': p.num }, partsLayer);
+    el('title', {}, part).textContent = p.name;
+    el('g', mirrored ? { transform: MIRROR } : {}, part).innerHTML = p.svg;
+    const guide = el('line', { x1: x, y1: y, x2: x + dx, y2: y + p.dy, class: `guide layer-${p.layer}` }, guideLayer);
+    const badge = el('g', { class: `badge layer-${p.layer}`, 'data-num': p.num }, badgeLayer);
+    el('circle', { cx: x, cy: y, r: 14 }, badge);
+    el('text', { x, y, dy: '.35em' }, badge).textContent = p.num;
+    items.push({ part, badge, guide, x, y, dx, dy: p.dy });
+  });
+});
+
+function explode(k) {
+  svgRoot.style.setProperty('--k', k);
+  for (const { part, badge, guide, x, y, dx, dy } of items) {
+    const transform = `translate(${dx * k}px, ${dy * k}px)`;
+    part.style.transform = transform;
+    badge.style.transform = transform;
+    guide.style.transformOrigin = `${x}px ${y}px`;
+    guide.style.transform = `scale(${k})`;
+  }
+  slider.value = Math.round(k * 100);
+  output.textContent = `${Math.round(k * 100)}%`;
+}
+
+function setLevel(k) {
+  svgRoot.classList.remove('dragging');
+  explode(k);
+}
+
+svgRoot.classList.add('dragging');
+explode(0);
+setTimeout(() => {
+  svgRoot.classList.remove('dragging');
+  void svgRoot.getBoundingClientRect();
+  explode(1);
+}, 400);
+
+slider.addEventListener('pointerdown', () => svgRoot.classList.add('dragging'));
+slider.addEventListener('input', () => explode(slider.value / 100));
+window.addEventListener('pointerup', () => svgRoot.classList.remove('dragging'));
+document.getElementById('explode').addEventListener('click', () => setLevel(1));
+document.getElementById('assemble').addEventListener('click', () => setLevel(0));
+
+document.querySelectorAll('[data-layer]').forEach(box => {
+  box.addEventListener('change', () => svgRoot.classList.toggle(`hide-${box.dataset.layer}`, !box.checked));
+});
+
+[['skin', 'Кожа и шерсть'], ['bone', 'Скелет'], ['organ', 'Внутренние органы']].forEach(([layer, title]) => {
+  const heading = document.createElement('div');
+  heading.className = 'group-title';
+  heading.textContent = title;
+  const list = document.createElement('ul');
+  list.className = 'legend';
+  PARTS.filter(p => p.layer === layer)
+    .sort((a, b) => a.num - b.num)
+    .forEach(p => {
+      const li = document.createElement('li');
+      li.dataset.num = p.num;
+      li.innerHTML = `<span class="num">${p.num}</span><div><b>${p.name}</b><small>${p.desc}</small></div>`;
+      list.appendChild(li);
+    });
+  legend.append(heading, list);
+});
+
+function highlight(num) {
+  document.querySelectorAll('.hl').forEach(node => node.classList.remove('hl'));
+  if (num) document.querySelectorAll(`[data-num="${num}"]`).forEach(node => node.classList.add('hl'));
+}
+legend.addEventListener('pointerover', e => {
+  const li = e.target.closest('li');
+  if (li) highlight(li.dataset.num);
+});
+legend.addEventListener('pointerleave', () => highlight(null));
+svgRoot.addEventListener('pointerover', e => {
+  const node = e.target.closest('[data-num]');
+  highlight(node ? node.dataset.num : null);
+});
+svgRoot.addEventListener('pointerleave', () => highlight(null));
+</script>
+</body>
+</html>

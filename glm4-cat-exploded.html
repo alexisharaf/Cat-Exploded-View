@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кот домашний — взрыв-схема (сборочный чертёж)</title>
+<style>
+  :root{--bg:#20242a;--bar:#2b3037;--fg:#e8e6e1;--paper:#f6f3ec;--ink:#1f2933;--accent:#e08a3c}
+  html,body{height:100%;margin:0}
+  body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);
+       font:15px/1.4 "Fira Sans","DejaVu Sans",Arimo,sans-serif;overflow:hidden}
+  .bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 16px;
+       background:var(--bar);border-bottom:1px solid #3a4049}
+  .bar h1{font-size:15px;font-weight:600;margin:0 8px 0 0;letter-spacing:.05em;text-transform:uppercase}
+  .bar label{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}
+  input[type=range]{width:220px;accent-color:var(--accent)}
+  input[type=checkbox]{accent-color:var(--accent)}
+  .bar button{background:#3a414b;color:var(--fg);border:1px solid #4a525e;border-radius:6px;
+              padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+  .bar button:hover{background:#474f5b}
+  .bar .hint{margin-left:auto;font-size:12px;color:#aab2bd}
+  #stage{flex:1;min-height:0;position:relative}
+  #sheet{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  #sheet.panning{cursor:grabbing}
+  #info{position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:6px;background:rgba(33,37,43,.92);
+        color:#f1efe9;font-size:13px;pointer-events:none;opacity:0;transition:opacity .15s;max-width:60%}
+  #info.show{opacity:1}
+  #info b{color:#ffc27a}
+
+  /* ---------- стили листа ---------- */
+  #sheet text{font-family:"Fira Sans","DejaVu Sans",Arimo,sans-serif;fill:var(--ink)}
+  .paper{fill:var(--paper)}
+  .frame{fill:none;stroke:var(--ink);stroke-width:2.5}
+  .mono{font-family:"Fira Mono","DejaVu Sans Mono",monospace}
+  .o{stroke:#2b333b;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .ghost{fill:#efebe3;stroke:#b8b1a5;stroke-width:1;stroke-dasharray:5 3}
+  .axis{stroke:#8d8d8d;stroke-width:.9;stroke-dasharray:7 5}
+  .ground{stroke:#6b6b6b;stroke-width:1.2;stroke-dasharray:28 6 4 6}
+  .guide{stroke:#555;stroke-width:1;stroke-dasharray:4 4;fill:none}
+  .leader{stroke:var(--ink);stroke-width:1.1;fill:none}
+  .balloon circle{fill:var(--paper);stroke:var(--ink);stroke-width:1.8}
+  .balloon text{font-size:20px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+  .cap{font-size:18px;letter-spacing:.08em;text-anchor:middle;font-weight:600}
+  .capline{stroke:var(--ink);stroke-width:1}
+  .tblbg{fill:#fbf9f4;stroke:var(--ink);stroke-width:1.6}
+  .tbl text{font-size:15px;dominant-baseline:central}
+  .tbl .hd{font-weight:700}
+  .tbl .c{text-anchor:middle}
+  .tbl .r{text-anchor:end}
+  .tbl line{stroke:var(--ink);stroke-width:.7}
+  .row{cursor:pointer}
+  .row .hit{fill:transparent}
+  .row.hl .hit,.row:hover .hit{fill:#ffe08a}
+  [data-part]{cursor:pointer}
+  [data-part].hl{filter:drop-shadow(0 0 3px #ff4d00) drop-shadow(0 0 1px #ff4d00)}
+  .notes text{font-size:15px}
+  .notes .t{font-size:17px;font-weight:700;letter-spacing:.06em}
+  .tb text{font-size:14px}
+  .tb .lab{font-size:12px;fill:#52606d}
+  .tb .big{font-size:19px;font-weight:700}
+  .tb .mid{font-size:15px;font-weight:600}
+  .tb line,.tb rect{stroke:var(--ink);stroke-width:1;fill:none}
+  .tb .outer{stroke-width:1.6}
+  .hidden{display:none}
+  @media print{
+    body{background:#fff;overflow:visible}
+    .bar,#info{display:none}
+    #sheet{width:100%;height:auto;cursor:default}
+    @page{size:420mm 197mm;margin:0}
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>Кот домашний · взрыв-схема</h1>
+  <label>Разборка <input id="t" type="range" min="0" max="100" value="0"> <span id="tv">0 %</span></label>
+  <button id="btnPlay" title="Анимировать разборку">▶ Разобрать</button>
+  <button id="btnFit" title="Показать лист целиком">⟲ Весь лист</button>
+  <label><input id="chkCall" type="checkbox" checked> Позиции</label>
+  <span class="hint">Колесо — масштаб · перетаскивание — лист · клик по детали или строке — приближение</span>
+</header>
+<main id="stage">
+  <svg id="sheet" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+  <div id="info"></div>
+</main>
+
+<script>
+'use strict';
+// ---------------------------------------------------------------- геометрия листа
+const W = 2560, H = 1200;       // размер листа в условных единицах
+const X0 = 230, Y0 = 160;        // начало системы координат первого слоя
+const GAP = 560, NL = 4;        // шаг разборки и число слоёв
+
+// контур кота (вид слева, морда влево, земля на y = 397)
+const SIL = 'M34 212C40 204 48 194 56 186C62 168 78 156 98 155C120 154 138 164 146 180' +
+  'C158 196 178 202 200 206C222 209 240 210 262 212C302 216 342 218 384 213C414 209 446 204 468 206' +
+  'C494 209 511 228 512 254C510 282 507 310 500 336C497 350 486 368 476 382C472 392 468 397 462 397' +
+  'L444 397C438 397 434 392 436 385C438 372 443 360 441 350C434 336 416 326 398 322' +
+  'C386 316 374 308 360 312C318 320 264 322 226 316C198 312 168 308 140 304C136 322 132 350 124 374' +
+  'C122 388 118 397 112 397L96 397C88 397 81 392 83 384C90 368 95 344 99 322C100 310 96 300 92 296' +
+  'C84 290 70 286 60 276C50 268 44 262 44 254C46 246 42 240 40 234C38 228 34 220 34 212Z';
+// хвост (уходит назад и свисает вниз)
+const TAIL = 'M468 206C500 186 538 194 550 236C560 272 561 320 552 360C548 380 542 394 534 402' +
+  'C528 400 530 380 534 362C542 320 538 276 528 246C520 226 506 226 490 244Z';
+const EAR = 'M62 176C66 144 76 112 86 98C96 104 106 130 112 160C96 156 78 162 62 176Z';
+const EAR_IN = 'M76 166C80 144 82 126 87 112C93 122 99 142 103 156C94 152 85 156 76 166Z';
+
+// ---------------------------------------------------------------- данные
+const SPEC = [
+  ['p01','ФК-01.000','Кожух меховой (корпус)','1','Ворс в 3 слоя, самоочистка'],
+  ['p02','ФК-02.010','Ухо (антенна приёмная)','2 шт.','Поворот до 180°, до 64 кГц'],
+  ['p03','ФК-02.020','Вибриссы (датчики осязания)','24 шт.','60–70 мм, не подстригать'],
+  ['p04','ФК-02.030','Глаз (ПНВ)','2 шт.','Светосила ×6, зрачок 1–14 мм'],
+  ['p05','ФК-02.040','Коготь (инструмент выдвижной)','18 шт.','Самозаточка, замена идёт'],
+  ['p06','ФК-02.050','Хвост (стабилизатор)','1 шт.','19–23 сегмента, балансировка'],
+  ['p07','ФК-03.000','Мускулатура (привод)','1 компл.','Более 500 мышц, ход бесшумный'],
+  ['p08','ФК-04.010','Череп в сборе','1 шт.','Зубов 30, смена один раз'],
+  ['p09','ФК-04.020','Позвоночник (рама)','1 шт.','53 позвонка, гибкая подвеска'],
+  ['p10','ФК-04.030','Рёбра (каркас защитный)','13 пар','Крепление шарнирное'],
+  ['p11','ФК-04.040','Конечность (опора)','4 шт.','Амортизатор / тяга'],
+  ['p12','ФК-05.010','Мозг (БЭВМ)','1 шт.','250 млн нейронов, сон 12–16 ч'],
+  ['p13','ФК-05.020','Лёгкое (воздухозаборник)','2 шт.','20–30 циклов в минуту'],
+  ['p14','ФК-05.030','Сердце (насос)','1 шт.','140–220 мин⁻¹, 9 жизней'],
+  ['p15','ФК-05.040','Печень (фильтр)','1 шт.','Регенерация предусмотрена'],
+  ['p16','ФК-05.050','Желудок (бак)','1 шт.','0,3 л, заправка 10–16 р/сут'],
+  ['p17','ФК-05.060','Кишечник (тонкий + толстый)','1 компл.','≈1,5 м, проход 12–24 ч'],
+  ['p18','ФК-05.070','Почка (фильтр тонкой очистки)','2 шт.','2 мл/кг·ч, держать в тепле'],
+  ['p19','ФК-05.080','Пузырь мочевой (приёмник)','1 шт.','Объём ≈50 см³'],
+  ['p20','ФК-05.090','Гортань (генератор мурчания)','1 шт.','25–150 Гц, самодиагностика'],
+];
+
+// позиции: деталь, слой, точка на детали при t=1, центр выноски, вектор разборки
+const CALL = [
+  ['p01',0,[330,255],[370,120],[0,0]],
+  ['p02',0,[92,60],[172,30],[0,-90]],
+  ['p03',0,[-156,100],[-160,40],[-146,-140]],
+  ['p04',0,[-60,162],[-126,224],[-140,-36]],
+  ['p05',0,[104,446],[104,506],[0,46]],
+  ['p06',0,[556,300],[566,442],[0,0]],
+  ['p07',1,[330,258],[385,120],[0,0]],
+  ['p08',2,[92,208],[46,112],[0,0]],
+  ['p09',2,[330,224],[305,118],[0,0]],
+  ['p10',2,[226,262],[196,168],[0,0]],
+  ['p11',2,[414,298],[330,446],[0,0]],
+  ['p12',3,[100,188],[50,112],[0,0]],
+  ['p13',3,[238,246],[252,130],[0,0]],
+  ['p14',3,[208,286],[180,446],[0,0]],
+  ['p15',3,[284,254],[332,120],[0,0]],
+  ['p16',3,[328,280],[410,120],[0,0]],
+  ['p17',3,[352,294],[410,446],[0,0]],
+  ['p18',3,[392,256],[484,120],[0,0]],
+  ['p19',3,[422,298],[578,340],[0,0]],
+  ['p20',3,[134,252],[180,118],[0,0]],
+];
+// осевые линии разборки отдельных деталей: [деталь, гнездо, положение при t=1]
+const GUIDES = [
+  ['p02',[90,166],[90,76]],
+  ['p03',[46,232],[-100,92]],
+  ['p04',[80,198],[-60,162]],
+  ['p05',[104,397],[104,443]],
+];
+
+const NOTES = [
+  '1. Разборку вести по стрелке при температуре 38,1–39,2 °C.',
+  '2. Перед разборкой дождаться, пока экземпляр уснёт. Работающий не разбирать!',
+  '3. Поз. 3 не укорачивать. Поз. 4 ставить зрачком вперёд, не протирать.',
+  '4. Поз. 5 извлекать только в направлении «от хозяина».',
+  '5. Сборку вести в обратном порядке: поз. 20 → 1. Остатки из поз. 16 удалить.',
+  '6. После сборки проверить мурчание на холостом ходу (25–150 Гц) и все 9 жизней.',
+  '7. Мурчание усиливается только поглаживанием. Гарантия — 9 жизней.',
+];
+const LAYER_CAPS = ['I. КОРПУС', 'II. МУСКУЛАТУРА', 'III. СКЕЛЕТ', 'IV. ВНУТРЕННИЕ ОРГАНЫ'];
+
+// ---------------------------------------------------------------- слои
+// helpers
+const bez = (p, t) => { const u = 1 - t; return u*u*u*p[0] + 3*u*u*t*p[1] + 3*u*t*t*p[2] + t*t*t*p[3]; };
+const N = v => Math.round(v * 10) / 10;
+
+// --- I. корпус ---------------------------------------------------------------
+function furLayer(){
+  const stripes = [
+    'M262 212q5 20-1 36','M298 216q5 18 1 34','M336 218q5 18 0 32','M374 214q5 18 0 32',
+    'M412 210q6 18 1 34','M450 206q7 16 2 32','M86 156l0 16','M98 155l1 17','M110 157l3 15',
+    'M118 190q11 8 11 22','M96 342h34','M94 358h36','M448 348h40','M446 364h40',
+  ].map(d => `<path d="${d}"/>`).join('');
+  const tailStripes = ['M526 254l19-10','M536 286h20','M538 324h20','M536 352l18 8','M531 382l19 6']
+    .map(d => `<path d="${d}"/>`).join('');
+  const whisk = [-22, -10, 0, 11, 21, 32].map(a => {
+    const r = a * Math.PI / 180, L = 96;
+    return `M46 232L${N(46 - L * Math.cos(r))} ${N(232 - L * Math.sin(r))}`;
+  });
+  const claw = x => `<path fill="#f4eee2" d="M${x - 3.5} 388q10 8 5 22q-8-6-9-22Z"/>`;
+  const claws = [97, 104, 111, 441, 448, 455].map(claw).join('');
+
+  return `
+  <defs>
+    <clipPath id="c0"><path d="${SIL}"/></clipPath>
+    <clipPath id="ct0"><path d="${TAIL}"/></clipPath>
+  </defs>
+  <path d="${TAIL}" fill="#e08a3c" class="o" data-part="p06"/>
+  <g clip-path="url(#ct0)" data-part="p06" fill="#b9631d" stroke="#b9631d" stroke-width="7" stroke-linecap="round">${tailStripes}</g>
+  <path d="${SIL}" fill="#e08a3c" class="o" data-part="p01"/>
+  <g clip-path="url(#c0)" data-part="p01">
+    <g fill="#b9631d" stroke="#b9631d" stroke-width="7" stroke-linecap="round">${stripes}</g>
+    <ellipse cx="52" cy="250" rx="20" ry="14" transform="rotate(-35 52 250)" fill="#f6e4c8"/>
+    <path d="M84 284C120 276 180 282 226 290C262 298 312 300 352 288L368 340L80 340Z" fill="#f6e4c8"/>
+  </g>
+  <!-- морда -->
+  <g data-part="p01">
+    <path d="M37 222Q39 236 52 240L70 240" fill="none" class="o" stroke-width="1.2"/>
+    <path d="M31 210Q38 203 45 209Q43 219 37 221Q32 217 31 210Z" fill="#d0756b" class="o" stroke-width="1.2"/>
+  </g>
+  <!-- уши: поз. 2 -->
+  <g data-part="p02" class="ex-p02">
+    <path d="${EAR}" transform="translate(28 8)" fill="#b9631d" class="o"/>
+    <path d="${EAR_IN}" transform="translate(28 8)" fill="#9a5217" class="o" stroke-width="1"/>
+    <path d="${EAR}" fill="#e08a3c" class="o"/>
+    <path d="${EAR_IN}" fill="#f3b9ab" class="o" stroke-width="1"/>
+  </g>
+  <!-- глаза: поз. 4 -->
+  <g data-part="p04" class="ex-p04">
+    <g class="far-eye">
+      <circle cx="58" cy="186" r="11" fill="#d9b45e" class="o" stroke-width="1.2"/>
+      <ellipse cx="58" cy="186" rx="2" ry="7" fill="#1a1a1a"/>
+    </g>
+    <ellipse cx="80" cy="198" rx="12" ry="9.5" transform="rotate(-10 80 198)" fill="#f3d27a" class="o" stroke-width="1.2"/>
+    <ellipse cx="80" cy="198" rx="2.3" ry="7.5" fill="#1a1a1a"/>
+    <circle cx="77.5" cy="194" r="1.6" fill="#fff"/>
+  </g>
+  <!-- вибриссы: поз. 3 -->
+  <g data-part="p03" class="ex-p03" fill="none" stroke="#2b333b" stroke-width="1.1" stroke-linecap="round">
+    ${whisk.map(d => `<path d="${d}"/>`).join('')}
+  </g>
+  <!-- когти: поз. 5 -->
+  <g data-part="p05" class="ex-p05 o" opacity="0" stroke-width="1.2">${claws}</g>`;
+}
+
+// --- II. мускулатура ---------------------------------------------------------
+function muscleLayer(){
+  const sh = ['#c05e57', '#b5514b', '#c96a63'];
+  const shapes = [
+    '<ellipse cx="108" cy="186" rx="26" ry="22" transform="rotate(-20 108 186)"/>',
+    '<path d="M96 214C116 212 132 224 132 244C130 258 112 264 96 256C86 246 86 224 96 214Z"/>',
+    '<ellipse cx="48" cy="238" rx="14" ry="11"/>',
+    '<path d="M136 190C160 192 186 202 212 212L206 234C182 222 160 218 138 226Z"/>',
+    '<path d="M110 258C130 266 150 280 172 294L160 310C138 300 120 288 104 274Z"/>',
+    '<ellipse cx="180" cy="246" rx="36" ry="46" transform="rotate(-22 180 246)"/>',
+    '<ellipse cx="140" cy="288" rx="17" ry="28" transform="rotate(6 140 288)"/>',
+    '<ellipse cx="118" cy="296" rx="15" ry="11"/>',
+    '<path d="M101 314L129 318L127 366L103 366Z"/>',
+    '<path d="M210 210C266 212 346 218 462 206L464 232C400 240 300 244 214 236Z"/>',
+    '<path d="M214 236C300 244 400 240 464 232L470 262C430 290 380 306 360 312C318 320 264 322 226 316C214 314 208 300 210 270Z"/>',
+    '<ellipse cx="470" cy="228" rx="22" ry="18" transform="rotate(-30 470 228)"/>',
+    '<path d="M470 214C500 230 510 262 498 312C492 336 480 350 462 344C440 336 414 330 398 320C400 296 414 262 428 236C440 218 454 208 470 214Z"/>',
+    '<ellipse cx="478" cy="328" rx="15" ry="22" transform="rotate(-15 478 328)"/>',
+    '<path d="M444 346L486 350L476 376L442 376Z"/>',
+  ].map((d, i) => `<g fill="${sh[i % 3]}">${d}</g>`).join('');
+  const lines = ['M254 238C268 268 280 296 290 320','M294 240C308 270 322 298 332 318','M336 240C350 268 364 294 372 312',
+    'M436 224C466 250 484 292 496 334','M412 250C440 276 460 310 470 344',
+    'M410 316C430 300 452 290 476 296'].map(d => `<path d="${d}"/>`).join('');
+  const tendons = ['M101 350L125 352L124 386L100 386Z','M442 358L478 360L472 388L440 388Z'].map(d => `<path d="${d}"/>`).join('');
+  return `
+  <defs><clipPath id="c1"><path d="${SIL}"/></clipPath></defs>
+  <path d="${TAIL}" fill="#a84a45" class="o" data-part="p07"/>
+  <path d="${SIL}" fill="#a84a45" class="o"/>
+  <g clip-path="url(#c1)" data-part="p07">
+    <g stroke="#7a302c" stroke-width="1.2">${shapes}</g>
+    <g fill="none" stroke="#7a302c" stroke-width="1">${lines}</g>
+    <g fill="#dcc9b2" stroke="#7a302c" stroke-width=".8">${tendons}</g>
+  </g>`;
+}
+
+// --- III. скелет -------------------------------------------------------------
+function skelNear() {
+  let vert = '';
+  const seg = (x1, y1, x2, y2, n, w, h) => {
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const x = x1 + (x2 - x1) * i / (n - 1), y = y1 + (y2 - y1) * i / (n - 1);
+      const a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+      s += `<rect x="${N(x - w / 2)}" y="${N(y - h / 2)}" width="${w}" height="${h}" rx="2" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`;
+    }
+    return s;
+  };
+  vert += seg(154, 198, 204, 222, 7, 13, 10);          // шейные
+  vert += seg(212, 224, 344, 226, 13, 9, 9);           // грудные
+  vert += seg(354, 224, 424, 219, 7, 10, 10);          // поясничные
+  vert += `<rect x="428" y="214" width="30" height="14" rx="3" transform="rotate(-4 443 221)"/>`; // крестец
+  for (let i = 0; i < 13; i++) vert += `<path d="M${212 + 11 * i} 221l1-5"/>`;   // остистые отростки
+  for (let i = 0; i < 7; i++) vert += `<path d="M${348 + 11 * i} 223h16"/>`;    // поперечные
+  // хвостовые позвонки — вдоль оси хвоста
+  const TP = [[492, 212], [515, 205], [540, 222], [548, 262]], TP2 = [[548, 262], [554, 300], [553, 340], [538, 396]];
+  for (let i = 0; i < 10; i++) { const t = i / 10, x = bez(TP.map(p => p[0]), t), y = bez(TP.map(p => p[1]), t);
+    vert += `<circle cx="${N(x)}" cy="${N(y)}" r="${N(4.4 - i * 0.16)}"/>`; }
+  for (let i = 0; i < 10; i++) { const t = i / 9, x = bez(TP2.map(p => p[0]), t), y = bez(TP2.map(p => p[1]), t);
+    vert += `<circle cx="${N(x)}" cy="${N(y)}" r="${N(2.8 - i * 0.18)}"/>`; }
+  // рёбра
+  const E = [[150,280],[176,288],[196,296],[214,300],[230,304],[246,306],[260,306],[272,304],[284,300],[296,292],[308,280],[318,266],[328,252]];
+  const B = [4,8,12,16,18,20,20,18,16,14,12,10,8];
+  let ribs = '', cart = '';
+  for (let k = 0; k < 13; k++) {
+    const x = 214 + 11 * k, [ex, ey] = E[k], b = B[k];
+    ribs += `<path d="M${x} 230C${x + b} 246 ${x + b - 4} ${ey - 28} ${ex} ${ey}"/>`;
+    if (k < 9) { const sx = 116 + 10.5 * k, sy = 287 + 1.6 * k;
+      cart += `<path d="M${ex} ${ey}Q${N(ex - 10)} ${ey + 10} ${N(sx)} ${N(sy)}"/>`; }
+    else cart += `<path d="M${ex} ${ey}Q${N(ex - 46)} ${ey + 18} ${206 + (k - 9) * 2} ${302 - (k - 9) * 2}"/>`;
+  }
+  // зубы
+  let teeth = '';
+  [[50,240,9],[60,241,6],[70,242,6],[80,242,6],[90,241,7]].forEach(([x,y,h]) => teeth += `<path d="M${x-3} ${y}L${x} ${y+h}L${x+3} ${y}Z"/>`);
+  [[56,256,9],[66,261,6],[76,265,6],[86,267,6],[96,267,6]].forEach(([x,y,h]) => teeth += `<path d="M${x-2.5} ${y}L${x} ${y-h}L${x+2.5} ${y}Z"/>`);
+  return { vert, ribs, cart, teeth };
+}
+
+// обводка костей в два прохода (без filter: он меняет порядок отрисовки слоёв)
+function bone2(inner, fill = '#f1ebdf', line = '#5b4f43') {
+  const outline = inner
+    .replace(/stroke-width="([\d.]+)"/g, (m, w) => `stroke-width="${N(+w + 2.6)}"`)
+    .replace(/stroke="[^"]*"/g, `stroke="${line}"`)
+    .replace(/fill="#f1ebdf"/g, `fill="${line}"`);
+  const attrs = `stroke-linecap="round" stroke-linejoin="round"`;
+  return `<g fill="${line}" stroke="${line}" stroke-width="2.6" ${attrs}>${outline}</g>` +
+         `<g fill="${fill}" stroke="${fill}" ${attrs}>${inner}</g>`;
+}
+
+function skelLayer(){
+  const s = skelNear();
+  const limb = `
+    <path d="M192 214L228 220C224 246 206 270 166 284L152 278C178 260 192 238 192 214Z"/>
+    <path d="M208 216L158 280" stroke="#8c8072" stroke-width="2.2" fill="none"/>
+    <circle cx="156" cy="280" r="7"/><path d="M156 280L142 306" stroke-width="11"/>
+    <circle cx="150" cy="301" r="5"/><path d="M150 302L122 372" stroke-width="4"/><path d="M142 308L114 372" stroke-width="6"/>
+    <circle cx="110" cy="374" r="3.5"/><circle cx="117" cy="376" r="3.5"/>
+    <path d="M110 378L105 389" stroke-width="4"/><path d="M117 380L113 391" stroke-width="4"/><path d="M105 389L101 394" stroke-width="3"/><path d="M113 391L110 395" stroke-width="3"/>
+    <path d="M430 270C436 250 444 232 456 216C466 212 474 214 478 220C470 238 458 256 446 274Z"/>
+    <path d="M446 278C460 280 474 288 480 296C476 302 466 304 456 300C446 296 438 290 436 284Z"/>
+    <path d="M428 284L448 300" stroke-width="5"/><circle cx="430" cy="274" r="9"/><circle cx="430" cy="274" r="3.5" fill="#8c8072"/>
+    <circle cx="428" cy="274" r="6.5"/><path d="M430 276L404 316" stroke-width="10"/><circle cx="392" cy="312" r="4"/>
+    <path d="M406 320L470 350" stroke-width="7"/><path d="M440 342L476 356" stroke-width="3"/>
+    <circle cx="476" cy="356" r="4.5"/><circle cx="483" cy="363" r="4.5"/><path d="M480 354L494 342" stroke-width="5"/>
+    <path d="M477 368L472 387" stroke-width="4.5"/><path d="M469 367L464 387" stroke-width="4"/><path d="M472 388L469 394" stroke-width="3"/>`;
+  const far = `
+    <path d="M186 212L222 218C218 244 200 266 162 280L150 274C174 258 186 236 186 212Z"/>
+    <path d="M150 276L136 300" stroke-width="10"/><path d="M136 302L110 366" stroke-width="6"/>
+    <path d="M430 270C436 250 444 232 456 216C466 212 474 214 478 220C470 238 458 256 446 274Z" transform="translate(-8 -2)"/>
+    <circle cx="422" cy="270" r="8"/><path d="M422 272L400 310" stroke-width="9"/><path d="M404 316L464 344" stroke-width="6"/>`;
+  const skull = `
+    <path d="M36 212C40 206 48 196 58 186C64 168 80 156 100 155C122 154 140 164 148 182C153 194 150 208 142 220C130 232 114 240 96 242C76 244 56 242 44 236C40 230 36 220 36 212Z"/>
+    <path d="M42 252C50 266 68 272 90 270C108 268 118 262 122 254L124 234" stroke-width="7" fill="none"/>
+    <path d="M120 262L134 246" stroke-width="4" fill="none"/><circle cx="136" cy="246" r="4"/>
+    <circle cx="84" cy="200" r="14" fill="#e9e4da" stroke="#8c8072" stroke-width="1.5"/>
+    <path d="M40 210C44 200 50 194 56 192L58 206C50 210 44 212 40 210Z" fill="#e9e4da" stroke="#8c8072" stroke-width="1.2"/>
+    <path d="M62 226C84 236 112 236 140 218" fill="none" stroke-width="5"/>
+    ${s.teeth}`;
+  const ribs = `
+    <g stroke-width="3" stroke="#d9d0bf">${s.cart}</g>
+    <g stroke-width="4.5" fill="none">${s.ribs}</g>
+    <path d="M108 286L206 302L216 306" stroke-width="7" stroke-dasharray="10 2.5" fill="none"/><circle cx="106" cy="285" r="5"/>`;
+  return `
+  <path d="${TAIL}" class="ghost"/><path d="${SIL}" class="ghost"/>
+  ${bone2(far, '#ded7cb', '#a8a194')}
+  <g data-part="p11">${bone2(limb)}</g>
+  <g data-part="p08">${bone2(skull)}</g>
+  <g data-part="p10">${bone2(ribs)}</g>
+  <g data-part="p09">${bone2(s.vert)}</g>`;
+}
+
+// --- IV. органы --------------------------------------------------------------
+function organLayer(){
+  const coil = 'M350 280C366 284 384 286 398 284C404 294 396 302 380 302C364 302 354 296 340 296C328 296 318 300 324 306' +
+    'M398 284C410 288 408 296 398 300C388 304 372 302 360 304';
+  const gut = 'M336 290C340 298 350 302 362 298C374 294 382 296 384 300C386 306 376 308 364 306C350 304 338 302 326 300';
+  const colon1 = 'M404 302C406 296 406 288 404 278C402 266 392 260 378 258L370 258';
+  const colon2 = 'M384 258C404 254 424 254 440 260C456 266 466 276 472 286';
+  const tube = (d, w, col) => `<path d="${d}" fill="none" stroke="#2b333b" stroke-width="${w + 2.5}" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `
+  <path d="${TAIL}" class="ghost"/><path d="${SIL}" class="ghost"/>
+  <g data-part="p12">
+    <ellipse cx="100" cy="188" rx="30" ry="22" transform="rotate(-8 100 188)" fill="#e9c3b8" stroke="#a9756b" stroke-width="1.3"/>
+    <g fill="none" stroke="#a9756b" stroke-width="1.1" stroke-linecap="round">
+      <path d="M78 184q8-8 14 0t14 0t14 0"/><path d="M84 196q6-6 12 0t12 0t12 0"/><path d="M88 174q6-6 12 0t12 0"/>
+    </g>
+  </g>
+  <path d="M138 240C170 246 192 250 212 254C250 258 290 260 316 260" fill="none" stroke="#c9a58c" stroke-width="2"/>
+  <g data-part="p20">
+    <path d="M126 244C132 240 140 242 142 250C142 258 136 264 130 262C124 258 122 250 126 244Z" fill="#d7a9a0" stroke="#2b333b" stroke-width="1.2"/>
+    <path d="M138 256C158 266 178 274 200 280" fill="none" stroke="#b0bec5" stroke-width="8" stroke-linecap="round"/>
+    <path d="M138 256C158 266 178 274 200 280" fill="none" stroke="#78909c" stroke-width="8" stroke-dasharray="1 5"/>
+  </g>
+  <g data-part="p13">
+    <path d="M166 224C196 216 236 220 260 234C268 258 264 284 252 300C234 308 210 306 198 294C190 284 188 272 190 264C180 252 170 240 166 224Z" fill="#d8968c" stroke="#2b333b" stroke-width="1.2"/>
+    <path d="M172 222C202 214 242 218 266 232C274 256 270 282 258 298C240 306 216 304 204 292C196 282 194 270 196 262C186 250 176 238 172 222Z" fill="#e8aaa0" stroke="#2b333b" stroke-width="1.2"/>
+    <path d="M212 220C220 244 220 270 210 294" fill="none" stroke="#b46b62" stroke-width="1.2"/>
+  </g>
+  <g data-part="p14">
+    <ellipse cx="206" cy="278" rx="22" ry="25" transform="rotate(35 206 278)" fill="#b03a3a" stroke="#2b333b" stroke-width="1.2"/>
+    <path d="M198 258C202 248 212 246 216 252" fill="none" stroke="#7d2626" stroke-width="5" stroke-linecap="round"/>
+    <path d="M208 264C214 270 208 286 200 296" fill="none" stroke="#d96b6b" stroke-width="1.3"/>
+  </g>
+  <path d="M262 224C252 254 250 282 262 306" fill="none" stroke="#9aa5ad" stroke-width="1.4"/>
+  <g data-part="p15">
+    <path d="M262 226C282 228 304 238 312 252C314 266 306 278 294 282C278 282 266 272 262 258C258 248 258 236 262 226Z" fill="#7a2e2e" stroke="#2b333b" stroke-width="1.2"/>
+    <path d="M266 234C280 244 292 260 296 278" fill="none" stroke="#5a2020" stroke-width="1.2"/>
+  </g>
+  <g data-part="p18">
+    <ellipse cx="374" cy="244" rx="13" ry="9" fill="#a05050" stroke="#2b333b" stroke-width="1"/>
+    <ellipse cx="392" cy="256" rx="14" ry="10" fill="#8e3b3b" stroke="#2b333b" stroke-width="1.2"/>
+  </g>
+  <path d="M392 266C404 280 410 290 416 296M374 253C388 270 404 286 414 294" fill="none" stroke="#c7a94a" stroke-width="1.6"/>
+  <g data-part="p16">
+    <path d="M318 256C332 250 348 256 352 272C354 286 348 298 336 302C322 304 310 296 308 284C306 270 310 262 318 256Z" fill="#e3b48e" stroke="#2b333b" stroke-width="1.2"/>
+    <path d="M318 266q10 8 20 6M316 278q12 10 26 8" fill="none" stroke="#b07a52" stroke-width="1.1"/>
+  </g>
+  <g data-part="p17">
+    ${tube(coil, 8, '#edb9b0')}${tube(gut, 8, '#edb9b0')}${tube(colon1, 11, '#c69a7a')}${tube(colon2, 11, '#c69a7a')}
+    <path d="M400 254v8M418 254v8M436 258v8M452 266v8M464 276v8" stroke="#9c7454" stroke-width="1.2"/>
+  </g>
+  <g data-part="p19">
+    <ellipse cx="420" cy="298" rx="14" ry="11" fill="#f0dc9a" stroke="#2b333b" stroke-width="1.2"/>
+    <path d="M432 302C446 298 456 294 464 290" fill="none" stroke="#c7a94a" stroke-width="2"/>
+  </g>`;
+}
+
+// ---------------------------------------------------------------- сборка листа
+const svg = document.getElementById('sheet');
+const EX = { p02: [0, -90], p03: [-146, -140], p04: [-140, -36], p05: [0, 46] };
+const refs = { layers: [], ex: {}, guides: [], callouts: [], axes: [], claws: null, eyeFar: null };
+
+function tableHalf(x0, y0, rows, startIdx) {
+  const cols = [0, 44, 156, 466, 530, 760], rh = 38, hh = 30, tx = [22, 52, 164, 498, 540];
+  let s = `<rect class="tblbg" x="${x0}" y="${y0}" width="760" height="${hh + rows.length * rh}"/>`;
+  ['Поз.', 'Обозначение', 'Наименование', 'Кол.', 'Примечание'].forEach((h, i) =>
+    s += `<text class="hd ${i === 0 || i === 3 ? 'c' : ''}" x="${x0 + tx[i]}" y="${y0 + hh / 2}">${h}</text>`);
+  s += `<line x1="${x0}" y1="${y0 + hh}" x2="${x0 + 760}" y2="${y0 + hh}"/>`;
+  cols.slice(1, -1).forEach(c => s += `<line x1="${x0 + c}" y1="${y0}" x2="${x0 + c}" y2="${y0 + hh + rows.length * rh}"/>`);
+  rows.forEach((r, i) => {
+    const y = y0 + hh + i * rh, cy = y + rh / 2, n = startIdx + i + 1;
+    s += `<g class="row" data-part="${r[0]}"><rect class="hit" x="${x0}" y="${y}" width="760" height="${rh}"/>` +
+      `<line x1="${x0}" y1="${y + rh}" x2="${x0 + 760}" y2="${y + rh}"/>` +
+      `<text class="c" x="${x0 + tx[0]}" y="${cy}">${n}</text><text class="mono" x="${x0 + tx[1]}" y="${cy}">${r[1]}</text>` +
+      `<text x="${x0 + tx[2]}" y="${cy}">${r[2]}</text><text class="c" x="${x0 + tx[3]}" y="${cy}">${r[3]}</text>` +
+      `<text x="${x0 + tx[4]}" y="${cy}" font-size="14">${r[4]}</text></g>`;
+  });
+  return s;
+}
+
+function titleBlock(x, y, w, h) {
+  let s = `<rect class="outer" x="${x}" y="${y}" width="${w}" height="${h}"/>`, yy = y;
+  [['Разраб.', 'Кот (сам)'], ['Пров.', 'Хозяин'], ['Т.контр.', 'Ветеринар']].forEach(([a, b]) => {
+    s += `<text class="lab" x="${x + 8}" y="${yy + 18}">${a}</text><text x="${x + 80}" y="${yy + 18}">${b}</text>` +
+      `<line x1="${x}" y1="${yy + 28}" x2="${x + w}" y2="${yy + 28}"/><line x1="${x + 72}" y1="${yy}" x2="${x + 72}" y2="${yy + 28}"/>`;
+    yy += 28;
+  });
+  s += `<text class="big" x="${x + w / 2}" y="${yy + 26}" text-anchor="middle">КОТ ДОМАШНИЙ</text>` +
+    `<text class="mid" x="${x + w / 2}" y="${yy + 48}" text-anchor="middle">Схема разборки</text>` +
+    `<line x1="${x}" y1="${yy + 62}" x2="${x + w}" y2="${yy + 62}"/>`;
+  yy += 62;
+  const cw = w / 3;
+  [['Масштаб', '1:2'], ['Масса', '4,5 кг'], ['Лит.', '1']].forEach(([a, b], i) => {
+    s += `<text class="lab" x="${x + cw * i + 8}" y="${yy + 14}">${a}</text><text x="${x + cw * i + 8}" y="${yy + 31}">${b}</text>` +
+      (i ? `<line x1="${x + cw * i}" y1="${yy}" x2="${x + cw * i}" y2="${yy + 40}"/>` : '');
+  });
+  s += `<line x1="${x}" y1="${yy + 40}" x2="${x + w}" y2="${yy + 40}"/>`; yy += 40;
+  s += `<text class="lab" x="${x + 8}" y="${yy + 17}">Лист</text><text x="${x + 60}" y="${yy + 17}">1</text>` +
+    `<text class="lab" x="${x + 120}" y="${yy + 17}">Листов</text><text x="${x + 200}" y="${yy + 17}">1</text>` +
+    `<line x1="${x}" y1="${yy + 28}" x2="${x + w}" y2="${yy + 28}"/>`;
+  s += `<text class="lab" x="${x + 8}" y="${y + h - 56}">Формат</text><text x="${x + 80}" y="${y + h - 56}">A3</text>` +
+    `<text class="big mono" x="${x + w / 2}" y="${y + h - 18}" text-anchor="middle">ФК-00.000 СБ</text>`;
+  return s;
+}
+
+function buildSheet() {
+  let s = '';
+  s += `<rect class="paper" width="${W}" height="${H}"/><rect class="frame" x="12" y="12" width="${W - 24}" height="${H - 24}"/>`;
+
+  // оси совмещения и линия земли
+  s += `<g id="axes">${[204, 282, 340].map(y => `<line class="axis" x1="${X0 - 190}" y1="${y + Y0}" x2="${X0 + 3 * GAP + 560}" y2="${y + Y0}"/>`).join('')}` +
+    `<line class="ground" x1="${X0 - 200}" y1="${397 + Y0}" x2="${X0 + 3 * GAP + 580}" y2="${397 + Y0}"/></g>`;
+  // стрелка направления
+  const ay = 128, ax1 = X0 + 100, ax2 = X0 + 3 * GAP + 400;
+  s += `<text class="cap" x="${(ax1 + ax2) / 2}" y="110" font-size="16">НАПРАВЛЕНИЕ РАЗБОРКИ</text>` +
+    `<line class="o" x1="${ax1}" y1="${ay}" x2="${ax2 - 16}" y2="${ay}"/><path class="o" fill="none" d="M${ax2 - 16} ${ay - 6}L${ax2} ${ay}L${ax2 - 16} ${ay + 6}"/>`;
+
+  // слои: дальние рисуются первыми, чтобы в собранном виде корпус был сверху
+  const builders = [furLayer, muscleLayer, skelLayer, organLayer];
+  for (let i = NL - 1; i >= 0; i--) {
+    s += `<g class="layer" data-layer="${i}">${builders[i]()}` +
+      `<g class="caps"><line class="capline" x1="30" y1="526" x2="540" y2="526"/><text class="cap" x="285" y="550">${LAYER_CAPS[i]}</text></g></g>`;
+  }
+
+  // направляющие разборки отдельных деталей
+  s += `<g id="guides">${GUIDES.map(([id, a]) => `<line class="guide" x1="${a[0]}" y1="${a[1]}" x2="${a[0]}" y2="${a[1]}"/>`).join('')}</g>`;
+
+  // выноски
+  s += `<g id="callouts">` + CALL.map(([id], k) =>
+    `<g class="callout" data-part="${id}"><line class="leader"/><circle r="2.6" fill="#1f2933"/>` +
+    `<g class="balloon" transform="translate(${X0 + CALL[k][1] * GAP + CALL[k][3][0]} ${Y0 + CALL[k][3][1]})">` +
+    `<circle r="18"/><text>${k + 1}</text></g></g>`).join('') + `</g>`;
+
+  // нижняя полоса: указания, спецификация, основная надпись
+  s += `<g class="notes"><text class="t" x="30" y="760">УКАЗАНИЯ ПО РАЗБОРКЕ И СБОРКЕ</text>` +
+    NOTES.map((n, i) => `<text x="30" y="${800 + i * 40}">${n}</text>`).join('');
+  const sb = 40, step = 76;
+  s += `<line class="o" x1="${sb}" y1="1130" x2="${sb + step * 3}" y2="1130"/>` + [0, 1, 2, 3].map(i =>
+    `<line class="o" x1="${sb + step * i}" y1="1124" x2="${sb + step * i}" y2="1130"/><text font-size="12" text-anchor="middle" x="${sb + step * i}" y="1118">${i * 10}</text>`).join('') +
+    `<text font-size="12" x="${sb + step * 3 + 10}" y="1118">см</text></g>`;
+  s += `<text class="cap" x="700" y="740" text-anchor="start" font-size="17">СПЕЦИФИКАЦИЯ</text>`;
+  s += `<g class="tbl">${tableHalf(700, 748, SPEC.slice(0, 10), 0)}${tableHalf(1490, 748, SPEC.slice(10), 10)}</g>`;
+  s += `<g class="tb">${titleBlock(2280, 748, 260, 390)}</g>`;
+  return s;
+}
+
+// ---------------------------------------------------------------- логика
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const slider = document.getElementById('t'), tv = document.getElementById('tv'), btnPlay = document.getElementById('btnPlay');
+const info = document.getElementById('info');
+const rowsById = Object.fromEntries(SPEC.map((r, i) => [r[0], [i + 1, r]]));
+let T = 0;
+
+function initRefs() {
+  svg.innerHTML = buildSheet();
+  refs.layers = [...svg.querySelectorAll('.layer')].sort((a, b) => +a.dataset.layer - +b.dataset.layer);
+  for (const id of Object.keys(EX)) refs.ex[id] = svg.querySelector('.ex-' + id);
+  refs.guides = [...svg.querySelectorAll('#guides line')];
+  refs.callouts = [...svg.querySelectorAll('.callout')].map(g => ({ g, line: g.querySelector('line'), dot: g.querySelector('circle') }));
+  refs.axes = [...svg.querySelectorAll('#axes .axis')];
+  refs.claws = svg.querySelector('.ex-p05'); refs.eyeFar = svg.querySelector('.far-eye');
+}
+
+// t = 0 — собран, t = 1 — полностью разобран
+function render(t) {
+  T = t;
+  refs.layers.forEach((g, i) => { g.setAttribute('transform', `translate(${X0 + i * GAP * t} ${Y0})`);
+    g.querySelector('.caps').setAttribute('opacity', clamp((t - 0.05) / 0.25, 0, 1)); });
+  for (const id in EX) refs.ex[id].setAttribute('transform', `translate(${EX[id][0] * t} ${EX[id][1] * t})`);
+  refs.claws.setAttribute('opacity', clamp(t * 1.6, 0, 1));
+  refs.claws.style.pointerEvents = t > 0.05 ? '' : 'none';
+  refs.eyeFar.setAttribute('opacity', clamp((t - 0.05) * 1.4, 0, 1));
+  svg.querySelector('#guides').setAttribute('transform', `translate(${X0} ${Y0})`);
+  GUIDES.forEach(([id, a], k) => { const [ex, ey] = EX[id], l = refs.guides[k];
+    l.setAttribute('x2', a[0] + ex * t); l.setAttribute('y2', a[1] + ey * t); });
+  const op = clamp((t - 0.55) / 0.4, 0, 1), R = 18, x2 = X0 + 3 * GAP * t + 560;
+  refs.axes.forEach(l => l.setAttribute('x2', x2));
+  svg.querySelector('.ground').setAttribute('x2', x2 + 20);
+  CALL.forEach(([id, L, a, b, e], k) => {
+    const c = refs.callouts[k];
+    const ax = X0 + L * GAP * t + a[0] - e[0] * (1 - t), ay = Y0 + a[1] - e[1] * (1 - t);
+    const bx = X0 + L * GAP + b[0], by = Y0 + b[1];
+    const dx = ax - bx, dy = ay - by, len = Math.hypot(dx, dy) || 1;
+    c.line.setAttribute('x1', bx + dx / len * R); c.line.setAttribute('y1', by + dy / len * R);
+    c.line.setAttribute('x2', ax - dx / len * 3); c.line.setAttribute('y2', ay - dy / len * 3);
+    c.dot.setAttribute('cx', ax); c.dot.setAttribute('cy', ay);
+    c.g.setAttribute('opacity', op);
+  });
+}
+
+function setT(t) { render(t); slider.value = Math.round(t * 100); tv.textContent = Math.round(t * 100) + ' %'; updatePlayBtn(); }
+function updatePlayBtn() { btnPlay.textContent = T > 0.99 ? '◀ Собрать' : '▶ Разобрать'; }
+// анимация на requestAnimationFrame; если он «молчит» (фоновая вкладка), её ведёт таймер
+let animToken = 0;
+const stopAnim = () => { ++animToken; };
+function animateTo(target) {
+  const my = ++animToken, from = T, t0 = performance.now(), dur = 300 + 2000 * Math.abs(target - from);
+  let last = t0, done = false, guard = 0;
+  const step = () => {
+    if (done || my !== animToken) return;
+    last = performance.now();
+    const p = clamp((last - t0) / dur, 0, 1);
+    setT(from + (target - from) * (1 - Math.pow(1 - p, 3)));
+    if (p >= 1) { done = true; clearInterval(guard); }
+  };
+  (function frame() { if (done || my !== animToken) return; requestAnimationFrame(frame); step(); })();
+  guard = setInterval(() => {
+    if (done || my !== animToken) return clearInterval(guard);
+    if (performance.now() - last > 100) step();
+  }, 30);
+}
+slider.addEventListener('input', () => { stopAnim(); setT(+slider.value / 100); });
+btnPlay.addEventListener('click', () => animateTo(T > 0.99 ? 0 : 1));
+document.getElementById('chkCall').addEventListener('change', e =>
+  svg.querySelector('#callouts').classList.toggle('hidden', !e.target.checked));
+
+// подсветка деталь ↔ строка спецификации
+function setHL(id, on) { svg.querySelectorAll(`[data-part="${id}"]`).forEach(el => el.classList.toggle('hl', on)); }
+function bindHover() {
+  svg.querySelectorAll('[data-part]').forEach(el => {
+    el.addEventListener('pointerenter', () => { const id = el.dataset.part, [n, r] = rowsById[id];
+      setHL(id, true); info.innerHTML = `<b>Поз. ${n}</b> · ${r[2]} · ${r[4]}`; info.classList.add('show'); });
+    el.addEventListener('pointerleave', () => { setHL(el.dataset.part, false); info.classList.remove('show'); });
+  });
+}
+
+// масштаб и панорама (viewBox)
+let vb = { x: 0, y: 0, w: W, h: H }, drag = null;
+const fit = () => { vb = { x: 0, y: 0, w: W, h: H }; applyVB(); };
+function applyVB() { svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
+function metrics() { const r = svg.getBoundingClientRect(), s = Math.min(r.width / vb.w, r.height / vb.h);
+  return { r, s, ox: (r.width - vb.w * s) / 2, oy: (r.height - vb.h * s) / 2 }; }
+function toSVG(cx, cy) { const m = metrics();
+  return [vb.x + (cx - m.r.left - m.ox) / m.s, vb.y + (cy - m.r.top - m.oy) / m.s]; }
+function clampVB() { vb.x = clamp(vb.x, -vb.w * 0.6, W - vb.w * 0.4); vb.y = clamp(vb.y, -vb.h * 0.6, H - vb.h * 0.4); }
+function zoomAt(cx, cy, k) { const [px, py] = toSVG(cx, cy), nw = clamp(vb.w * k, W / 10, W), kk = nw / vb.w;
+  vb = { x: px - (px - vb.x) * kk, y: py - (py - vb.y) * kk, w: nw, h: nw * H / W }; clampVB(); applyVB(); }
+function zoomToRect(x, y, w, h) { const pad = 30, vw = clamp(Math.max(w + pad * 2, (h + pad * 2) * W / H), W / 10, W);
+  vb = { x: x + w / 2 - vw / 2, y: y + h / 2 - vw * H / W / 2, w: vw, h: vw * H / W }; clampVB(); applyVB(); }
+function zoomToPart(id) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  svg.querySelectorAll(`[data-part="${id}"]`).forEach(el => {
+    if (el.classList.contains('row')) return;
+    const r = el.getBoundingClientRect(); if (!r.width && !r.height) return;
+    const [ax, ay] = toSVG(r.left, r.top), [bx, by] = toSVG(r.right, r.bottom);
+    x0 = Math.min(x0, ax); y0 = Math.min(y0, ay); x1 = Math.max(x1, bx); y1 = Math.max(y1, by); });
+  if (x1 >= x0) zoomToRect(x0, y0, x1 - x0, y1 - y0);
+}
+svg.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+svg.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, moved: 0 };
+  svg.setPointerCapture(e.pointerId); svg.classList.add('panning'); });
+svg.addEventListener('pointermove', e => { if (!drag) return; const m = metrics();
+  vb.x -= (e.clientX - drag.x) / m.s; vb.y -= (e.clientY - drag.y) / m.s;
+  drag.moved += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY;
+  clampVB(); applyVB(); });
+const endDrag = e => { if (!drag) return; const click = drag.moved < 5; drag = null; svg.classList.remove('panning');
+  if (svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId);
+  if (click) { const el = document.elementFromPoint(e.clientX, e.clientY), p = el && el.closest('[data-part]');
+    if (p) zoomToPart(p.dataset.part); } };
+svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+document.getElementById('btnFit').addEventListener('click', fit);
+
+// старт: кот собран, затем разбирается
+initRefs(); bindHover(); fit(); render(0); updatePlayBtn();
+if (!/[?&#]t=/.test(location.hash)) setTimeout(() => animateTo(1), 400);
+// отладка/ссылки: #t=0.5 — степень разборки, #v=x,y,w — область просмотра
+(function () {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.has('v')) { const [x, y, w, hh = w * H / W] = h.get('v').split(',').map(Number);
+    vb = { x, y, w, h: hh }; applyVB(); }
+  if (h.has('t')) { stopAnim(); setT(clamp(+h.get('t'), 0, 1)); }
+})();
+</script>
+</body>
+</html>

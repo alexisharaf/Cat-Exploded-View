@@ -25,6 +25,8 @@
 
 [Glm5.3-flash](glm_cat_exploded_view.html)
 
+[Glm4](glm4-cat-exploded.html)
+
 [GPT6-luna](GPT6-luna-cat-exploded-view.html)
 
 [DeepSeek-V4.1-Flash-1214](deepseek_cat_exploded_viewi.html)
